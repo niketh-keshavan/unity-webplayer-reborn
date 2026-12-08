@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Debug (documented Unity API semantics).
+// UnityEngine shim: Debug (documented Unity API semantics).
 // Runtime hook (internal): Debug.Sink (IDebugSink) receives every message and draw request.
 //   Default sink writes to Console (Error/Assert/Exception -> stderr). DrawLine/DrawRay are no-ops by default.
 // Every log call also fans out to Application.RegisterLogCallback handlers.

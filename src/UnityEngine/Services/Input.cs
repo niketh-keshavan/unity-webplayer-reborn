@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Input (documented Unity API semantics).
+// UnityEngine shim: Input (documented Unity API semantics).
 //
 // Runtime hooks (internal):
 //   Input.Source (IInputSource)     - runtime supplies raw device state each frame.

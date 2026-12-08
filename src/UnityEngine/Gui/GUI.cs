@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: immediate-mode GUI (GUI class).
+// UnityEngine shim: immediate-mode GUI (GUI class).
 // Controls draw in the Repaint pass and respond to mouse/keyboard events in input passes.
 // Button returns true on MouseUp inside its rect (and consumes the event), as in Unity.
 

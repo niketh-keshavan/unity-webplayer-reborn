@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: built-in kinematic query backend (M2).
+// UnityEngine shim: built-in kinematic query backend (M2).
 // Analytic ray/sweep/overlap tests against world-space shapes. No contact solving.
 using System;
 using System.Collections.Generic;

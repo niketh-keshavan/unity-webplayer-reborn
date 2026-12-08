@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: textures. Pixel data lives in managed memory (Color per texel,
+// UnityEngine shim: textures. Pixel data lives in managed memory (Color per texel,
 // row 0 = bottom, as in Unity). No GPU upload happens in M2; Apply() notifies the render backend.
 
 using System;

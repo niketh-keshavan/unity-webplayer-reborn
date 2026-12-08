@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: QualitySettings (documented Unity API semantics).
+// UnityEngine shim: QualitySettings (documented Unity API semantics).
 // Six stock levels (Unity 4 names). Level index is stored; per-level properties are shared
 // values for the active level and are get/set directly by game code.
 // Runtime hook (internal): QualitySettings.OnLevelChanged(int) notified when level changes.

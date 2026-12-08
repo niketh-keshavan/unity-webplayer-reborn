@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: ThreadPriority enum (Unity numeric values).
+// UnityEngine shim: ThreadPriority enum (Unity numeric values).
 namespace UnityEngine
 {
     public enum ThreadPriority

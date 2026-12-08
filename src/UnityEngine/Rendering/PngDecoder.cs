@@ -1,4 +1,4 @@
-// Clean-room PNG decoder for Texture2D.LoadImage (8-bit, non-interlaced; gray, gray+alpha, RGB, RGBA, palette).
+// PNG decoder for Texture2D.LoadImage (8-bit, non-interlaced; gray, gray+alpha, RGB, RGBA, palette).
 // Built from the public PNG specification (chunk layout + scanline filters). Uses System.IO.Compression for zlib.
 
 using System;

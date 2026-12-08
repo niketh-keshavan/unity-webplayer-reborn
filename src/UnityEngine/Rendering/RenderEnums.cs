@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: rendering enums (values follow Unity's documented numbering).
+// UnityEngine shim: rendering enums (values follow Unity's documented numbering).
 
 using System;
 

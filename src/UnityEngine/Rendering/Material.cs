@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Shader registry and Material property store.
+// UnityEngine shim: Shader registry and Material property store.
 // Property values are kept in managed dictionaries. Shader.Find returns a registered shader or,
 // when none is registered, a placeholder (so games keep running headless) that is cached by name.
 

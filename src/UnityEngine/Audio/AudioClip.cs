@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: AudioClip (in-memory PCM float samples; no decoding here).
+// UnityEngine shim: AudioClip (in-memory PCM float samples; no decoding here).
 using System;
 
 namespace UnityEngine

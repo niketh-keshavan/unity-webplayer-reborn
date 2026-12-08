@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: SystemInfo (plausible constants for a web-player host).
+// UnityEngine shim: SystemInfo (plausible constants for a web-player host).
 // Values are get-only to game code. Runtime hook (internal): SystemInfo.Configure(...) lets
 // Uwp.Runtime report real device and GPU facts; defaults describe a generic desktop.
 using System;
@@ -17,7 +17,7 @@ namespace UnityEngine
         private static string _deviceName = Environment.MachineName;
         private static string _deviceUniqueIdentifier = "uwp-shim-device";
         private static string _graphicsDeviceName = "Shim Software Renderer";
-        private static string _graphicsDeviceVendor = "Clean-room";
+        private static string _graphicsDeviceVendor = "UnityWebPlayerPort";
         private static string _graphicsDeviceVersion = "OpenGL 2.1";
         private static int _graphicsMemorySize = 512;
         private static int _graphicsPixelFillrate = 1000;

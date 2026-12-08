@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Camera (state + projection math), Light, Skybox, lightmap containers.
+// UnityEngine shim: Camera (state + projection math), Light, Skybox, lightmap containers.
 // Conventions follow Unity: left-handed world, camera looks down local +Z, screen origin bottom-left,
 // pixel rect taken from the normalized viewport rect and the screen size. Rendering goes to RenderHooks.Draw.
 

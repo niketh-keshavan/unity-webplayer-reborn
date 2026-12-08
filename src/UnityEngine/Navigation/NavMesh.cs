@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: navigation stubs (M2). No navmesh baking: paths are straight lines
+// UnityEngine shim: navigation stubs (M2). No navmesh baking: paths are straight lines
 // and every point is considered on the mesh. Real navmesh queries are M5 work.
 using System;
 using System.Collections.Generic;

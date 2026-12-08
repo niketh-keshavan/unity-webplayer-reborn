@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: audio runtime hook (M2). Output is delegated to IAudioBackend;
+// UnityEngine shim: audio runtime hook (M2). Output is delegated to IAudioBackend;
 // the default backend is silent. Tick(dt) advances playback state for isPlaying/time.
 using System;
 using System.Collections.Generic;

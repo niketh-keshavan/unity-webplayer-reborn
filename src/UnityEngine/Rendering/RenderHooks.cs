@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: render/GUI backend hooks (area S4).
+// UnityEngine shim: render/GUI backend hooks (area S4).
 // The shim is headless in M2. Everything that would touch a GPU or a window goes through
 // these interfaces; the runtime (Uwp.Runtime / M3) installs real implementations.
 // Defaults are no-ops, except text measurement, which uses a fixed-advance model.

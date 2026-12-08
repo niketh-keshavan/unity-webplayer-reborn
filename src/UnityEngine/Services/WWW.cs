@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: WWW (documented Unity API semantics), SANDBOXED.
+// UnityEngine shim: WWW (documented Unity API semantics), SANDBOXED.
 // Network access is disabled by default: every request resolves through IWwwHandler, and the
 // default handler (DisabledWwwHandler) completes with error "network disabled".
 // Runtime hook (internal): WWW.Handler (IWwwHandler) - set by Uwp.Runtime to perform real requests

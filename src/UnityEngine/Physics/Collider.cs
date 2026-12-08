@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: colliders. World shapes are axis-aligned (rotation is ignored
+// UnityEngine shim: colliders. World shapes are axis-aligned (rotation is ignored
 // for the query layer; documented approximation until M5).
 using System;
 
