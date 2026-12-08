@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: PlayerPrefs (documented Unity API semantics).
+// UnityEngine shim: PlayerPrefs (documented Unity API semantics).
 // Persistence: one JSON file per game id under StorageDirectory (sandboxed: only this directory is touched).
 // Values are held in memory; Save() writes to disk. Application.Quit() also saves.
 // Runtime hooks (internal):

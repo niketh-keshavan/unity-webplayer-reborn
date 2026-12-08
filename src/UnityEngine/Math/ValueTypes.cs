@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: LayerMask, RaycastHit, Resolution, Touch, TouchPhase.
+// UnityEngine shim: LayerMask, RaycastHit, Resolution, Touch, TouchPhase.
 using System;
 using System.Collections.Generic;
 

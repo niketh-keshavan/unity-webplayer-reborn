@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Matrix4x4 (documented Unity API semantics).
+// UnityEngine shim: Matrix4x4 (documented Unity API semantics).
 // Field naming mRC = row R, column C. Indexer is column-major: this[col*4 + row].
 // Column-vector convention: translation lives in m03, m13, m23.
 using System;

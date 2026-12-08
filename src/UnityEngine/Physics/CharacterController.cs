@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: CharacterController (approximate, M2).
+// UnityEngine shim: CharacterController (approximate, M2).
 // Move applies the motion, then snaps the capsule's feet onto the nearest collider below
 // (simple ground clamp). Wall sliding and slope response are not simulated until M5.
 using System;

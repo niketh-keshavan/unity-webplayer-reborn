@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Quaternion (documented Unity API semantics).
+// UnityEngine shim: Quaternion (documented Unity API semantics).
 // Left-handed Unity conventions over standard quaternion math: components are x,y,z,w;
 // Euler(x,y,z) applies Z first, then X, then Y (q = qY * qX * qZ); angles in degrees.
 using System;

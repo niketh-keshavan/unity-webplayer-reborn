@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Vector3 (documented Unity API semantics).
+// UnityEngine shim: Vector3 (documented Unity API semantics).
 using System;
 
 namespace UnityEngine

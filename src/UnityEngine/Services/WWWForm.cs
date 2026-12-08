@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: WWWForm (documented Unity API semantics).
+// UnityEngine shim: WWWForm (documented Unity API semantics).
 // Fields only -> application/x-www-form-urlencoded (percent-encoded, space as %20).
 // Any binary part -> multipart/form-data with a generated boundary (text fields included).
 using System;

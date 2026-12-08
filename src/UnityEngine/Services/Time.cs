@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Time (documented Unity API semantics).
+// UnityEngine shim: Time (documented Unity API semantics).
 // Runtime hooks (internal, driven by Uwp.Runtime):
 //   Time.BeginFrame(float unscaledDeltaSeconds)  - call once per frame before Update.
 //   Time.BeginFixedStep()                        - call once per FixedUpdate step.

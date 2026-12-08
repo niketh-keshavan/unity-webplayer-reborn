@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Physics static facade (documented Unity API surface).
+// UnityEngine shim: Physics static facade (documented Unity API surface).
 // Queries are served by PhysicsRuntime.Backend (kinematic analytic backend in M2).
 using System;
 using System.Collections.Generic;

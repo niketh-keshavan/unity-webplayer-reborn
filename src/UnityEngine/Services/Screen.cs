@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Screen (documented Unity API semantics).
+// UnityEngine shim: Screen (documented Unity API semantics).
 // Runtime hooks (internal):
 //   Screen.SetSize(int w, int h)          - runtime reports the canvas/window size (updates width/height/currentResolution).
 //   Screen.SetDpi(float dpi)              - runtime reports DPI.

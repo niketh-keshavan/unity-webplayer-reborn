@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: AudioSource (time-based simulation; no output in M2).
+// UnityEngine shim: AudioSource (time-based simulation; no output in M2).
 using System;
 
 namespace UnityEngine

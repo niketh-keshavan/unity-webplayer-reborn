@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: IMGUI style/content types, GUI skin, and the GUI-based components
+// UnityEngine shim: IMGUI style/content types, GUI skin, and the GUI-based components
 // (GUIElement / GUIText / GUITexture).
 
 using System;

@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: legacy animation data types (documented Unity API surface).
+// UnityEngine shim: legacy animation data types (documented Unity API surface).
 using System;
 using System.Collections.Generic;
 

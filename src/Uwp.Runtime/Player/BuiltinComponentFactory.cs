@@ -11,7 +11,7 @@ using UE = UnityEngine;
 namespace Uwp.Runtime.Player;
 
 /// <summary>
-/// Creates and hydrates clean-room shim objects for built-in Unity classes (components and assets).
+/// Creates and hydrates shim objects for built-in Unity classes (components and assets).
 /// Shell creation never reads references; <see cref="Populate"/> binds values and PPtrs afterwards, so the loader
 /// can register each shell in its cache before any recursion happens.
 /// </summary>

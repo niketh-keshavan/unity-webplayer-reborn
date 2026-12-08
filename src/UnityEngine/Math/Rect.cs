@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Rect, Bounds, Ray, Plane (documented Unity API semantics).
+// UnityEngine shim: Rect, Bounds, Ray, Plane (documented Unity API semantics).
 using System;
 
 namespace UnityEngine

@@ -1,4 +1,4 @@
-// Clean-room parser for Unity rich-text markup supported by GUIText / IMGUI:
+// Parser for Unity rich-text markup supported by GUIText / IMGUI:
 //   <b>...</b>, <i>...</i>, <color=name|#RRGGBB|#RRGGBBAA>...</color>, <size=N>...</size>.
 // Unrecognized or malformed tags are preserved as literal text, matching Unity behavior.
 

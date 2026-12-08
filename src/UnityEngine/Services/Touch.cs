@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Touch and TouchPhase (Unity numeric values).
+// UnityEngine shim: Touch and TouchPhase (Unity numeric values).
 // Produced by the runtime through IInputSource.Touches; read by game code via Input.touches/GetTouch.
 namespace UnityEngine
 {
