@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Application (documented Unity API semantics, web-player subset).
+// UnityEngine shim: Application (documented Unity API semantics, web-player subset).
 // Runtime hooks (internal):
 //   Application.Host (IApplicationHost)  - ExternalCall / ExternalEval / OpenURL / Quit.
 //                                          Default: ExternalCall/ExternalEval are recorded no-ops, OpenURL is refused.

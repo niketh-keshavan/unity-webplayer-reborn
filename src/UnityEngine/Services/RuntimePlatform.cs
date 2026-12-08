@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: RuntimePlatform enum (Unity 4 numeric values, web-player subset).
+// UnityEngine shim: RuntimePlatform enum (Unity 4 numeric values, web-player subset).
 namespace UnityEngine
 {
     public enum RuntimePlatform

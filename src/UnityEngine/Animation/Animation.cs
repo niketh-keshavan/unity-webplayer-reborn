@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: legacy Animation component. Clip/state bookkeeping only;
+// UnityEngine shim: legacy Animation component. Clip/state bookkeeping only;
 // pose evaluation is M5. Time, weights and queues advance in AnimationRuntime.Tick(dt).
 using System;
 using System.Collections;

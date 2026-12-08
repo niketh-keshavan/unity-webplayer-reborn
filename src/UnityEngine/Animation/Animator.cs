@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Mecanim Animator state bookkeeping (M2).
+// UnityEngine shim: Mecanim Animator state bookkeeping (M2).
 // Parameters round-trip; layer state/time/transitions advance in AnimationRuntime.Tick(dt).
 // No state graph or pose evaluation until M5 (states resolve to a default length of 1s
 // unless registered with RuntimeAnimatorController.AddState).

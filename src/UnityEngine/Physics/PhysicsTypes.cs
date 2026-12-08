@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: physics data types (documented Unity API surface).
+// UnityEngine shim: physics data types (documented Unity API surface).
 namespace UnityEngine
 {
     public enum ForceMode

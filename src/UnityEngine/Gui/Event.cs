@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: IMGUI event model. Event.current is set by the IMGUI pass (GuiPass)
+// UnityEngine shim: IMGUI event model. Event.current is set by the IMGUI pass (GuiPass)
 // before each OnGUI invocation; the runtime injects input through GuiPass.Inject.
 
 using System;

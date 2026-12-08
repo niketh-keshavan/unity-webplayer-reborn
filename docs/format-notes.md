@@ -1,10 +1,10 @@
-# Unity `.unity3d` container format: clean-room specification
+# Unity `.unity3d` container format specification
 
 Working specification. Sections 1 to 7 cover the bundle container and are tested
 against sample bundles. Section 9 covers the serialized-file layer. Items marked
 `[verify]` are not confirmed yet.
 
-## 0. Clean-room statement and conventions
+## 0. Scope and conventions
 
 This document was written from observed byte layouts and from reading public
 prose descriptions of the format. It contains no code copied from any
@@ -553,7 +553,7 @@ UFunPlayer (mtdcmz, GPL-3; behavioral reference only, no code or binaries used)
 ships one original `webplayer_win.dll` per Unity major release in its
 `Runtime` folder and picks one from the bundle header's `unityVersion` string
 (for example `3.5.7f6`) before loading. That is evidence that web content is
-**not** forward-compatible across majors. A clean-room player has to route the
+**not** forward-compatible across majors. A reimplemented player has to route the
 same way, but it routes to its own parsers and shim profiles, not to a
 proprietary runtime.
 

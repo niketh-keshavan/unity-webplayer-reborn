@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Mesh data (managed arrays, no GPU upload in M2).
+// UnityEngine shim: Mesh data (managed arrays, no GPU upload in M2).
 // Array getters return the stored array (no copy), matching the cheap path of Unity's API.
 
 using System;

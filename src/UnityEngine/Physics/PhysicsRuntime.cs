@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: physics runtime hooks (M2 headless).
+// UnityEngine shim: physics runtime hooks (M2 headless).
 // The query/simulation backend is pluggable so M5 (BepuPhysics) can replace it.
 using System;
 using System.Collections.Generic;

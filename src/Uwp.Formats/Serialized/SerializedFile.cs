@@ -7,7 +7,7 @@ namespace Uwp.Formats.Serialized;
 
 /// <summary>
 /// Parser for Unity SerializedFile assets (format versions 6 through 22; the layout details are
-/// most carefully handled for 6-15). Clean-room implementation written from format knowledge.
+/// most carefully handled for 6-15). Implementation written from format knowledge.
 /// </summary>
 /// <remarks>
 /// Assumptions (not yet confirmed against real sample files; see tests and the known-gaps list):

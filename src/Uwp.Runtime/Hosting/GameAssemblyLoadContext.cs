@@ -15,7 +15,7 @@ namespace Uwp.Runtime.Hosting;
 /// <summary>What the load context decided for one assembly request or bundle entry.</summary>
 public enum AssemblyResolutionDecision
 {
-    /// <summary>UnityEngine / UnityEngine.* resolved to the clean-room shim (default context).</summary>
+    /// <summary>UnityEngine / UnityEngine.* resolved to the UnityEngine shim (default context).</summary>
     ShimAlias,
 
     /// <summary>mscorlib / System* / netstandard resolved to the host framework (version ignored).</summary>
@@ -42,7 +42,7 @@ public enum AssemblyResolutionDecision
     /// <summary>A bundle assembly could not be rewritten and was loaded unchanged.</summary>
     BindingRewriteSkipped,
 
-    /// <summary>The <c>Uwp.Runtime</c> assembly name was bound to the clean-room BCL compat helpers.</summary>
+    /// <summary>The <c>Uwp.Runtime</c> assembly name was bound to the BCL compat helpers.</summary>
     CompatAlias,
 
     /// <summary>A bundle entry is not a CLI (managed) image and was ignored.</summary>
@@ -69,7 +69,7 @@ public sealed record AssemblyResolution(string Requested, AssemblyResolutionDeci
 public sealed record BundleAssemblyImage(string EntryPath, string AssemblyName, byte[] Data);
 
 /// <summary>
-/// Collectible context that loads a bundle's game DLLs from memory and binds them to the clean-room
+/// Collectible context that loads a bundle's game DLLs from memory and binds them to the
 /// UnityEngine shim.
 /// <para>Resolution policy (first match wins):</para>
 /// <list type="number">
@@ -95,7 +95,7 @@ public sealed class GameAssemblyLoadContext : AssemblyLoadContext
     private readonly HashSet<string> _observedHostRefs = new(StringComparer.Ordinal);
     private List<Assembly>? _gameAssemblies;
 
-    /// <summary>The clean-room UnityEngine shim, shared with the default context.</summary>
+    /// <summary>The UnityEngine shim, shared with the default context.</summary>
     public static Assembly ShimAssembly { get; } = typeof(UnityEngine.Object).Assembly;
 
     /// <summary>The assembly that holds <see cref="BclCompat"/>; rewritten game code references it by name.</summary>
@@ -287,13 +287,13 @@ public sealed class GameAssemblyLoadContext : AssemblyLoadContext
 
         if (IsShimName(simple))
         {
-            Record(requested, AssemblyResolutionDecision.ShimAlias, ShimAssembly.FullName, "clean-room UnityEngine shim");
+            Record(requested, AssemblyResolutionDecision.ShimAlias, ShimAssembly.FullName, "UnityEngine shim");
             return ShimAssembly;
         }
 
         if (simple == CompatAssembly.GetName().Name)
         {
-            Record(requested, AssemblyResolutionDecision.CompatAlias, CompatAssembly.FullName, "clean-room BCL compat helpers");
+            Record(requested, AssemblyResolutionDecision.CompatAlias, CompatAssembly.FullName, "BCL compat helpers");
             return CompatAssembly;
         }
 

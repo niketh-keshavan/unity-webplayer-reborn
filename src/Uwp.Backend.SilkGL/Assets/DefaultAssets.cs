@@ -1,4 +1,4 @@
-// Clean-room fallback assets for the GL backend, shipped as embedded resources:
+// Fallback assets for the GL backend, shipped as embedded resources:
 //   Fonts/LiberationSans-{Regular,Bold}.ttf  (SIL OFL 1.1, see Fonts/LICENSE-LiberationSans.txt)
 //   Textures/gui_box.png, Textures/missing_texture.png (generated, licensed under AGPL-3.0)
 //   Procedural primitive meshes (Cube, Quad, Plane, Sphere, Cylinder, Capsule)
@@ -53,7 +53,7 @@ namespace Uwp.Backend.SilkGL.Assets
         /// <summary>Checkerboard the shim substitutes for missing textures.</summary>
         public static Texture2D CreateMissingTexture() => CreateTexture("missing_texture.png");
 
-        /// <summary>Creates a clean-room procedural mesh for a Unity primitive type.</summary>
+        /// <summary>Creates a procedural mesh for a Unity primitive type.</summary>
         public static Mesh CreatePrimitiveMesh(PrimitiveType type) => PrimitiveMeshes.Create(type);
 
         /// <summary>

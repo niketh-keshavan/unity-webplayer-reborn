@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: GUILayout with a two-phase layout engine.
+// UnityEngine shim: GUILayout with a two-phase layout engine.
 //
 // Layout pass: every GUILayout call records an entry (leaf or group) in creation order and, when an
 // area or root group closes, solves rectangles for its subtree. Other passes replay the same call

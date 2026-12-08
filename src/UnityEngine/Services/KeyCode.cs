@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: KeyCode (values follow Unity's documented numeric KeyCode table).
+// UnityEngine shim: KeyCode (values follow Unity's documented numeric KeyCode table).
 // Printable ASCII keys use their character codes; F-keys 282-296; arrows 273-276;
 // mouse buttons 323-329; joystick buttons from 330 (JoystickButtonN = 330+N, JoystickJ ButtonN = 350+(J-1)*20+N).
 

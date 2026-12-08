@@ -1,6 +1,6 @@
 # unity-webplayer-silicon
 
-A clean-room reimplementation of the Unity Web Player, written in C# on .NET 10.
+A reimplementation of the Unity Web Player, written in C# on .NET 10.
 
 It reads `.unity3d` bundles that you supply, loads the game's managed assemblies on a
 modern .NET runtime, and provides its own `UnityEngine` API surface. No Unity binaries
@@ -68,13 +68,13 @@ before re-running on the same bundle.
 
 - `src/Uwp.Formats`: bundle containers, decompression, SerializedFile and TypeTree readers.
 - `src/Uwp.Runtime`: assembly hosting and the player loop.
-- `src/UnityEngine`: the clean-room `UnityEngine` API surface.
+- `src/UnityEngine`: the `UnityEngine` API surface shim.
 - `src/Uwp.Cli`: the `uwp` command.
 - `src/Uwp.Backend.SilkGL`: OpenGL backend (skeleton).
 - `tests/`: `Uwp.Formats.Tests` and `UnityEngine.Tests`.
 - `docs/`: format notes.
 
-## Legal and clean-room policy
+## Legal policy
 
 - The repository contains no Unity binaries, no Unity runtime DLLs, and no game files.
   Bundles you supply stay on your machine. `testdata/`, `*.unity3d`, `*.asset`, and

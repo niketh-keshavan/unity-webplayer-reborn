@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Clean-room UnityEngine shim. AssemblyName must stay "UnityEngine" so game MemberRefs bind to it. -->
+  <!-- UnityEngine shim. AssemblyName must stay "UnityEngine" so game MemberRefs bind to it. -->
   <PropertyGroup>
     <AssemblyName>UnityEngine</AssemblyName>
     <RootNamespace>UnityEngine</RootNamespace>

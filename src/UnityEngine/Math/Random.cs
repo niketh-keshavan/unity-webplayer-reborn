@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Random (documented Unity API semantics).
+// UnityEngine shim: Random (documented Unity API semantics).
 // Deterministic PRNG: seed drives every draw, so headless runs reproduce exactly.
 using System;
 

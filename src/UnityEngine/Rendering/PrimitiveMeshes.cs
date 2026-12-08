@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: procedural fallback primitive meshes (Cube, Quad, Plane, Sphere,
+// UnityEngine shim: procedural fallback primitive meshes (Cube, Quad, Plane, Sphere,
 // Cylinder, Capsule) with positions, outward normals, UVs, and triangle indices matching Unity's
 // standard primitive dimensions (unit cube/quad/sphere, 10x10 plane, height-2 cylinder/capsule).
 
