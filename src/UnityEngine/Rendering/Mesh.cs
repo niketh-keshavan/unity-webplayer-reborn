@@ -404,7 +404,8 @@ namespace UnityEngine
             set { _sharedMaterials = value ?? new Material[0]; _shared = _sharedMaterials.Length > 0 ? _sharedMaterials[0] : _shared; }
         }
 
-        /// <summary>Instance material: a copy of the shared material, created on first access.</summary>
+        /// <summary>Instance material: a copy of the shared material, created on first access.
+        /// Assigning a material makes it the renderer's material, so sharedMaterial reads back the same object.</summary>
         public Material material
         {
             get
@@ -412,7 +413,7 @@ namespace UnityEngine
                 if (_instance == null && _shared != null) _instance = new Material(_shared);
                 return _instance;
             }
-            set { _instance = value; }
+            set { _instance = value; _shared = value; }
         }
 
         public Material[] materials
