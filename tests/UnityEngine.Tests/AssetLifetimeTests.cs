@@ -114,8 +114,12 @@ namespace UnityEngine.Tests
             Assert.Contains(meshClone, Object.FindObjectsOfType(typeof(Mesh)));
         }
 
+        // A MeshFilter holds one mesh reference: assigning through `mesh` replaces it, so `sharedMesh`
+        // reads the assigned mesh back. Lego's GUI code relies on this (`mesh = new Mesh()` then
+        // `sharedMesh.RecalculateBounds()`); with a null read-back that call aborted every GUI screen
+        // (issue #30).
         [Fact]
-        public void MeshFilterMeshAssignmentDoesNotOverwriteSharedMesh()
+        public void MeshFilterMeshAssignmentReplacesTheFilterMesh_SoSharedMeshReadsItBack()
         {
             var go = new GameObject("meshed");
             var filter = go.AddComponent<MeshFilter>();
@@ -127,8 +131,8 @@ namespace UnityEngine.Tests
             Assert.Same(shared, renderer.BoundsMesh());
 
             filter.mesh = instance;
-            Assert.Same(shared, filter.sharedMesh);
             Assert.Same(instance, filter.mesh);
+            Assert.Same(instance, filter.sharedMesh);
             Assert.Same(instance, renderer.BoundsMesh());
         }
     }

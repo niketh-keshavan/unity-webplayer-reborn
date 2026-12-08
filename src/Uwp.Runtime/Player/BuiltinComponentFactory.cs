@@ -27,15 +27,15 @@ internal static class BuiltinComponentFactory
     private const int ClassSkinnedMeshRenderer = 137;
     private const int ClassPhysicMaterial = 134;
     private const int ClassAnimator = 95;
+    private const int ClassParticleAnimator = 12;
 
     /// <summary>
     /// Built-in classes the player has no simulation for (particles, terrain colliders, reverb zones, light probes).
     /// They are dropped silently: they are expected in game content, not loader failures. Names were confirmed from
-    /// the type tree root of the sample bundles.
+    /// the type tree root of the sample bundles. ParticleAnimator (12) is hydrated as stored state, see LegacyParticles.cs.
     /// </summary>
     private static readonly HashSet<int> s_quiet = new()
     {
-        12,  // ParticleAnimator
         15,  // EllipsoidParticleEmitter
         26,  // ParticleRenderer
         154, // TerrainCollider
@@ -77,6 +77,7 @@ internal static class BuiltinComponentFactory
         [ClassSkinnedMeshRenderer] = "SkinnedMeshRenderer",
         [ClassPhysicMaterial] = "PhysicMaterial",
         [ClassAnimator] = "Animator",
+        [102] = "TextMesh",
     };
 
     /// <summary>True when the class is a built-in this factory can create.</summary>
@@ -121,6 +122,11 @@ internal static class BuiltinComponentFactory
         {
             // Renderer is a Component, not a Behaviour, but it serializes m_Enabled too.
             renderer.enabled = TreeValues.Bool(rendererEnabled, true);
+        }
+
+        if (shim is UE.ParticleAnimator particleAnimator)
+        {
+            particleAnimator.colorAnimation = ReadParticleColors(raw, binder);
         }
 
         if (shim is UE.LineRenderer line)
@@ -222,6 +228,10 @@ internal static class BuiltinComponentFactory
         Component(ClassAnimator, () => new UE.Animator(),
             ("m_Controller", "runtimeAnimatorController"), ("m_ApplyRootMotion", "applyRootMotion"));
         Component(FA.ClassId.MeshFilter, () => new UE.MeshFilter(), ("m_Mesh", "sharedMesh"));
+        Component(ClassParticleAnimator, () => new UE.ParticleAnimator(),
+            ("Does Animate Color?", "doesAnimateColor"), ("worldRotationAxis", "worldRotationAxis"),
+            ("localRotationAxis", "localRotationAxis"), ("sizeGrow", "sizeGrow"), ("rndForce", "rndForce"),
+            ("force", "force"), ("damping", "damping"), ("autodestruct", "autodestruct"));
         Component(54, () => new UE.Rigidbody(),
             ("m_Mass", "mass"), ("m_Drag", "drag"), ("m_AngularDrag", "angularDrag"),
             ("m_UseGravity", "useGravity"), ("m_IsKinematic", "isKinematic"));
@@ -245,6 +255,14 @@ internal static class BuiltinComponentFactory
         Component(ClassAnimation, () => new UE.Animation());
         Component(FA.ClassId.GUITexture, () => new UE.GUITexture(),
             ("m_Texture", "texture"), ("m_Color", "color"), ("m_PixelInset", "pixelInset"));
+        // TextMesh (class 102). Field names observed in the bundles' type trees; m_Color and m_RichText were
+        // seen on some objects only, and the binder skips fields that are absent. m_Color is a packed rgba on
+        // 4.x trees and r/g/b/a floats on 3.x (see ValueBinder.TryConvert).
+        Component(102, () => new UE.TextMesh(),
+            ("m_Text", "text"), ("m_Font", "font"), ("m_FontSize", "fontSize"), ("m_FontStyle", "fontStyle"),
+            ("m_CharacterSize", "characterSize"), ("m_LineSpacing", "lineSpacing"), ("m_TabSize", "tabSize"),
+            ("m_OffsetZ", "offsetZ"), ("m_Anchor", "anchor"), ("m_Alignment", "alignment"),
+            ("m_Color", "color"), ("m_RichText", "richText"));
         Component(FA.ClassId.GUIText, () => new UE.GUIText(),
             ("m_Text", "text"), ("m_Font", "font"), ("m_FontSize", "fontSize"), ("m_Color", "color"),
             ("m_PixelOffset", "pixelOffset"), ("m_Alignment", "alignment"), ("m_Anchor", "anchor"));
@@ -260,6 +278,27 @@ internal static class BuiltinComponentFactory
         Asset(ClassPhysicMaterial, () => new UE.PhysicMaterial(),
             ("m_DynamicFriction", "dynamicFriction"), ("m_StaticFriction", "staticFriction"), ("m_Bounciness", "bounciness"));
         return m;
+    }
+
+    // ---- ParticleAnimator ------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Reads the five colour keys. The TypeTree has five ColorRGBA slots (colorAnimation[0..4]), each a packed UInt32
+    /// named rgba. Missing slots stay default. Decoding is shared with the other packed colours (ValueBinder);
+    /// its [verify] on the red/blue byte order applies here too. Not confirmed against a game that reads the colours back.
+    /// </summary>
+    private static UE.Color[] ReadParticleColors(TypeTreeObject raw, ValueBinder binder)
+    {
+        var colors = new UE.Color[5];
+        for (int i = 0; i < colors.Length; i++)
+        {
+            if (binder.TryConvert(TreeValues.Get(raw, $"colorAnimation[{i}]"), typeof(UE.Color), out object? c))
+            {
+                colors[i] = (UE.Color)c!;
+            }
+        }
+
+        return colors;
     }
 
     // ---- Texture2D -------------------------------------------------------------------------------------------

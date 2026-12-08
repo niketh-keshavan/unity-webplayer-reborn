@@ -100,7 +100,8 @@ public sealed record PlayerReport(
 /// <para>
 /// Frame order (each <see cref="Step"/>): Time.BeginFrame, Input.BeginFrame, MonoBehaviour Start for newly
 /// enabled behaviours, then for each accumulated fixed step: Time.BeginFixedStep, FixedUpdate, physics;
-/// then Update, coroutines, LateUpdate, end-of-frame and Destroy queue (Scheduler.Tick); then animation,
+/// then OnMouse* picking (MousePicking, using the input captured above), Update, coroutines, LateUpdate,
+/// end-of-frame and Destroy queue (Scheduler.Tick); then animation,
 /// audio and navigation ticks; then OnGUI (IMGUI pass); finally any level load requested this frame.
 /// </para>
 /// </summary>
@@ -253,6 +254,11 @@ public sealed class PlayerLoop
             _accumulator = 0;
         }
 
+        // Picking runs after FixedUpdate and physics so it sees this frame's transforms, and before Update, so
+        // OnMouse* callbacks precede Update as in Unity. Unknown here: whether OnMouse* fire while the button is
+        // held over UI (no UI picking is modelled) and any ordering relative to FixedUpdate. See MousePicking.
+        Guard("MousePicking", PickMouse);
+
         CountEligible("Update");
         CountEligible("LateUpdate");
         Guard("Update", () => Scheduler.Tick(dt));
@@ -367,6 +373,7 @@ public sealed class PlayerLoop
 
         s_RunInstanceIds.Clear();
         Scheduler.Reset();
+        MousePicking.Reset();
         Time.Reset();
         UnityEngine.Random.SetSeed(_options.RandomSeed);
         Application.ResetQuitRequest();
@@ -469,6 +476,16 @@ public sealed class PlayerLoop
         // Step records instances before the render pass runs OnGUI, so objects created in OnGUI are recorded
         // here; otherwise the next Boot would not destroy them.
         RecordRunInstances();
+    }
+
+    /// <summary>
+    /// Runs OnMouse* picking for this frame: <c>Camera.main</c> under <c>Input.mousePosition</c>, with
+    /// <c>GetMouseButton(0)</c> as the press state. Called unconditionally even when <c>Camera.main</c>
+    /// is null so stale hover/press state is cleared if the camera disappears.
+    /// </summary>
+    private static void PickMouse()
+    {
+        MousePicking.Update(Camera.main, Input.mousePosition, Input.GetMouseButton(0));
     }
 
     private void DrawAll()
