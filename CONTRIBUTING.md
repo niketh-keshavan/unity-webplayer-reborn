@@ -50,7 +50,8 @@ local `testdata/` directory exists. Say in the PR whether you ran them.
     `looks good` when reviewed with no blocking issues.
   - **Categorization** (issues and PRs): apply the relevant milestone (`M1`–`M5`), area
     (`runtime`, `loader`, `renderer`, `gui`, `interop`, `game-compat`, `docs`), and type
-    (`bug 🐜`, `enhancement`, `duplicate`) labels.
+    (`bug 🐜`, `enhancement`, `duplicate`) labels. For issues tied to a milestone, also set
+    the GitHub milestone (`Pre-M0`, `M0`–`M5`).
 
 ## License
 
