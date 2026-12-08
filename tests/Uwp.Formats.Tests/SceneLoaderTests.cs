@@ -101,6 +101,27 @@ public class SceneLoaderTests
     }
 
     [Fact]
+    public void AngryBotsLevel1_LineRendererComponentsAreCreated()
+    {
+        // Regression (#29): class 120 (LineRenderer) was skipped, so LaserScope.Update dereferenced a null renderer.
+        string? path = FindBundle("angry-bots.unity3d");
+        if (path is null)
+        {
+            return;
+        }
+
+        var hydrator = new StubHydrator();
+        SceneLoader loader = Open(path, hydrator, out BundleFile bundle);
+        using (bundle)
+        {
+            LoadedScene scene = loader.LoadLevel(1);
+            int lineRenderers = scene.RootObjects.Sum(g => g.GetComponentsInChildren<UE.LineRenderer>(true).Length);
+            Assert.True(lineRenderers > 0, "level1 has LineRenderer components (LaserScope)");
+            Assert.DoesNotContain(loader.Warnings, w => w.Contains("class 120"));
+        }
+    }
+
+    [Fact]
     public void AngryBotsMainData_RootsAndScripts()
     {
         string? path = FindBundle("angry-bots.unity3d");

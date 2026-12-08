@@ -21,6 +21,8 @@ internal static class BuiltinComponentFactory
     private const int ClassAnimation = 111;
     private const int ClassCapsuleCollider = 136;
     private const int ClassSphereCollider = 135;
+    private const int ClassLineRenderer = 120;
+    private const int ClassPhysicMaterial = 134;
 
     private sealed record Spec(Func<UE.Object> Create, bool IsComponent, (string Raw, string Member)[] Fields);
 
@@ -48,6 +50,8 @@ internal static class BuiltinComponentFactory
         [65] = "BoxCollider",
         [ClassSphereCollider] = "SphereCollider",
         [ClassCapsuleCollider] = "CapsuleCollider",
+        [ClassLineRenderer] = "LineRenderer",
+        [ClassPhysicMaterial] = "PhysicMaterial",
         [81] = "AudioListener",
         [82] = "AudioSource",
     };
@@ -165,6 +169,9 @@ internal static class BuiltinComponentFactory
         Component(FA.ClassId.GUIText, () => new UE.GUIText(),
             ("m_Text", "text"), ("m_Font", "font"), ("m_FontSize", "fontSize"), ("m_Color", "color"),
             ("m_PixelOffset", "pixelOffset"), ("m_Alignment", "alignment"), ("m_Anchor", "anchor"));
+        Component(ClassLineRenderer, () => new UE.LineRenderer(), ("m_CastShadows", "castShadows"), ("m_ReceiveShadows", "receiveShadows"), ("m_Materials", "sharedMaterials"));
+        Asset(ClassPhysicMaterial, () => new UE.PhysicMaterial(),
+            ("m_DynamicFriction", "dynamicFriction"), ("m_StaticFriction", "staticFriction"), ("m_Bounciness", "bounciness"));
 
         Asset(FA.ClassId.Texture2D, () => new UE.Texture2D(1, 1));
         Asset(FA.ClassId.Material, () => new UE.Material(new UE.Shader()));
