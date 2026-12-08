@@ -7,6 +7,11 @@ Thanks for looking at this. The project is small, and the rules below are short.
 - Work is tracked in [issues](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues).
   Check there before you start, and open an issue for anything bigger than a bug fix or a
   doc change.
+- When you pick up an issue, add the `in progress` label so nobody else starts on it.
+  Remove the label if you stop.
+- If you find an unrelated bug while working, open a new issue for it (what happens, how to
+  reproduce, where you found it) and link it from your PR. Fix it in the same PR only if it
+  blocks the work you are doing.
 
 ## Repository rules
 
