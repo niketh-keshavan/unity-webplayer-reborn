@@ -223,7 +223,7 @@ internal sealed class ValueBinder
         {
             if (!TryConvert(raw, p.PropertyType, out object? value))
             {
-                return false;
+                return Unconverted(t, member, raw, p.PropertyType);
             }
 
             return Store(t, member, () => p.SetValue(target, value));
@@ -234,10 +234,25 @@ internal sealed class ValueBinder
         {
             if (!TryConvert(raw, f.FieldType, out object? value))
             {
-                return false;
+                return Unconverted(t, member, raw, f.FieldType);
             }
 
             return Store(t, member, () => f.SetValue(target, value));
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// A raw value that is present but has no known shape is reported once per member, so the field stays at its
+    /// shim default visibly. An absent value (null) is expected for some Unity versions and stays silent.
+    /// </summary>
+    private bool Unconverted(Type owner, string member, object? raw, Type type)
+    {
+        if (raw is not null)
+        {
+            Report($"shape:{owner.Name}.{member}",
+                $"{owner.Name}.{member}: value shape not recognized for {type.Name}; left at shim default");
         }
 
         return false;
@@ -256,6 +271,18 @@ internal sealed class ValueBinder
             return false;
         }
     }
+
+    /// <summary>
+    /// Decodes a packed ColorRGBA (4.x). Alpha is the top byte: all 169 TextMesh colours in the 4.x testdata bundles
+    /// have 0xFF there, and translucent values in other classes carry the alpha there (0x5affffff is white at 35%).
+    /// [verify] The red/blue order is not settled by the data. Red is taken from the low byte, which is the
+    /// little-endian order of the memory bytes r, g, b, a. docs/format-notes.md section 9c has the evidence.
+    /// </summary>
+    private static UE.Color PackedColor(uint bits) => new(
+        (bits & 0xFF) / 255f,
+        ((bits >> 8) & 0xFF) / 255f,
+        ((bits >> 16) & 0xFF) / 255f,
+        ((bits >> 24) & 0xFF) / 255f);
 
     /// <summary>Converts a raw TypeTree value to <paramref name="type"/>. False when the shapes do not match.</summary>
     public bool TryConvert(object? raw, Type type, out object? value)
@@ -321,6 +348,19 @@ internal sealed class ValueBinder
             {
                 return false;
             }
+        }
+
+        // Unity 4.x type trees serialize ColorRGBA as one packed UInt32 node named rgba; 3.x trees use r/g/b/a floats.
+        if (type == typeof(UE.Color) && raw is IDictionary<string, object?> packedNode
+            && packedNode.ContainsKey("rgba") && !packedNode.ContainsKey("r"))
+        {
+            if (!TreeValues.TryDouble(packedNode["rgba"], out double bits) || bits < 0 || bits > uint.MaxValue)
+            {
+                return false;
+            }
+
+            value = PackedColor((uint)bits);
+            return true;
         }
 
         if (s_structKeys.TryGetValue(type, out string[]? keys))
