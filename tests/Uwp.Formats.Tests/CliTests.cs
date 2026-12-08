@@ -379,4 +379,55 @@ public class CliTests
         Assert.Equal(string.Empty, stdout);
         Assert.False(Directory.Exists(System.IO.Path.Combine(temp.Path, "out")));
     }
+
+    [Fact]
+    public void Run_InspectLegacyV2_LabelsOffsetsAndOmitsFileInfoHeaderSize()
+    {
+        using var temp = new TempDirectory();
+        string bundlePath = WriteBundle(temp, SyntheticBundleBuilder.BuildLegacyBundle(
+            "UnityRaw", 2, "3.5.0", "3.5.0f5", new[] { ("mainData", MainDataBytes) }));
+
+        var (exitCode, stdout, stderr) = Invoke("inspect", bundlePath);
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal(string.Empty, stderr);
+        Assert.Equal("2", FieldValue(stdout, "FormatVersion"));
+        Assert.DoesNotContain("FileInfoHeaderSize:", stdout);
+        Assert.Contains("StreamOffset", stdout);
+        Assert.Contains("Offsets are byte positions in the decompressed data stream", stdout);
+    }
+
+    [Fact]
+    public void Run_InspectLegacyV3_ShowsFileInfoHeaderSize()
+    {
+        using var temp = new TempDirectory();
+        string bundlePath = WriteBundle(temp, SyntheticBundleBuilder.BuildLegacyBundle(
+            "UnityRaw", 3, "3.5.0", "3.5.0f5", new[] { ("mainData", MainDataBytes) }));
+
+        var (exitCode, stdout, _) = Invoke("inspect", bundlePath);
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal("3", FieldValue(stdout, "FormatVersion"));
+        Assert.True(uint.TryParse(FieldValue(stdout, "FileInfoHeaderSize"), out uint headerSize));
+        Assert.True(headerSize > 0);
+    }
+
+    [Fact]
+    public void Run_InspectLegacyUnityWeb_PrintsCumulativeCheckpoints()
+    {
+        using var temp = new TempDirectory();
+        string bundlePath = WriteBundle(temp, SyntheticBundleBuilder.BuildLegacyBundle(
+            "UnityWeb", 3, "3.5.0", "3.5.0f5", new[] { ("mainData", MainDataBytes) }, compressLzma: true));
+
+        var (exitCode, stdout, stderr) = Invoke("inspect", bundlePath);
+
+        Assert.Equal(0, exitCode);
+        Assert.Equal(string.Empty, stderr);
+        Assert.Contains("Level Checkpoints (cumulative, relative to payload start):", stdout);
+        // Directory: i32 count + CString "mainData" + u32 offset + u32 size, followed by the 256-byte file.
+        int directoryLength = 4 + Encoding.UTF8.GetByteCount("mainData") + 1 + 4 + 4;
+        Assert.Contains($"  [0] compressedEnd=", stdout);
+        Assert.Contains($"uncompressedEnd={directoryLength + MainDataBytes.Length}", stdout);
+        Assert.DoesNotContain("Storage Blocks:", stdout);
+    }
 }

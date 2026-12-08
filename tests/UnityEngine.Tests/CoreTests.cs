@@ -736,7 +736,7 @@ namespace UnityEngine.Tests
             var clone = (GameObject)Object.Instantiate(prefab, new Vector3(10, 0, 0), Quaternion.identity);
 
             Assert.NotSame(prefab, clone);
-            Assert.Equal("Prefab", clone.name);
+            Assert.Equal("Prefab (Clone)", clone.name); // root name gets the suffix; children keep theirs
             AssertNear(new Vector3(10, 0, 0), clone.transform.position);
             AssertNear(new Vector3(1, 2, 3), prefab.transform.position);
             Assert.Equal(1, clone.transform.childCount);

@@ -166,7 +166,7 @@ namespace Uwp.Backend.SilkGL.Tests
         }
 
         [Fact]
-        public void DeferOnGuiPreventsDoubleInvocationWithPlayerLoop()
+        public void DeferredImguiPreventsDoubleInvocationWithPlayerLoop()
         {
             CountingOnGuiBehaviour probe = null;
             var loader = new SingleSceneLoader(() =>
@@ -180,11 +180,12 @@ namespace Uwp.Backend.SilkGL.Tests
                     Warnings: Array.Empty<string>());
             });
 
-            var loop = new PlayerLoop(new PlayerOptions { DeferOnGui = true });
+            var loop = new PlayerLoop(new PlayerOptions());
+            loop.DeferImguiToRenderer();
             loop.Boot(loader);
             loop.Step();
 
-            // Step() alone must not have run OnGUI when DeferOnGui is true.
+            // Step() alone must not have run OnGUI once IMGUI is deferred to the renderer.
             Assert.Equal(0, probe.RepaintCount);
 
             var backend = new RecordingBackend();

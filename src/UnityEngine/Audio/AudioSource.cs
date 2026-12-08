@@ -169,7 +169,7 @@ namespace UnityEngine
         {
             if (!_playing) return;
             _paused = false;
-            AudioRuntime.Backend.Start(this);
+            AudioRuntime.Backend.Resume(this);
         }
 
         /// <summary>Plays a clip at a world position with no source attached (static).</summary>

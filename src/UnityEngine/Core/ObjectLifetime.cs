@@ -95,22 +95,7 @@ namespace UnityEngine.Internal
             if (original.m_IsDestroyed) throw new ArgumentException("Instantiate: the object to instantiate has been destroyed");
 
             var map = new Dictionary<Object, Object>(ReferenceEqualityComparer.Instance);
-            Object result;
-            if (original is GameObject go)
-            {
-                result = CloneGameObject(go, map);
-            }
-            else if (original is Component comp)
-            {
-                if ((object)comp.m_GameObject == null) throw new ArgumentException("Instantiate: component has no GameObject");
-                CloneGameObject(comp.m_GameObject, map);
-                result = map[comp];
-            }
-            else
-            {
-                result = original.CreateClone();
-                map[original] = result;
-            }
+            Object result = ObjectCloner.Clone(original, map);
 
             if (hasPose)
             {
@@ -124,54 +109,8 @@ namespace UnityEngine.Internal
                 }
             }
 
-            Action<Object, Object> hook = Object.OnCloned;
-            if (hook != null)
-            {
-                foreach (KeyValuePair<Object, Object> kv in map) hook(kv.Key, kv.Value);
-            }
-
-            // Awake/OnEnable run once the whole copy exists, like Unity's post-instantiate wake-up.
-            foreach (Object clone in map.Values)
-            {
-                MonoBehaviour mb = clone as MonoBehaviour;
-                if ((object)mb != null) Lifecycle.Attached(mb);
-            }
+            ObjectCloner.CompleteClone(map);
             return result;
-        }
-
-        private static GameObject CloneGameObject(GameObject src, Dictionary<Object, Object> map)
-        {
-            var dst = new GameObject(src.m_Name);
-            dst.m_HideFlags = src.m_HideFlags;
-            dst.m_ActiveSelf = src.m_ActiveSelf;
-            dst.m_Tag = src.m_Tag;
-            dst.m_Layer = src.m_Layer;
-            map[src] = dst;
-
-            Transform sT = src.m_Transform;
-            Transform dT = dst.m_Transform;
-            dT.m_LocalPosition = sT.m_LocalPosition;
-            dT.m_LocalRotation = sT.m_LocalRotation;
-            dT.m_LocalScale = sT.m_LocalScale;
-            dT.m_HideFlags = sT.m_HideFlags;
-            map[sT] = dT;
-
-            foreach (Component c in src.m_Components)
-            {
-                if (c is Transform) continue;
-                var copy = (Component)c.CreateClone();
-                copy.m_GameObject = dst;
-                dst.m_Components.Add(copy);
-                map[c] = copy;
-            }
-
-            foreach (Transform childT in sT.m_Children.ToArray())
-            {
-                GameObject childCopy = CloneGameObject(childT.m_GameObject, map);
-                childCopy.m_Transform.m_Parent = dT;
-                dT.m_Children.Add(childCopy.m_Transform);
-            }
-            return dst;
         }
     }
 }

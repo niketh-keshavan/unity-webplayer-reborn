@@ -46,12 +46,21 @@ namespace UnityEngine
         public int intParameter;
     }
 
+    internal sealed class AnimationCurveBinding
+    {
+        public string RelativePath = string.Empty;
+        public Type TargetType;
+        public string PropertyName = string.Empty;
+        public AnimationCurve Curve = new AnimationCurve();
+    }
+
     public partial class AnimationClip
     {
         private float _length = 1f;
         private float _frameRate = 30f;
         private WrapMode _wrapMode = WrapMode.Once;
         private readonly List<AnimationEvent> _events = new List<AnimationEvent>();
+        private readonly List<AnimationCurveBinding> _curves = new List<AnimationCurveBinding>();
 
         public AnimationClip() { }
 
@@ -73,7 +82,42 @@ namespace UnityEngine
             set { _wrapMode = value; }
         }
 
-        /// <summary>Stub: curve data is not evaluated in M2 (pose evaluation is M5).</summary>
+        public void SetCurve(string relativePath, Type type, string propertyName, AnimationCurve curve)
+        {
+            string path = relativePath ?? string.Empty;
+            string prop = propertyName ?? string.Empty;
+            for (int i = _curves.Count - 1; i >= 0; i--)
+            {
+                // Same path and property on a different component type is a different binding.
+                if (string.Equals(_curves[i].RelativePath, path, StringComparison.Ordinal) &&
+                    _curves[i].TargetType == type &&
+                    string.Equals(_curves[i].PropertyName, prop, StringComparison.Ordinal))
+                {
+                    _curves.RemoveAt(i);
+                }
+            }
+            if (curve == null) return;
+            _curves.Add(new AnimationCurveBinding
+            {
+                RelativePath = path,
+                TargetType = type,
+                PropertyName = prop,
+                Curve = curve
+            });
+            if (curve.length > 0)
+            {
+                float maxT = curve[curve.length - 1].time;
+                if (maxT > _length) _length = maxT;
+            }
+        }
+
+        public void ClearCurves()
+        {
+            _curves.Clear();
+        }
+
+        internal IReadOnlyList<AnimationCurveBinding> Curves => _curves;
+
         public void AddEvent(AnimationEvent evt)
         {
             if (evt != null) _events.Add(evt);

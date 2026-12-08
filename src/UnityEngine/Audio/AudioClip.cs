@@ -33,6 +33,25 @@ namespace UnityEngine
             return c;
         }
 
+        /// <summary>Creates an AudioClip from already-decoded interleaved float samples.</summary>
+        internal static AudioClip CreateFromSamples(string name, float[] interleavedSamples, int channels, int frequency)
+        {
+            if (interleavedSamples == null) throw new ArgumentNullException("interleavedSamples");
+            if (channels < 1) throw new ArgumentOutOfRangeException("channels");
+            if (frequency < 1) throw new ArgumentOutOfRangeException("frequency");
+            AudioClip c = new AudioClip();
+            c._samples = interleavedSamples.Length / channels;
+            c._channels = channels;
+            c._frequency = frequency;
+            c._data = interleavedSamples;
+            return c;
+        }
+
+        internal float[] RawData
+        {
+            get { return _data; }
+        }
+
         /// <summary>Length of the clip in seconds.</summary>
         public float length
         {
@@ -83,6 +102,11 @@ namespace UnityEngine
     {
         private static float _volume = 1f;
         private static bool _pause;
+
+        public AudioListener()
+        {
+            AudioRuntime.RegisterListener(this);
+        }
 
         public static float volume
         {

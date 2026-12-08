@@ -206,12 +206,59 @@ public class SilkWindowTests
     }
 
     [Fact]
+    public void WindowInputReachesUnityEngineInput()
+    {
+        var src = new WindowInputSource();
+        try
+        {
+            Input.SetSource(src);
+            Input.ResetAxesToDefaults();
+            Input.ClearState();
+            Time.BeginFrame(0.02f);
+
+            // A tap that goes down and up between two captures is held for exactly one frame.
+            src.KeyDown(KeyCode.Space);
+            src.KeyUp(KeyCode.Space);
+            src.Capture();
+            Input.BeginFrame();
+            Assert.True(Input.GetKeyDown(KeyCode.Space));
+            Assert.True(Input.GetKey(KeyCode.Space));
+            Assert.False(Input.GetKeyUp(KeyCode.Space));
+
+            src.Capture();
+            Input.BeginFrame();
+            Assert.False(Input.GetKey(KeyCode.Space));
+            Assert.True(Input.GetKeyUp(KeyCode.Space));
+
+            // Mouse button and position follow the same path.
+            src.MouseMoved(40f, 50f);
+            src.KeyDown(KeyCode.Mouse0);
+            src.Capture();
+            Input.BeginFrame();
+            Assert.True(Input.GetMouseButtonDown(0));
+            Assert.Equal(40f, Input.mousePosition.x);
+
+            // Typed text reaches Input.inputString for one frame.
+            src.TextTyped('q');
+            src.Capture();
+            Input.BeginFrame();
+            Assert.Equal("q", Input.inputString);
+        }
+        finally
+        {
+            Input.SetSource(null);
+            Input.ClearState();
+        }
+    }
+
+    [Fact]
     public void ShimVirtualAxesAndMouseYFollowUnityConventions()
     {
         var src = new WindowInputSource();
         try
         {
             Input.SetSource(src);
+            Input.ResetAxesToDefaults();
             Input.ClearState();
             Time.BeginFrame(0.1f);
 
@@ -528,7 +575,7 @@ public class SilkWindowTests
     // when the bundle is absent, the custom FactAttribute marks the test as Skipped in xUnit.
 
     [RequiresSlenderBundleFact]
-    public async Task OffscreenScreenshotOfBundleIsUniformOpaqueFrame()
+    public async Task OffscreenScreenshotOfBundleIsOpaqueAndRendered()
     {
         string bundle = FindSlenderBundle()!;
 
@@ -575,15 +622,11 @@ public class SilkWindowTests
             Assert.Equal(64, w);
             Assert.Equal(48, h);
 
-            // The frame is a solid clear: every pixel identical and opaque.
-            for (int i = 4; i < pixels.Length; i += 4)
+            // The presented frame is opaque everywhere, whatever the camera background alpha is.
+            for (int i = 3; i < pixels.Length; i += 4)
             {
-                Assert.Equal(pixels[0], pixels[i]);
-                Assert.Equal(pixels[1], pixels[i + 1]);
-                Assert.Equal(pixels[2], pixels[i + 2]);
+                Assert.Equal(255, pixels[i]);
             }
-
-            Assert.Equal(255, pixels[3]);
         }
         finally
         {

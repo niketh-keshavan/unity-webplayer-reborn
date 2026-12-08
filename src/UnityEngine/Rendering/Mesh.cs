@@ -6,6 +6,18 @@ using System.Collections.Generic;
 
 namespace UnityEngine
 {
+    public struct BoneWeight
+    {
+        public float weight0 { get; set; }
+        public float weight1 { get; set; }
+        public float weight2 { get; set; }
+        public float weight3 { get; set; }
+        public int boneIndex0 { get; set; }
+        public int boneIndex1 { get; set; }
+        public int boneIndex2 { get; set; }
+        public int boneIndex3 { get; set; }
+    }
+
     public partial class Mesh : Object
     {
         private Vector3[] _vertices = new Vector3[0];
@@ -15,6 +27,8 @@ namespace UnityEngine
         private Vector2[] _uv1;
         private Vector2[] _uv2;
         private Color[] _colors;
+        private BoneWeight[] _boneWeights = new BoneWeight[0];
+        private Matrix4x4[] _bindposes = new Matrix4x4[0];
         private readonly List<int[]> _submeshes = new List<int[]> { new int[0] };
         private readonly Dictionary<int, int[]> _stripSources = new Dictionary<int, int[]>();
         private Bounds _bounds;
@@ -314,10 +328,24 @@ namespace UnityEngine
             _uv1 = source._uv1 == null ? null : (Vector2[])source._uv1.Clone();
             _uv2 = source._uv2 == null ? null : (Vector2[])source._uv2.Clone();
             _colors = source._colors == null ? null : (Color[])source._colors.Clone();
+            _boneWeights = (BoneWeight[])source._boneWeights.Clone();
+            _bindposes = (Matrix4x4[])source._bindposes.Clone();
             _submeshes.Clear();
             foreach (int[] s in source._submeshes) _submeshes.Add((int[])s.Clone());
             _stripSources.Clear();
             _boundsSet = false;
+        }
+
+        public BoneWeight[] boneWeights
+        {
+            get { return _boneWeights; }
+            set { _boneWeights = value ?? new BoneWeight[0]; }
+        }
+
+        public Matrix4x4[] bindposes
+        {
+            get { return _bindposes; }
+            set { _bindposes = value ?? new Matrix4x4[0]; }
         }
 
         private int CheckSubmesh(int submesh)
@@ -515,6 +543,8 @@ namespace UnityEngine
     public partial class SkinnedMeshRenderer : Renderer
     {
         private Mesh _sharedMesh;
+        private Transform[] _bones = new Transform[0];
+        private Transform _rootBone;
 
         public Mesh sharedMesh
         {
@@ -522,11 +552,129 @@ namespace UnityEngine
             set { _sharedMesh = value; }
         }
 
-        /// <summary>Copies the current (rest-pose) shared mesh into target. No skinning is applied in M2.</summary>
+        public Transform[] bones
+        {
+            get { return _bones; }
+            set { _bones = value ?? new Transform[0]; }
+        }
+
+        public Transform rootBone
+        {
+            get { return _rootBone; }
+            set { _rootBone = value; }
+        }
+
+        public bool updateWhenOffscreen { get; set; }
+
+        /// <summary>
+        /// Skin matrix per bone index: worldToLocal * boneToWorld * bindpose. A null or missing bone,
+        /// or a missing bindpose, maps to identity so the influenced vertices stay in rest pose.
+        /// </summary>
+        internal Matrix4x4[] ComputeBoneMatrices()
+        {
+            Matrix4x4[] bindposes = _sharedMesh != null ? _sharedMesh.bindposes : new Matrix4x4[0];
+            int count = Math.Max(_bones.Length, bindposes.Length);
+            Matrix4x4[] matrices = new Matrix4x4[count];
+            Matrix4x4 worldToLocal = transform != null ? transform.worldToLocalMatrix : Matrix4x4.identity;
+            for (int i = 0; i < count; i++)
+            {
+                if (i >= _bones.Length || _bones[i] == null || i >= bindposes.Length)
+                {
+                    matrices[i] = Matrix4x4.identity;
+                    continue;
+                }
+                matrices[i] = worldToLocal * _bones[i].localToWorldMatrix * bindposes[i];
+            }
+            return matrices;
+        }
+
         public void BakeMesh(Mesh target)
         {
             if (target == null) throw new ArgumentNullException("target");
-            if (_sharedMesh != null) target.CopyFrom(_sharedMesh);
+            if (_sharedMesh == null) return;
+            target.CopyFrom(_sharedMesh);
+
+            Vector3[] srcVerts = _sharedMesh.vertices;
+            BoneWeight[] weights = _sharedMesh.boneWeights;
+            if (srcVerts.Length == 0 || weights.Length != srcVerts.Length || _bones.Length == 0) return;
+
+            Matrix4x4[] boneMatrices = ComputeBoneMatrices();
+            if (boneMatrices.Length == 0) return;
+
+            // Normals use the inverse transpose of each skin matrix, which keeps them perpendicular
+            // to the surface under non-uniform scale. Tangents transform like positions.
+            Matrix4x4[] normalMatrices = new Matrix4x4[boneMatrices.Length];
+            for (int i = 0; i < boneMatrices.Length; i++)
+            {
+                normalMatrices[i] = boneMatrices[i].inverse.transpose;
+            }
+
+            Vector3[] srcNormals = _sharedMesh.normals;
+            bool hasNormals = srcNormals.Length == srcVerts.Length;
+            Vector4[] srcTangents = _sharedMesh.tangents;
+            bool hasTangents = srcTangents.Length == srcVerts.Length;
+
+            Vector3[] outVerts = new Vector3[srcVerts.Length];
+            Vector3[] outNormals = hasNormals ? new Vector3[srcVerts.Length] : null;
+            Vector4[] outTangents = hasTangents ? new Vector4[srcVerts.Length] : null;
+
+            for (int v = 0; v < srcVerts.Length; v++)
+            {
+                BoneWeight bw = weights[v];
+                Vector3 srcNorm = hasNormals ? srcNormals[v] : Vector3.zero;
+                Vector3 srcTan = hasTangents ? new Vector3(srcTangents[v].x, srcTangents[v].y, srcTangents[v].z) : Vector3.zero;
+                Vector3 pos = Vector3.zero;
+                Vector3 norm = Vector3.zero;
+                Vector3 tan = Vector3.zero;
+                float totalW = 0f;
+
+                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, srcVerts[v], srcNorm, srcTan, hasNormals, hasTangents, boneMatrices, normalMatrices, bw.boneIndex0, bw.weight0);
+                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, srcVerts[v], srcNorm, srcTan, hasNormals, hasTangents, boneMatrices, normalMatrices, bw.boneIndex1, bw.weight1);
+                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, srcVerts[v], srcNorm, srcTan, hasNormals, hasTangents, boneMatrices, normalMatrices, bw.boneIndex2, bw.weight2);
+                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, srcVerts[v], srcNorm, srcTan, hasNormals, hasTangents, boneMatrices, normalMatrices, bw.boneIndex3, bw.weight3);
+
+                if (totalW > 0f)
+                {
+                    if (Math.Abs(totalW - 1f) > 1e-5f) pos /= totalW;
+                    outVerts[v] = pos;
+                    if (hasNormals) outNormals![v] = norm.sqrMagnitude > 1e-12f ? norm.normalized : srcNorm;
+                    if (hasTangents)
+                    {
+                        Vector3 t = tan.sqrMagnitude > 1e-12f ? tan.normalized : srcTan;
+                        outTangents![v] = new Vector4(t.x, t.y, t.z, srcTangents[v].w);
+                    }
+                }
+                else
+                {
+                    outVerts[v] = srcVerts[v];
+                    if (hasNormals) outNormals![v] = srcNorm;
+                    if (hasTangents) outTangents![v] = srcTangents[v];
+                }
+            }
+
+            target.vertices = outVerts;
+            if (hasNormals) target.normals = outNormals!;
+            if (hasTangents) target.tangents = outTangents!;
+            target.RecalculateBounds();
+        }
+
+        private static void AccumulateBone(
+            ref Vector3 pos, ref Vector3 norm, ref Vector3 tan, ref float totalW,
+            Vector3 srcPos, Vector3 srcNorm, Vector3 srcTan, bool hasNormals, bool hasTangents,
+            Matrix4x4[] boneMatrices, Matrix4x4[] normalMatrices, int boneIndex, float weight)
+        {
+            if (weight <= 0f) return;
+            // A bone index outside the bone list skins as identity (the vertex keeps its rest position).
+            bool valid = boneIndex >= 0 && boneIndex < boneMatrices.Length;
+            Matrix4x4 m = valid ? boneMatrices[boneIndex] : Matrix4x4.identity;
+            pos += m.MultiplyPoint3x4(srcPos) * weight;
+            if (hasNormals)
+            {
+                Matrix4x4 nm = valid ? normalMatrices[boneIndex] : Matrix4x4.identity;
+                norm += nm.MultiplyVector(srcNorm) * weight;
+            }
+            if (hasTangents) tan += m.MultiplyVector(srcTan) * weight;
+            totalW += weight;
         }
 
         internal override Mesh BoundsMesh()

@@ -319,6 +319,16 @@ namespace UnityEngine
             }
         }
 
+        /// <summary>
+        /// Runtime hook: restores the default virtual axes (Horizontal, Vertical, Fire1..3, Jump, Mouse X/Y, ...).
+        /// Level loads replace the table with the game's InputManager, so a host or test that needs the defaults
+        /// calls this first.
+        /// </summary>
+        internal static void ResetAxesToDefaults()
+        {
+            LoadAxes(DefaultAxes());
+        }
+
         /// <summary>Runtime hook: replace the virtual axes with the game's InputManager definitions.</summary>
         internal static void LoadAxes(IEnumerable<InputAxisDefinition> definitions)
         {

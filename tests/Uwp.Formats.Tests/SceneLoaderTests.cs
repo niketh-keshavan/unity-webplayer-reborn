@@ -9,6 +9,7 @@ using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Text;
 using System.Threading.Tasks;
+using UnityEngine.Internal;
 using Uwp.Formats.Bundle;
 using Uwp.Formats.Serialized;
 using Uwp.Runtime.Player;
@@ -47,6 +48,37 @@ public class SceneLoaderTests
         {
             Assert.False(mb.m_Awake, $"{mb.GetType().FullName} received Awake during load");
             Assert.False(mb.m_OnEnableCalled, $"{mb.GetType().FullName} received OnEnable during load");
+        }
+    }
+
+    [Theory]
+    [InlineData("unity default resources", true)]
+    [InlineData("library/unity default resources", true)]
+    [InlineData("archive:/library/unity default resources", true)]
+    [InlineData("assets/external/unity default resources", true)]
+    [InlineData("assets/external/cube.fbx", false)]
+    [InlineData("unity default resources extra", false)]
+    public void DefaultResourcesKey_MatchesLastSegmentLikeFileFor(string rawKey, bool expected)
+    {
+        Assert.Equal(expected, SceneLoader.IsDefaultResourcesKey(SceneLoader.NormalizeKey(rawKey)));
+    }
+
+    [SkippableFact]
+    public void BuiltinMeshCache_ReplacesDestroyedMesh()
+    {
+        string path = TestBundles.Require("slender-eight-pages.unity3d");
+
+        SceneLoader loader = Open(path, new StubHydrator(), out BundleFile bundle);
+        using (bundle)
+        {
+            UE.Mesh first = loader.GetBuiltinMesh(UE.PrimitiveType.Cube);
+            Assert.Same(first, loader.GetBuiltinMesh(UE.PrimitiveType.Cube));
+
+            ObjectLifetime.DestroyNow(first);
+            UE.Mesh second = loader.GetBuiltinMesh(UE.PrimitiveType.Cube);
+
+            Assert.False(second.m_IsDestroyed, "a destroyed cached primitive must not be returned");
+            Assert.NotSame(first, second);
         }
     }
 
