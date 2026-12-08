@@ -13,6 +13,8 @@
     <InternalsVisibleTo Include="Uwp.Backend.OpenAL" />
     <InternalsVisibleTo Include="Uwp.Formats.Tests" />
     <InternalsVisibleTo Include="UnityEngine.Tests" />
+    <InternalsVisibleTo Include="Uwp.Backend.Bepu" />
+    <InternalsVisibleTo Include="Uwp.Backend.Bepu.Tests" />
     <InternalsVisibleTo Include="Uwp.Backend.SilkGL.Tests" />
     <InternalsVisibleTo Include="Uwp.Backend.OpenAL.Tests" />
   </ItemGroup>

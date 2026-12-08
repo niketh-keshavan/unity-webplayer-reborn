@@ -4,6 +4,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Uwp.Backend.Bepu;
 using Uwp.Backend.SilkGL.Window;
 using Uwp.Formats.Bundle;
 using Uwp.Runtime.Hosting;
@@ -46,6 +47,9 @@ public static class PlayCommand
             stderr.WriteLine($"Error: bundle not found: {a.BundlePath}");
             return 1;
         }
+
+        // BepuPhysics v2 is the default physics backend; "--physics kinematic" keeps the shim's built-in queries.
+        if (a.Physics == "bepu") BepuPhysicsInstaller.Install();
 
         using OpenedBundle opened = OpenedBundle.Open(a.BundlePath, a.Verbose ? m => stderr.WriteLine($"[loader] {m}") : null);
 
@@ -155,6 +159,7 @@ internal sealed class PlayerArgs
     public int? Frames { get; set; }
     public string? Output { get; set; }
     public bool Verbose { get; set; }
+    public string Physics { get; set; } = "bepu";
 
     public static bool TryParse(string[] args, string usage, bool allowOutput, out PlayerArgs parsed, TextWriter stderr)
     {
@@ -175,6 +180,12 @@ internal sealed class PlayerArgs
             {
                 case "--verbose":
                     parsed.Verbose = true;
+                    break;
+                case "--physics":
+                    if (i + 1 >= args.Length) return Fail("--physics needs a value.");
+                    string mode = args[++i];
+                    if (mode is not ("bepu" or "kinematic")) return Fail($"--physics must be 'bepu' or 'kinematic', not '{mode}'.");
+                    parsed.Physics = mode;
                     break;
                 case "--level" or "--width" or "--height" or "--fps" or "--frames" or "-o" or "--output":
                     if (arg is "-o" or "--output" && !allowOutput)

@@ -250,6 +250,41 @@ namespace UnityEngine
             ClearPending();
         }
 
+        /// <summary>Bepu backend, dynamic bodies: applies gravity, queued forces/accelerations, drag and
+        /// constraints to the rigidbody's velocity before the solver runs, then clears the queue. Same
+        /// arithmetic as Integrate, minus the position update (the solver moves the body).
+        /// Drag uses Unity's v *= 1/(1+drag*dt) form, applied after the gravity/force impulse.</summary>
+        internal void PrepareSimulatedVelocity(float dt, Vector3 gravity)
+        {
+            if (_isKinematic || _sleeping) { ClearPending(); return; }
+
+            Vector3 g = _useGravity ? gravity : Vector3.zero;
+            Vector3 accel = g + _pendingAcceleration + _pendingForce / _mass;
+            Vector3 v = _velocity + accel * dt;
+            v = v / (1f + _drag * dt);
+            _velocity = ApplyPositionConstraints(v);
+
+            Vector3 w = _angularVelocity + (_pendingTorque / _mass) * dt;
+            w = w / (1f + _angularDrag * dt);
+            _angularVelocity = ApplyRotationConstraints(w);
+            ClearPending();
+        }
+
+        /// <summary>Bepu backend: writes the solver's result back without waking or otherwise touching the body.</summary>
+        internal void SetSimulatedVelocity(Vector3 linear, Vector3 angular)
+        {
+            _velocity = ApplyPositionConstraints(linear);
+            _angularVelocity = ApplyRotationConstraints(angular);
+        }
+
+        private Vector3 ApplyRotationConstraints(Vector3 w)
+        {
+            if ((_constraints & RigidbodyConstraints.FreezeRotationX) != 0) w.x = 0f;
+            if ((_constraints & RigidbodyConstraints.FreezeRotationY) != 0) w.y = 0f;
+            if ((_constraints & RigidbodyConstraints.FreezeRotationZ) != 0) w.z = 0f;
+            return w;
+        }
+
         private void ClearPending()
         {
             _pendingForce = Vector3.zero;

@@ -98,6 +98,14 @@ namespace UnityEngine
         internal static void Register(Collider c) { Colliders.Add(c); }
         internal static void Register(Rigidbody r) { Rigidbodies.Add(r); }
 
+        /// <summary>Drops destroyed colliders and rigidbodies. Destroyed objects never come back, so this is safe
+        /// to call between queries or steps (used by the Bepu backend to keep its mirror small).</summary>
+        internal static void PruneDestroyed()
+        {
+            Colliders.RemoveAll(c => (object)c == null || c.IsDestroyed);
+            Rigidbodies.RemoveAll(r => (object)r == null || r.IsDestroyed);
+        }
+
         internal static void SetIgnore(Collider a, Collider b, bool ignore)
         {
             if (a == null || b == null) return;
