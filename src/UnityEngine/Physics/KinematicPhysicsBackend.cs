@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace UnityEngine
 {
-    internal sealed class KinematicPhysicsBackend : IPhysicsBackend
+    internal sealed class KinematicPhysicsBackend : IPhysicsBackend, IContactReporter
     {
         private const float Eps = 1e-8f;
 
@@ -378,6 +378,308 @@ namespace UnityEngine
             if (len2 < Eps) return a;
             float t = Clamp(Vector3.Dot(p - a, ab) / len2, 0f, 1f);
             return a + ab * t;
+        }
+
+        // ---- contact report (IContactReporter) -------------------------------
+        // Fallback contact pass so triggers and collision messages work without a solver.
+        // It is an overlap test, not a solver: no impulses, no positional correction.
+        // Approximations, all deliberate:
+        //  - Box and MeshCollider shapes are axis-aligned world boxes (MeshCollider: world AABB of
+        //    sharedMesh.bounds, never triangles).
+        //  - Sphere and capsule shapes are a core segment plus radius; box-vs-segment distance is a
+        //    ternary search on a convex function.
+        //  - Point is the midpoint of the two core points; separation is dist - (ra + rb), which is
+        //    negative while overlapping. For overlapping boxes it is minus the smallest penetration axis.
+
+        /// <summary>One live collider as the contact pass sees it: a box or a segment with radius, plus its body.</summary>
+        private struct ContactShape
+        {
+            public Collider Col;
+            public Rigidbody Body;
+            public bool IsBox;
+            public Vector3 P;       // box min, or segment start
+            public Vector3 Q;       // box max, or segment end (== P for a sphere)
+            public float R;         // radius; 0 for boxes
+            public Vector3 AabbMin;
+            public Vector3 AabbMax;
+        }
+
+        private readonly List<ContactShape> _contactShapes = new List<ContactShape>();
+
+        public void GetContacts(List<PhysicsContact> contacts)
+        {
+            if (contacts == null) return;
+
+            List<ContactShape> shapes = _contactShapes;
+            shapes.Clear();
+            foreach (Collider c in PhysicsRegistry.Colliders)
+            {
+                if (!PhysicsMessages.IsLive(c)) continue;
+                shapes.Add(Describe(c));
+            }
+
+            // Only colliders attached to a Rigidbody can produce a message (both trigger and collision
+            // rules need one). Every pair is visited once: a body-less collider is only tested
+            // against bodied ones, and two bodied colliders are tested from the lower index.
+            for (int i = 0; i < shapes.Count; i++)
+            {
+                ContactShape a = shapes[i];
+                if (a.Body == null) continue;
+
+                for (int j = 0; j < shapes.Count; j++)
+                {
+                    if (j == i) continue;
+                    ContactShape b = shapes[j];
+                    if (b.Body != null && j < i) continue;
+                    if (b.Body != null && ReferenceEquals(b.Body, a.Body)) continue; // compound collider on one body
+                    if (ReferenceEquals(a.Col.gameObject, b.Col.gameObject)) continue;
+
+                    // Bounds pre-check before anything else.
+                    if (a.AabbMax.x < b.AabbMin.x || b.AabbMax.x < a.AabbMin.x) continue;
+                    if (a.AabbMax.y < b.AabbMin.y || b.AabbMax.y < a.AabbMin.y) continue;
+                    if (a.AabbMax.z < b.AabbMin.z || b.AabbMax.z < a.AabbMin.z) continue;
+
+                    if (PhysicsRegistry.GetLayerIgnore(PhysicsMessages.LayerOf(a.Col), PhysicsMessages.LayerOf(b.Col))) continue;
+                    if (PhysicsRegistry.IsIgnored(a.Col, b.Col)) continue;
+
+                    Vector3 pa, pb;
+                    CorePoints(a, b, out pa, out pb);
+                    float dist = (pa - pb).magnitude;
+                    float reach = a.R + b.R;
+                    if (dist > reach) continue;
+
+                    Vector3 n;
+                    float sep;
+                    if (dist > Eps)
+                    {
+                        n = (pa - pb) / dist;
+                        sep = dist - reach;
+                    }
+                    else if (a.IsBox && b.IsBox)
+                    {
+                        BoxPenetration(a, b, out n, out sep);
+                    }
+                    else
+                    {
+                        // Cores touch or interpenetrate: fall back to the direction between core centres.
+                        n = Normalized((a.P + a.Q) * 0.5f - (b.P + b.Q) * 0.5f);
+                        sep = -reach;
+                    }
+
+                    PhysicsContact pc = new PhysicsContact();
+                    pc.A = a.Col;
+                    pc.B = b.Col;
+                    pc.Point = (pa + pb) * 0.5f;
+                    pc.Normal = n;          // from B towards A
+                    pc.Separation = sep;
+                    contacts.Add(pc);
+                }
+            }
+        }
+
+        private static ContactShape Describe(Collider c)
+        {
+            ContactShape s = new ContactShape();
+            s.Col = c;
+            s.Body = PhysicsMessages.AttachedBody(c);
+
+            if (c is MeshCollider mc)
+            {
+                // [approximation] MeshCollider contacts use the world AABB of the mesh's local bounds.
+                Bounds b = mc.sharedMesh.bounds;
+                Vector3 lo = b.min, hi = b.max;
+                Transform tr = c.transform;
+                Vector3 wmin = Vector3.zero, wmax = Vector3.zero;
+                for (int k = 0; k < 8; k++)
+                {
+                    float x = (k & 1) == 0 ? lo.x : hi.x;
+                    float y = (k & 2) == 0 ? lo.y : hi.y;
+                    float z = (k & 4) == 0 ? lo.z : hi.z;
+                    Vector3 w = tr.TransformPoint(new Vector3(x, y, z));
+                    if (k == 0) { wmin = w; wmax = w; }
+                    else { wmin = VMin(wmin, w); wmax = VMax(wmax, w); }
+                }
+                s.IsBox = true;
+                s.P = wmin;
+                s.Q = wmax;
+                s.R = 0f;
+            }
+            else
+            {
+                WorldShape w = c.GetWorldShape();
+                if (w.Kind == WorldShape.Box)
+                {
+                    s.IsBox = true;
+                    s.P = VMin(w.A, w.B);
+                    s.Q = VMax(w.A, w.B);
+                    s.R = 0f;
+                }
+                else
+                {
+                    s.IsBox = false;
+                    s.P = w.A;
+                    s.Q = w.Kind == WorldShape.Sphere ? w.A : w.B;
+                    s.R = w.R < 0f ? 0f : w.R;
+                }
+            }
+
+            if (s.IsBox)
+            {
+                s.AabbMin = s.P;
+                s.AabbMax = s.Q;
+            }
+            else
+            {
+                Vector3 r = new Vector3(s.R, s.R, s.R);
+                s.AabbMin = VMin(s.P, s.Q) - r;
+                s.AabbMax = VMax(s.P, s.Q) + r;
+            }
+            return s;
+        }
+
+        /// <summary>Closest pair of core points (pa on a, pb on b).</summary>
+        private static void CorePoints(ContactShape a, ContactShape b, out Vector3 pa, out Vector3 pb)
+        {
+            if (a.IsBox && b.IsBox)
+            {
+                float ax, bx, ay, by, az, bz;
+                AxisClosest(a.P.x, a.Q.x, b.P.x, b.Q.x, out ax, out bx);
+                AxisClosest(a.P.y, a.Q.y, b.P.y, b.Q.y, out ay, out by);
+                AxisClosest(a.P.z, a.Q.z, b.P.z, b.Q.z, out az, out bz);
+                pa = new Vector3(ax, ay, az);
+                pb = new Vector3(bx, by, bz);
+            }
+            else if (a.IsBox)
+            {
+                BoxSegment(a, b.P, b.Q, out pa, out pb);
+            }
+            else if (b.IsBox)
+            {
+                BoxSegment(b, a.P, a.Q, out pb, out pa);
+            }
+            else
+            {
+                SegmentSegment(a.P, a.Q, b.P, b.Q, out pa, out pb);
+            }
+        }
+
+        // Exact per-axis closest points between two intervals (AABB distance separates per axis).
+        private static void AxisClosest(float aMin, float aMax, float bMin, float bMax, out float pa, out float pb)
+        {
+            if (aMax < bMin) { pa = aMax; pb = bMin; }
+            else if (aMin > bMax) { pa = aMin; pb = bMax; }
+            else { pa = pb = (Math.Max(aMin, bMin) + Math.Min(aMax, bMax)) * 0.5f; }
+        }
+
+        private static void BoxSegment(ContactShape box, Vector3 s0, Vector3 s1, out Vector3 pBox, out Vector3 pSeg)
+        {
+            // point-to-box distance is convex, so along a segment it is convex in t: ternary search.
+            float lo = 0f, hi = 1f;
+            for (int it = 0; it < 40; it++)
+            {
+                float m1 = lo + (hi - lo) / 3f;
+                float m2 = hi - (hi - lo) / 3f;
+                if (PointBoxDistance(box, Vector3.Lerp(s0, s1, m1)) < PointBoxDistance(box, Vector3.Lerp(s0, s1, m2))) hi = m2;
+                else lo = m1;
+            }
+            pSeg = Vector3.Lerp(s0, s1, (lo + hi) * 0.5f);
+            pBox = ClampToBox(box, pSeg);
+        }
+
+        private static float PointBoxDistance(ContactShape box, Vector3 p)
+        {
+            return (p - ClampToBox(box, p)).magnitude;
+        }
+
+        private static Vector3 ClampToBox(ContactShape box, Vector3 p)
+        {
+            return new Vector3(Clamp(p.x, box.P.x, box.Q.x), Clamp(p.y, box.P.y, box.Q.y), Clamp(p.z, box.P.z, box.Q.z));
+        }
+
+        // Ericson, Real-Time Collision Detection, closest points between two segments.
+        private static void SegmentSegment(Vector3 p1, Vector3 q1, Vector3 p2, Vector3 q2, out Vector3 c1, out Vector3 c2)
+        {
+            Vector3 d1 = q1 - p1;
+            Vector3 d2 = q2 - p2;
+            Vector3 r = p1 - p2;
+            float a = Vector3.Dot(d1, d1);
+            float e = Vector3.Dot(d2, d2);
+            float f = Vector3.Dot(d2, r);
+            float s, t;
+            if (a <= Eps && e <= Eps)
+            {
+                s = 0f; t = 0f;
+            }
+            else if (a <= Eps)
+            {
+                s = 0f;
+                t = Clamp(f / e, 0f, 1f);
+            }
+            else
+            {
+                float c = Vector3.Dot(d1, r);
+                if (e <= Eps)
+                {
+                    t = 0f;
+                    s = Clamp(-c / a, 0f, 1f);
+                }
+                else
+                {
+                    float b = Vector3.Dot(d1, d2);
+                    float denom = a * e - b * b;
+                    s = denom > Eps ? Clamp((b * f - c * e) / denom, 0f, 1f) : 0f;
+                    t = (b * s + f) / e;
+                    if (t < 0f)
+                    {
+                        t = 0f;
+                        s = Clamp(-c / a, 0f, 1f);
+                    }
+                    else if (t > 1f)
+                    {
+                        t = 1f;
+                        s = Clamp((b - c) / a, 0f, 1f);
+                    }
+                }
+            }
+            c1 = p1 + d1 * s;
+            c2 = p2 + d2 * t;
+        }
+
+        // Overlapping boxes with coincident core points: normal along the smallest penetration axis.
+        private static void BoxPenetration(ContactShape a, ContactShape b, out Vector3 n, out float sep)
+        {
+            Vector3 ca = (a.P + a.Q) * 0.5f;
+            Vector3 cb = (b.P + b.Q) * 0.5f;
+            float bestDepth = float.PositiveInfinity;
+            int bestAxis = 0;
+            float bestSign = 1f;
+            for (int k = 0; k < 3; k++)
+            {
+                float depth = Math.Min(Comp(a.Q, k) - Comp(b.P, k), Comp(b.Q, k) - Comp(a.P, k));
+                if (depth < bestDepth)
+                {
+                    bestDepth = depth;
+                    bestAxis = k;
+                    bestSign = Comp(ca, k) >= Comp(cb, k) ? 1f : -1f;
+                }
+            }
+            n = AxisVector(bestAxis, bestSign);
+            sep = -Math.Max(0f, bestDepth);
+        }
+
+        private static float Comp(Vector3 v, int k)
+        {
+            return k == 0 ? v.x : (k == 1 ? v.y : v.z);
+        }
+
+        private static Vector3 VMin(Vector3 a, Vector3 b)
+        {
+            return new Vector3(Math.Min(a.x, b.x), Math.Min(a.y, b.y), Math.Min(a.z, b.z));
+        }
+
+        private static Vector3 VMax(Vector3 a, Vector3 b)
+        {
+            return new Vector3(Math.Max(a.x, b.x), Math.Max(a.y, b.y), Math.Max(a.z, b.z));
         }
 
         // ---- helpers ---------------------------------------------------------

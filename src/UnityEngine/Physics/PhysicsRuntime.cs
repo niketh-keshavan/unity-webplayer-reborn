@@ -151,7 +151,9 @@ namespace UnityEngine
         /// <summary>Called once per frame by the runtime (fixed-step in M5).</summary>
         internal static void Tick(float dt)
         {
-            _backend.Step(dt);
+            IPhysicsBackend backend = _backend;
+            backend.Step(dt);
+            PhysicsMessages.Dispatch(backend);
         }
     }
 }
