@@ -1,8 +1,8 @@
 # Unity `.unity3d` container format: clean-room specification
 
-Status: working specification. Sections 1 to 7 cover the bundle container
-(M0), which is implemented and tested against sample bundles. Section 9 covers
-the serialized-file layer (M1). Items marked `[verify]` are not confirmed yet.
+Working specification. Sections 1 to 7 cover the bundle container and are tested
+against sample bundles. Section 9 covers the serialized-file layer. Items marked
+`[verify]` are not confirmed yet.
 
 ## 0. Clean-room statement and conventions
 
@@ -477,7 +477,7 @@ Validation:
 
 ---
 
-## 6. Reader algorithm (M0 summary)
+## 6. Reader algorithm (summary)
 
 1. Read the signature (C-string) and version (u32 BE).
 2. Pick the layout (section 1.2).
@@ -533,10 +533,10 @@ bundle. Do not infer contents from these names alone.
 
 ---
 
-## 9. Serialized side (M1)
+## 9. Serialized side
 
 Nodes flagged as serialized files (`0x04`, `[verify]`) hold Unity's
-SerializedFile format. This is out of scope for M0. For M1 the open items are:
+SerializedFile format. This is out of scope for the container layer. The open items are:
 
 - Versioned serialized files with type trees. Object tables map object IDs to
   typed objects (meshes, textures, audio, MonoBehaviour scripts).
@@ -574,11 +574,11 @@ These ranges are `[verify]` against real samples (section 10). What routing
 decides:
 
 1. Which container reader to use. This is decided by the signature and the
-   version (M0, already implemented).
+   version.
 2. How the SerializedFile header and type metadata are parsed. This is decided
-   by the format version, not the Unity version (M1).
-3. Which `UnityEngine` shim API surface is exposed to the game's assemblies
-   (M2). API members were added, removed, or changed behavior between majors.
+   by the format version, not the Unity version.
+3. Which `UnityEngine` shim API surface is exposed to the game's assemblies.
+   API members were added, removed, or changed behavior between majors.
    Examples: `GUITexture`/`GUIText` were deprecated in 5.x, `Application.LoadLevel`
    gained async variants, and `Object` null semantics stayed the same. The
    `uwp api-audit` output per bundle feeds this decision.
@@ -620,7 +620,7 @@ Each item is tied to a sample bundle.
 8. **Raw blocks with a compressing codec (section 5.4):** Measure how often it
    happens.
 
-Sample list needed from the maintainer, per the roadmap: at least 3 real
+Sample list needed from the maintainer: at least 3 real
 bundles from different Unity versions. Name the expected versions and signatures
 for each.
 

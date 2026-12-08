@@ -8,22 +8,10 @@ are used or included. The project is not affiliated with Unity Technologies.
 
 ## Status
 
-Milestones M0 through M2 are done. M3 (renderer) is in progress. Open work is tracked in
+The bundle container, serialized-file, and managed hosting layers work on the sample bundles.
+The renderer has no window output yet. Progress is tracked in
 [issues](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues) and
 [milestones](https://github.com/niketh-keshavan/unity-webplayer-silicon/milestones).
-
-- **M0, container parser.** `UnityWeb`, `UnityRaw`, and legacy `UnityFS` bundles. `list`,
-  `inspect`, and `extract` work on the sample bundles.
-- **M1, serialized files.** SerializedFile parser (format versions 6 to 22), TypeTrees, and
-  decoders for the core asset types. Validated on real bundles at format versions 6, 8, and 9.
-  Versions 10 to 22 and UnityFS bundles have no sample coverage yet.
-- **M2, managed hosting.** Game assemblies load from memory, and the `UnityEngine` shim covers
-  lifecycle, GameObject and Component, math types, Time, Input, PlayerPrefs, and more.
-  `run-headless` boots all four sample games and runs 60 frames with exit code 0. Some games
-  still log exceptions or unsupported classes; those are tracked as issues.
-- **M3, renderer.** `Uwp.Backend.SilkGL` is a project skeleton. There is no window output yet.
-
-See [docs/roadmap.md](docs/roadmap.md) for the full plan.
 
 ## Building
 
@@ -84,7 +72,7 @@ before re-running on the same bundle.
 - `src/Uwp.Cli`: the `uwp` command.
 - `src/Uwp.Backend.SilkGL`: OpenGL backend (skeleton).
 - `tests/`: `Uwp.Formats.Tests` and `UnityEngine.Tests`.
-- `docs/`: format notes, API coverage, and the roadmap.
+- `docs/`: format notes.
 
 ## Legal and clean-room policy
 

@@ -4,10 +4,9 @@ Thanks for looking at this. The project is small, and the rules below are short.
 
 ## Before you start
 
-- Open an issue for anything bigger than a bug fix or a doc change, so the work fits the
-  current milestone.
-- Check the [milestones](https://github.com/niketh-keshavan/unity-webplayer-silicon/milestones)
-  to see what is in progress.
+- Work is tracked in [issues](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues).
+  Check there before you start, and open an issue for anything bigger than a bug fix or a
+  doc change.
 
 ## Clean-room rules
 
@@ -38,7 +37,7 @@ local `testdata/` directory exists. Say in the PR whether you ran them.
 ## Pull requests
 
 - Branch from `main`. Keep one topic per PR.
-- Describe what changed and how you tested it. Link the issue or milestone.
+- Describe what changed and how you tested it. Link the issue.
 - Commits should describe the change in the subject line.
 
 ## License
