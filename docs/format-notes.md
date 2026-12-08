@@ -255,6 +255,20 @@ Validation:
   cover).
 - With no compression, `compressedBlocksInfoSize == uncompressedBlocksInfoSize`.
 
+### 3.1a UnityWeb/UnityRaw version 6 header padding byte
+
+When the signature is `UnityWeb` or `UnityRaw` and the version is 6, one
+padding byte follows the `flags` field, immediately before BlocksInfo
+(including when `BlocksInfoAtTheEnd` is set, where it shifts the start of the
+data blocks). `UnityFS` does not write this byte.
+
+Confirmed on a real `UnityWeb` v6 bundle (`5.3.3f1`, LEGO DC Comics
+Superheroes: Mighty Micros, `flags = 0x143`): the header fields end at offset
+47, byte 47 is `0x00`, and the LZ4HC BlocksInfo starts at offset 48. Reading
+BlocksInfo at 47 feeds the padding byte to the LZ4 decoder, which reports
+`decoded -1`. This is not 16-byte alignment: the byte is a fixed one-byte pad,
+so a nonzero value there must still be skipped.
+
 ### 3.2 ArchiveFlags bitmask
 
 | Mask | Name | Meaning |
@@ -275,7 +289,9 @@ Flag handling:
 
 ### 3.3 Where BlocksInfo and the data blocks sit
 
-Let `H` be the header end: the offset just after the `flags` field.
+Let `H` be the header end: the offset just after the `flags` field. For
+`UnityWeb`/`UnityRaw` version 6, add the one padding byte from section 3.1a
+first, so BlocksInfo and the data blocks start at `H + 1`.
 
 Some layout rules depend on the version. This spec states the common rules
 and marks the ones that still need sample confirmation.
@@ -596,6 +612,7 @@ warning.
 
 - Q1: a legacy `UnityWeb` payload is **one** LZMA stream (13-byte alone header) for the whole file. The level table entries are **cumulative** `(compressedEnd, uncompressedEnd)` checkpoints relative to the payload start, and the last entry equals the full stream. Do not sum them. Confirmed on angry-bots (4 levels) and lego (26 levels).
 - Q2 (v2/v3): directory offsets are absolute in the decompressed stream. The first file starts right after the directory (v3: at `fileInfoHeaderSize`). Entries may be 4-byte aligned.
+- `UnityWeb`/`UnityRaw` v6 (UnityFS layout) writes one padding byte after `flags` before BlocksInfo; `UnityFS` does not. Confirmed on the LEGO DC Mighty Micros bundle (5.3.3f1): `flags = 0x143`, LZ4HC BlocksInfo at 48 after a 47-byte header, one LZMA storage block.
 - Legacy header `unityVersion` is a placeholder (`2.x.x`/`3.x.x`). Route on `unityRevision` (§9a). SerializedFile v6 has no version string.
 - SerializedFile < 13: the object record's `typeId` is the **class id** (scripts use negative ids, e.g. -1, -14), not a type-table index. v<9 metadata sits at `fileSize - metadataSize`, with the endian byte first.
 - Childless non-primitive TypeTree nodes (empty `GameManager`/`LevelGameManager` roots) occur and must be read as empty structs.

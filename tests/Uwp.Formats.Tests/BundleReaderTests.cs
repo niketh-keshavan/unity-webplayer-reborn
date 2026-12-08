@@ -312,6 +312,38 @@ public class BundleReaderTests
     }
 
     // ------------------------------------------------------------------
+    // 8b. UnityWeb v6 header padding byte before blocksInfo
+    // ------------------------------------------------------------------
+
+    [Fact]
+    public void UnityWebV6_HeaderPaddingByte_SkipsOneByteBeforeLz4HcBlocksInfo()
+    {
+        byte[] a = Pattern(321, seed: 21);
+        byte[] b = Utf8("web player v6 payload");
+
+        byte[] file = BuildUnityFsBundle(
+            "UnityWeb", 6, "5.x.x", "5.3.3f10",
+            new[] { ("a.bin", a, 0u), ("b.txt", b, 0u) },
+            blocksInfoCompression: CompressionType.Lz4HC);
+
+        // Header fields end at 48 (already 16-byte aligned); byte 48 is the UnityWeb v6 padding byte.
+        const int headerFieldEnd = 48;
+        Assert.Equal(0, file[headerFieldEnd]);
+
+        // A nonzero pad byte must still be skipped. Neither skipping 0 bytes nor 16-byte alignment
+        // moves past offset 48, so both would start the LZ4HC decode at 48 and fail on this byte.
+        file[headerFieldEnd] = 0xAA;
+
+        using BundleFile bundle = Open(file);
+
+        Assert.Equal(BundleSignature.UnityWeb, bundle.Header.Signature);
+        Assert.Equal(6u, bundle.Header.FormatVersion);
+        Assert.Equal(CompressionType.Lz4HC, bundle.Header.BlocksInfoCompression);
+        AssertEntryBytes(bundle, "a.bin", a);
+        AssertEntryBytes(bundle, "b.txt", b);
+    }
+
+    // ------------------------------------------------------------------
     // 9. Negative tests
     // ------------------------------------------------------------------
 

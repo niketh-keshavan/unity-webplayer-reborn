@@ -324,6 +324,12 @@ internal static class SyntheticBundleBuilder
             w.U32((uint)compressedInfo.Length);
             w.U32((uint)infoBytes.Length);
             w.U32(flags);
+            if (signature != "UnityFS")
+            {
+                // UnityWeb/UnityRaw v6 write one padding byte after the archive flags.
+                w.U8(0);
+            }
+
             if (version >= 7)
             {
                 w.Align(BlockAlignment);
@@ -392,6 +398,8 @@ internal static class SyntheticBundleBuilder
     private sealed class BeWriter
     {
         private readonly MemoryStream _stream = new();
+
+        public void U8(byte value) => _stream.WriteByte(value);
 
         public void U16(ushort value)
         {

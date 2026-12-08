@@ -1,8 +1,10 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using Uwp.Cli;
+using Uwp.Formats.Bundle;
 
 namespace Uwp.Formats.Tests;
 
@@ -42,5 +44,30 @@ public class RealBundleTests
                 }
             }
         }
+    }
+
+    // Issue #69: a UnityWeb v6 bundle (LZ4HC blocksInfo after a one-byte header pad, LZMA storage block).
+    [SkippableFact]
+    public void LegoMightyMicros_UnityWebV6_ParsesDirectoryAndFirstAssembly()
+    {
+        string path = TestBundles.Require(
+            "cache.lego.com__r__catalogs__-__media__catalogs__games__dccomicssuperheroes__mightymicros__Super Heroes.unity3d");
+
+        using FileStream stream = File.OpenRead(path);
+        using BundleFile bundle = BundleReader.Read(stream);
+
+        Assert.Equal(BundleSignature.UnityWeb, bundle.Header.Signature);
+        Assert.Equal(6u, bundle.Header.FormatVersion);
+        Assert.Equal("5.3.3f1", bundle.Header.UnityRevision);
+        Assert.Equal(CompressionType.Lz4HC, bundle.Header.BlocksInfoCompression);
+        Assert.Single(bundle.Blocks);
+        Assert.Equal(CompressionType.Lzma, bundle.Blocks[0].Compression);
+        Assert.Equal(21, bundle.Entries.Count);
+
+        BundleEntry first = bundle.FindEntry("UnityEngine.UI.dll")
+            ?? throw new InvalidOperationException("UnityEngine.UI.dll is missing from the directory.");
+        byte[] head = first.ReadAllBytes();
+        Assert.Equal(217088, head.Length);
+        Assert.Equal("MZ", Encoding.ASCII.GetString(head, 0, 2));
     }
 }

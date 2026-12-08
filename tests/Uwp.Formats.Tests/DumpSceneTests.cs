@@ -204,6 +204,50 @@ public class DumpSceneTests : IDisposable
     }
 
     [Fact]
+    public void JsonOutputHandlesDeepTransformHierarchy()
+    {
+        const int depth = 200;
+        string path = WriteBundle((SceneFileFixture.LevelEntry, SceneFileFixture.BuildDeepChain(depth)));
+
+        var (code, text, err) = Run("dump-scene", path, "--json");
+
+        Assert.Equal(0, code);
+        Assert.Equal(string.Empty, err);
+
+        // The nested output is deeper than System.Text.Json's default MaxDepth of 64.
+        using JsonDocument doc = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = (depth * 2) + 64 });
+        JsonElement node = doc.RootElement.GetProperty("serializedFiles")[0].GetProperty("hierarchy")[0];
+        for (int i = 0; i < depth; i++)
+        {
+            Assert.Equal($"Node{i}", node.GetProperty("name").GetString());
+            JsonElement children = node.GetProperty("children");
+            if (i + 1 < depth)
+            {
+                Assert.Equal(1, children.GetArrayLength());
+                node = children[0];
+            }
+            else
+            {
+                Assert.Equal(0, children.GetArrayLength());
+            }
+        }
+    }
+
+    [SkippableFact]
+    public void VillageBundleJsonDumpSucceedsOnDeepHierarchy()
+    {
+        string path = TestBundles.Require("i.cdn.turner.com__toon__games__dragons__wild-skies__assets__village.unity3d");
+
+        var (code, text, err) = Run("dump-scene", path, "--json");
+
+        Assert.Equal(0, code);
+        Assert.Equal(string.Empty, err);
+        using JsonDocument doc = JsonDocument.Parse(text, new JsonDocumentOptions { MaxDepth = 2048 });
+        JsonElement files = doc.RootElement.GetProperty("serializedFiles");
+        Assert.True(files.GetArrayLength() > 0);
+    }
+
+    [Fact]
     public void MissingBundleArgumentIsUsageError()
     {
         var (code, _, err) = Run("dump-scene");
@@ -308,6 +352,32 @@ internal static class SceneFileFixture
 
         var externals = new[] { "library/unity default resources" };
         return Serialize(types, objects, externals, trees);
+    }
+
+    /// <summary>
+    /// Scene with a single root chain of <paramref name="depth"/> transforms, for depth-limit tests.
+    /// Node i (GameObject 10+i, Transform 1000+i) is the parent of node i+1.
+    /// </summary>
+    public static byte[] BuildDeepChain(int depth)
+    {
+        var types = new List<TypeDef>
+        {
+            new(1, GameObjectTree),
+            new(4, TransformTree),
+        };
+
+        var objects = new List<ObjDef>();
+        for (int i = 0; i < depth; i++)
+        {
+            long gameObject = 10 + i;
+            long transform = 1000 + i;
+            long[] children = i + 1 < depth ? new long[] { 1000 + i + 1 } : Array.Empty<long>();
+            long father = i == 0 ? 0 : 1000 + i - 1;
+            objects.Add(new ObjDef(gameObject, 0, GameObjectData($"Node{i}", (0, transform))));
+            objects.Add(new ObjDef(transform, 1, TransformData(gameObject, children, father)));
+        }
+
+        return Serialize(types, objects, Array.Empty<string>(), trees: true);
     }
 
     private static byte[] GameObjectData(string name, params (int File, long Path)[] components)

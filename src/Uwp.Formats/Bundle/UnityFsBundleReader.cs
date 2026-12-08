@@ -49,6 +49,14 @@ public static class UnityFsBundleReader
             throw new InvalidDataException("UnityFS blocksInfo size exceeds supported 2 GB limit.");
         }
 
+        // UnityWeb/UnityRaw version 6 carry one padding byte after the archive flags; UnityFS does not.
+        // Sample: a 5.3.3f1 "UnityWeb" v6 bundle has its header fields end at offset 47, a 0x00 pad
+        // byte at 47, and its LZ4HC blocksInfo at 48. Skipping this byte keeps BlocksInfo readable.
+        if (signature != BundleSignature.UnityFS)
+        {
+            reader.ReadByte();
+        }
+
         if (version >= 7)
         {
             reader.Align(16);

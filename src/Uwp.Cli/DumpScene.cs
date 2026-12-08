@@ -22,12 +22,19 @@ public static class DumpSceneCommand
     private const int RectTransformClassId = 224;
     private const int MaxHierarchyDepth = 512;
 
+    // System.Text.Json defaults to MaxDepth 64, which a nested hierarchy node
+    // (one object plus one children array per transform level) exceeds long
+    // before the hierarchy cap above. Budget two JSON levels per transform level
+    // plus the report envelope.
+    private const int JsonMaxDepth = (MaxHierarchyDepth * 2) + 32;
+
     private static readonly IReadOnlyDictionary<int, string> KnownClassNames = BuildKnownClassNames();
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        MaxDepth = JsonMaxDepth,
     };
 
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
