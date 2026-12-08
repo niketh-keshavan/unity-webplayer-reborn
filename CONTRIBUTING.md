@@ -44,6 +44,13 @@ local `testdata/` directory exists. Say in the PR whether you ran them.
 - Branch from `main`. Keep one topic per PR.
 - Describe what changed and how you tested it. Link the issue.
 - Commits should describe the change in the subject line.
+- Label PRs and issues using the repository's labels:
+  - **PR review status**: add `needs review` when opening a PR or after addressing review
+    feedback. Reviewers apply `changes requested` when issues must be fixed before merge, or
+    `looks good` when reviewed with no blocking issues.
+  - **Categorization** (issues and PRs): apply the relevant milestone (`M1`–`M5`), area
+    (`runtime`, `loader`, `renderer`, `gui`, `interop`, `game-compat`, `docs`), and type
+    (`bug 🐜`, `enhancement`, `duplicate`) labels.
 
 ## License
 
