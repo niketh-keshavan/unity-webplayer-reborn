@@ -8,6 +8,9 @@ namespace UnityEngine
     public static class Physics
     {
         private const int AllLayers = -1;
+
+        /// <summary>Every layer except Ignore Raycast (layer 2). Unity's default mask for OnMouse* picking.</summary>
+        public const int DefaultRaycastLayers = ~(1 << 2);
         private static Vector3 _gravity = new Vector3(0f, -9.81f, 0f);
 
         public static Vector3 gravity
