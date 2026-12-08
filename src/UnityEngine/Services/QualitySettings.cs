@@ -6,6 +6,24 @@ using System;
 
 namespace UnityEngine
 {
+    public enum AnisotropicFiltering
+    {
+        Disable = 0,
+        Enable = 1,
+        ForceEnable = 2
+    }
+
+    /// <summary>Named quality levels of the stock project (Unity 4 numbering).</summary>
+    public enum QualityLevel
+    {
+        Fastest = 0,
+        Fast = 1,
+        Simple = 2,
+        Good = 3,
+        Beautiful = 4,
+        Fantastic = 5
+    }
+
     public static class QualitySettings
     {
         private static readonly string[] _names = { "Fastest", "Fast", "Simple", "Good", "Beautiful", "Fantastic" };
@@ -18,6 +36,7 @@ namespace UnityEngine
         private static int _vSyncCount;
         private static int _antiAliasing;
         private static bool _softVegetation;
+        private static AnisotropicFiltering _anisotropicFiltering = AnisotropicFiltering.Enable;
 
         /// <summary>Runtime hook: invoked after SetQualityLevel/IncreaseLevel/DecreaseLevel.</summary>
         internal static Action<int> LevelChanged;
@@ -53,6 +72,15 @@ namespace UnityEngine
         }
 
         public static int pixelLightCount { get { return _pixelLightCount; } set { _pixelLightCount = value; } }
+
+        /// <summary>Active quality level as its named enum value (the index is clamped to the stock names).</summary>
+        public static QualityLevel currentLevel
+        {
+            get { return (QualityLevel)_level; }
+            set { SetQualityLevel((int)value); }
+        }
+
+        public static AnisotropicFiltering anisotropicFiltering { get { return _anisotropicFiltering; } set { _anisotropicFiltering = value; } }
         public static float shadowDistance { get { return _shadowDistance; } set { _shadowDistance = value; } }
         public static int shadowCascades { get { return _shadowCascades; } set { _shadowCascades = value; } }
         public static int masterTextureLimit { get { return _masterTextureLimit; } set { _masterTextureLimit = value; } }

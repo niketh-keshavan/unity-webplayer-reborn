@@ -31,6 +31,13 @@ namespace UnityEngine
         DeferredShading = 3
     }
 
+    public enum TransparencySortMode
+    {
+        Default = 0,
+        Perspective = 1,
+        Orthographic = 2
+    }
+
     public enum RenderTextureFormat
     {
         ARGB32 = 0,

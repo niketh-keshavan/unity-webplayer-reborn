@@ -173,6 +173,12 @@ public sealed class PlayerLoop
         int count = loader.LevelCount;
         if (level < 0 || level >= count)
         {
+            if (count == 0)
+            {
+                string detail = loader is ISceneLoaderLevelInfo info ? ": " + info.LevelLayout : ".";
+                throw new PlayerBootException($"bundle has no levels{detail}");
+            }
+
             throw new PlayerBootException($"level {level} is out of range (LevelCount={count})");
         }
 

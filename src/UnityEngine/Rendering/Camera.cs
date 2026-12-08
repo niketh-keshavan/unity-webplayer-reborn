@@ -26,6 +26,7 @@ namespace UnityEngine
         private RenderTexture _targetTexture;
         private RenderingPath _renderingPath = RenderingPath.UsePlayerSettings;
         private DepthTextureMode _depthTextureMode = DepthTextureMode.None;
+        private TransparencySortMode _transparencySortMode = TransparencySortMode.Default;
         private Matrix4x4 _projectionOverride;
         private bool _hasProjectionOverride;
         private Matrix4x4 _worldToCameraOverride;
@@ -198,6 +199,12 @@ namespace UnityEngine
         {
             get { return _depthTextureMode; }
             set { _depthTextureMode = value; }
+        }
+
+        public TransparencySortMode transparencySortMode
+        {
+            get { return _transparencySortMode; }
+            set { _transparencySortMode = value; }
         }
 
         public Matrix4x4 projectionMatrix

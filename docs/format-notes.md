@@ -522,11 +522,32 @@ header metadata.
 
 These are working expectations, not guarantees.
 
-- `mainData`: the main serialized scene and asset data for the web build.
-- `sharedAssets0.asset`: assets shared between scenes.
+- `mainData`: global managers (TagManager, InputManager, ResourceManager) and, in builds with
+  separate scene payloads, a small bootstrap scene. In older single-scene builds it also carries
+  the scene itself.
+- `sharedAssets0.assets`: assets shared between scenes.
 - Managed (Mono) assemblies: the game's C# DLLs, when built with Mono.
-- Streamed levels (`level0`, `level1`, ...): delivered as separate
+- Scene payloads (`level0`, `level1`, ...): scenes by build index, delivered as separate
   `.unity3d` downloads and loaded on demand.
+
+The legacy header `levelCount` (section 2.1) counts the size-table entries and, in the sample
+bundles, equals the number of serialized scene payloads including `mainData`: `angry-bots`
+ships `mainData` + `level0`..`level2` with `levelCount` 4, `paper-moon` ships `mainData` +
+`level0`..`level9` with `levelCount` 11. It is not a count of scenes that can be loaded by
+build index.
+
+A Unity 3.5 single-scene build may ship its only scene under the player build name instead of
+`mainData`/`levelN`: `i.cdn.turner.com .../village.unity3d` (3.5.7f6) contains
+`BuildPlayer-village` and `BuildPlayer-village.sharedAssets`, with `levelCount` 1 and no
+`mainData`. The reader accepts such files as level 0 only when their number matches the header
+`levelCount`; a file whose name ends in `.assets`/`.sharedAssets` is never treated as a level.
+`[verify]`: whether other builders use the same naming, and whether the header count always
+includes `mainData`, needs more samples.
+
+Legacy Unity 2.x bundles can carry a `mainData` that the current reader rejects: `shadows.unity3d`
+(2.0.2f2) stores a SerializedFile version 5 (below the supported 6 to 22), and
+`ff__big__beta...main.unity3d` (2.5.5b4) has a layout that fails the type-table parse. The
+loader reports these as unreadable level payloads instead of a bare "no levels" error.
 
 The directory listing (section 2.5 or 4.3) is the source of truth for a given
 bundle. Do not infer contents from these names alone.

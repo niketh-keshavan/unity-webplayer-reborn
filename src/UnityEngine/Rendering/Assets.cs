@@ -123,5 +123,34 @@ namespace UnityEngine
         {
             isPlaying = false;
         }
+
+        /// <summary>
+        /// One particle of the legacy particle system. Properties mirror the documented Unity 4 accessors; the shim
+        /// does not simulate particles, so instances only carry the values the game writes and reads back.
+        /// </summary>
+        public struct Particle
+        {
+            private Vector3 m_Position;
+            private Vector3 m_Velocity;
+            private Vector3 m_AxisOfRotation;
+            private float m_Rotation;
+            private float m_AngularVelocity;
+            private float m_Size;
+            private float m_Lifetime;
+            private float m_StartLifetime;
+            private Color32 m_Color;
+            private uint m_RandomSeed;
+
+            public Vector3 position { get { return m_Position; } set { m_Position = value; } }
+            public Vector3 velocity { get { return m_Velocity; } set { m_Velocity = value; } }
+            public Vector3 axisOfRotation { get { return m_AxisOfRotation; } set { m_AxisOfRotation = value; } }
+            public float rotation { get { return m_Rotation; } set { m_Rotation = value; } }
+            public float angularVelocity { get { return m_AngularVelocity; } set { m_AngularVelocity = value; } }
+            public float size { get { return m_Size; } set { m_Size = value; } }
+            public float lifetime { get { return m_Lifetime; } set { m_Lifetime = value; } }
+            public float startLifetime { get { return m_StartLifetime; } set { m_StartLifetime = value; } }
+            public Color32 color { get { return m_Color; } set { m_Color = value; } }
+            public uint randomSeed { get { return m_RandomSeed; } set { m_RandomSeed = value; } }
+        }
     }
 }

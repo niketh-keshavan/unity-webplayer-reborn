@@ -29,7 +29,7 @@ public sealed record GlobalManagers(
 /// loop wakes the returned behaviours.
 /// </para>
 /// </summary>
-public sealed class SceneLoader : ISceneLoader, IObjectResolver
+public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLevelInfo
 {
     private const int ClassGameObject = FA.ClassId.GameObject;
     private const int ClassTransform = FA.ClassId.Transform;
@@ -59,6 +59,9 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver
     private readonly Dictionary<string, byte[]> _streamsByKey = new(StringComparer.Ordinal);
     private readonly Dictionary<string, byte[]?> _streamsByBase = new(StringComparer.Ordinal);
     private readonly object _materializeLock = new();
+    private readonly int _declaredLevelCount;
+    private readonly List<SerializedFile> _unnamedLevels = new();
+    private readonly Dictionary<string, string> _parseErrors = new(StringComparer.Ordinal);
 
     /// <summary>MonoBehaviours skipped because their script type was not found in the game assemblies.</summary>
     public int ScriptNotFoundCount { get; private set; }
@@ -72,19 +75,30 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver
     /// <summary>Number of contiguous levels starting at mainData (index 0) and levelN (index N).</summary>
     public int LevelCount { get; }
 
+    /// <summary>
+    /// Human-readable description of how the bundle stores its levels. Used to explain a boot failure when
+    /// <see cref="LevelCount"/> is zero: asset-only bundles, unreadable level payloads, or non-standard level names.
+    /// </summary>
+    public string LevelLayout { get; }
+
     /// <summary>Creates a loader over a bundle. A context is created from the bundle entries when <paramref name="alc"/> is null.</summary>
     public SceneLoader(BundleFile bundle, GameAssemblyLoadContext? alc, IFieldHydrator hydrator, Action<string>? log)
-        : this(ReadEntries(bundle), alc, hydrator, log)
+        : this(ReadEntries(bundle), alc, hydrator, log, bundle.Header.LevelCount)
     {
     }
 
     /// <summary>Creates a loader over in-memory bundle entries (name, bytes).</summary>
+    /// <param name="declaredLevelCount">
+    /// Level count from the bundle header, when known (0 for synthetic entry lists). Only used to recognize a
+    /// single-scene build whose scene file does not carry the mainData/levelN names.
+    /// </param>
     public SceneLoader(IReadOnlyList<(string name, byte[] data)> entries, GameAssemblyLoadContext? alc,
-        IFieldHydrator hydrator, Action<string>? log)
+        IFieldHydrator hydrator, Action<string>? log, int declaredLevelCount = 0)
     {
         ArgumentNullException.ThrowIfNull(entries);
         _hydrator = hydrator ?? throw new ArgumentNullException(nameof(hydrator));
         _log = log;
+        _declaredLevelCount = declaredLevelCount;
 
         foreach ((string name, byte[] data) in entries)
         {
@@ -115,6 +129,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver
             catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 _log?.Invoke($"skipped bundle entry '{name}': not a SerializedFile ({ex.GetType().Name})");
+                _parseErrors[NormalizeKey(name)] = $"{ex.GetType().Name}: {ex.Message}";
                 continue;
             }
 
@@ -133,7 +148,79 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver
             levels++;
         }
 
+        if (levels == 0 && _declaredLevelCount > 0)
+        {
+            // Unity 3.x single-scene builds ship the scene under the player build name (e.g. "BuildPlayer-village")
+            // instead of mainData/levelN. The bundle header still declares the level count; accept the unnamed
+            // scene files only when their count matches that declaration.
+            var candidates = _files.Where(f => !IsSharedAssetFile(f.Name)).ToList();
+            if (candidates.Count == _declaredLevelCount)
+            {
+                _unnamedLevels.AddRange(candidates);
+                levels = candidates.Count;
+            }
+        }
+
         LevelCount = levels;
+        LevelLayout = DescribeLevelLayout();
+    }
+
+    /// <summary>Short description of the level layout, or of why the bundle has none.</summary>
+    private string DescribeLevelLayout()
+    {
+        if (LevelCount > 0)
+        {
+            var names = new List<string>();
+            for (int i = 0; i < LevelCount; i++)
+            {
+                names.Add(LevelFile(i)?.Name ?? "?");
+            }
+
+            return $"{LevelCount} level(s): {string.Join(", ", names)}";
+        }
+
+        if (_parseErrors.TryGetValue("maindata", out string? mainError))
+        {
+            return $"mainData is present but is not a readable SerializedFile ({mainError})";
+        }
+
+        foreach (KeyValuePair<string, string> error in _parseErrors)
+        {
+            if (error.Key.StartsWith("level", StringComparison.Ordinal))
+            {
+                return $"'{error.Key}' is present but is not a readable SerializedFile ({error.Value})";
+            }
+        }
+
+        var serialized = _files.Where(f => !IsSharedAssetFile(f.Name)).Select(f => f.Name).ToList();
+        if (_declaredLevelCount > 0 && serialized.Count > 0)
+        {
+            return $"no mainData/levelN SerializedFile; the header declares {_declaredLevelCount} level(s) "
+                + $"and the bundle contains {string.Join(", ", serialized)}";
+        }
+
+        return "no mainData SerializedFile (asset-only bundle)";
+    }
+
+    /// <summary>True for shared asset payloads (sharedassets0.assets, *.sharedAssets) rather than level payloads.</summary>
+    private static bool IsSharedAssetFile(string name)
+    {
+        string baseName = BaseKey(NormalizeKey(name));
+        return baseName.Contains("sharedassets", StringComparison.Ordinal)
+            || baseName.EndsWith(".assets", StringComparison.Ordinal)
+            || baseName is "unity_builtin_extra" or "unity default resources"
+                or "globalgamemanagers" or "globalgamemanagers.assets";
+    }
+
+    /// <summary>The SerializedFile behind level <paramref name="index"/>, or null when it does not exist.</summary>
+    private SerializedFile? LevelFile(int index)
+    {
+        if (index >= 0 && index < _unnamedLevels.Count)
+        {
+            return _unnamedLevels[index];
+        }
+
+        return FindFile(index == 0 ? "mainData" : "level" + index);
     }
 
     // ---- ISceneLoader ----------------------------------------------------------------------------------------
@@ -150,13 +237,15 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver
         }
 
         string name = index == 0 ? "mainData" : "level" + index;
-        SerializedFile? file = FindFile(name);
+        SerializedFile? file = LevelFile(index);
         if (file is null)
         {
             Warn($"bundle has no '{name}' SerializedFile");
             return new LoadedScene(name, Array.Empty<UE.GameObject>(), Array.Empty<UE.MonoBehaviour>(),
                 Array.Empty<string>());
         }
+
+        name = file.Name;
 
         lock (_materializeLock)
         {
@@ -897,7 +986,20 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver
         {
             foreach (Type type in AssemblyTypes.GetTypesSafe(asm, _typeLoadErrors))
             {
-                string key = string.IsNullOrEmpty(type.Namespace) ? type.Name : type.Namespace + "." + type.Name;
+                string key;
+                try
+                {
+                    key = string.IsNullOrEmpty(type.Namespace) ? type.Name : type.Namespace + "." + type.Name;
+                }
+                catch (TypeLoadException ex)
+                {
+                    // Reading Namespace of a nested type resolves its enclosing type, which fails when a field in
+                    // that type needs a shim type that does not exist yet. One unresolvable type must not abort
+                    // the whole bundle: report it and skip the type, like a player that logs and skips it.
+                    _typeLoadErrors.Add($"{asm.GetName().Name}: {ex.Message}");
+                    continue;
+                }
+
                 if (!index.TryGetValue(key, out List<Type>? list))
                 {
                     index[key] = list = new List<Type>();
@@ -909,7 +1011,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver
 
         foreach (string error in _typeLoadErrors)
         {
-            _log?.Invoke($"assembly type load: {error}");
+            WarnOnce("typeload:" + error, $"assembly type load: {error}");
         }
 
         _typeIndex = index;

@@ -49,3 +49,13 @@ public interface ISceneLoader
     /// </summary>
     LoadedScene LoadLevel(int index);
 }
+
+/// <summary>
+/// Optional companion to <see cref="ISceneLoader"/>: explains how the bundle stores its levels. The player loop
+/// uses it to report why a bundle cannot boot when <see cref="ISceneLoader.LevelCount"/> is zero.
+/// </summary>
+public interface ISceneLoaderLevelInfo
+{
+    /// <summary>How many levels the bundle holds, by file name, or why it has none.</summary>
+    string LevelLayout { get; }
+}
