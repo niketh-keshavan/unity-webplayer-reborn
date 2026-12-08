@@ -1,8 +1,8 @@
 # Unity `.unity3d` container format: clean-room specification
 
-Status: working specification for milestone M0 (container parser) in
-`roadmap.md`. Covers the bundle container only. The serialized-file layer
-(M1) is a placeholder at the end.
+Status: working specification. Sections 1 to 7 cover the bundle container
+(M0), which is implemented and tested against sample bundles. Section 9 covers
+the serialized-file layer (M1). Items marked `[verify]` are not confirmed yet.
 
 ## 0. Clean-room statement and conventions
 
@@ -533,7 +533,7 @@ bundle. Do not infer contents from these names alone.
 
 ---
 
-## 9. Serialized side (M1 placeholder)
+## 9. Serialized side (M1)
 
 Nodes flagged as serialized files (`0x04`, `[verify]`) hold Unity's
 SerializedFile format. This is out of scope for M0. For M1 the open items are:
@@ -565,10 +565,10 @@ the SerializedFile format version.
 
 | Bundle era | Container | Typical SerializedFile format | Mono profile | Shim profile |
 |---|---|---|---|---|
-| 2.x (2.5–2.6) | `UnityWeb` v1–v2 | 6–8 | .NET 2.0 subset (`mscorlib` 2.0) | `unity2` |
-| 3.0–3.5 | `UnityWeb`/`UnityRaw` v2–v3 | 8–9 | .NET 2.0/3.5 (`mscorlib` 2.0) | `unity3` |
-| 4.0–4.7 | `UnityWeb`/`UnityRaw` v3 | 9–15 | .NET 2.0/3.5 | `unity4` |
-| 5.0–5.3 (last web player era) | `UnityWeb` v3 or `UnityFS` v6 | 14–17 | .NET 3.5 | `unity5` |
+| 2.x (2.5 to 2.6) | `UnityWeb` v1 to v2 | 6 to 8 | .NET 2.0 subset (`mscorlib` 2.0) | `unity2` |
+| 3.0 to 3.5 | `UnityWeb`/`UnityRaw` v2 to v3 | 8 to 9 | .NET 2.0/3.5 (`mscorlib` 2.0) | `unity3` |
+| 4.0 to 4.7 | `UnityWeb`/`UnityRaw` v3 | 9 to 15 | .NET 2.0/3.5 | `unity4` |
+| 5.0 to 5.3 (last web player era) | `UnityWeb` v3 or `UnityFS` v6 | 14 to 17 | .NET 3.5 | `unity5` |
 
 These ranges are `[verify]` against real samples (section 10). What routing
 decides:
@@ -597,7 +597,7 @@ warning.
 - Legacy header `unityVersion` is a placeholder (`2.x.x`/`3.x.x`). Route on `unityRevision` (§9a). SerializedFile v6 has no version string.
 - SerializedFile < 13: the object record's `typeId` is the **class id** (scripts use negative ids, e.g. -1, -14), not a type-table index. v<9 metadata sits at `fileSize - metadataSize`, with the endian byte first.
 - Childless non-primitive TypeTree nodes (empty `GameManager`/`LevelGameManager` roots) occur and must be read as empty structs.
-- Q3–Q8 are still open: no UnityFS or flagged samples yet.
+- Q3 to Q8 are still open: no UnityFS or flagged samples yet.
 
 Each item is tied to a sample bundle.
 
