@@ -9,7 +9,7 @@ namespace UnityEngine
     /// Call <see cref="Update"/> once per frame with the single camera that owns picking. Hover and
     /// press state is kept globally, so calling it once per camera in the same frame is not supported.
     /// </summary>
-    public static class MousePicking
+    internal static class MousePicking
     {
         private static Collider _hoveredCollider;
         private static Collider _pressedCollider;
