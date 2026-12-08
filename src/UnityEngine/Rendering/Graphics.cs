@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Graphics (blits), GL (immediate mode), Gizmos (debug lines).
+// UnityEngine shim: Graphics (blits), GL (immediate mode), Gizmos (debug lines).
 // All drawing is forwarded to RenderHooks.Draw; with the default backend these are no-ops.
 
 using System;

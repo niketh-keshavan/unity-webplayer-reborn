@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: pinned type hierarchy (Unity 4.x era).
+// UnityEngine shim: pinned type hierarchy (Unity 4.x era).
 // Every class is partial; members live in per-area files owned by different authors.
 // Do NOT change bases here without updating all owners.
 

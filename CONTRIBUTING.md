@@ -8,7 +8,7 @@ Thanks for looking at this. The project is small, and the rules below are short.
   Check there before you start, and open an issue for anything bigger than a bug fix or a
   doc change.
 
-## Clean-room rules
+## Repository rules
 
 - Do not paste code from Unity's runtime, Unity's binaries, or from any other project.
   Describe formats from observed bytes or public documentation.

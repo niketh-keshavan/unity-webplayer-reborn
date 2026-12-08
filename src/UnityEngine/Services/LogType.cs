@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: LogType enum (Unity numeric values).
+// UnityEngine shim: LogType enum (Unity numeric values).
 namespace UnityEngine
 {
     public enum LogType

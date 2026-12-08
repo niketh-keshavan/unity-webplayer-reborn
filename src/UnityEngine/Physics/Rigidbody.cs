@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Rigidbody state (M2 headless).
+// UnityEngine shim: Rigidbody state (M2 headless).
 // Properties round-trip. Forces/torques are queued and integrated by the physics backend
 // (PhysicsRuntime.Step). No contact resolution until M5.
 using System;

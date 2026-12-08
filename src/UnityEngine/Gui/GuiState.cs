@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: IMGUI state and the once-per-frame IMGUI pass.
+// UnityEngine shim: IMGUI state and the once-per-frame IMGUI pass.
 //
 // Per frame the runtime calls GuiPass.Run(drawAll) where drawAll invokes every MonoBehaviour.OnGUI.
 // Run() executes, in order: a Layout pass, one pass per injected input event, and a Repaint pass.

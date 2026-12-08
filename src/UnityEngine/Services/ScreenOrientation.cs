@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: ScreenOrientation enum (Unity numeric values).
+// UnityEngine shim: ScreenOrientation enum (Unity numeric values).
 namespace UnityEngine
 {
     public enum ScreenOrientation

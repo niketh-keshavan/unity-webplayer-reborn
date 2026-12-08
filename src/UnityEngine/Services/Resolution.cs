@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Resolution struct (width, height, refreshRate).
+// UnityEngine shim: Resolution struct (width, height, refreshRate).
 namespace UnityEngine
 {
     public struct Resolution

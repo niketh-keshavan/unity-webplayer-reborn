@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Mathf and runtime hooks for the math area.
+// UnityEngine shim: Mathf and runtime hooks for the math area.
 using System;
 
 namespace UnityEngine

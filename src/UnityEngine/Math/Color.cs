@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Color and Color32 (documented Unity API semantics).
+// UnityEngine shim: Color and Color32 (documented Unity API semantics).
 using System;
 
 namespace UnityEngine

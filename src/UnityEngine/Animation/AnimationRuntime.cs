@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: animation per-frame hook (M2). M5 adds pose evaluation here.
+// UnityEngine shim: animation per-frame hook (M2). M5 adds pose evaluation here.
 using System;
 using System.Collections.Generic;
 

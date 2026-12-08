@@ -1,4 +1,4 @@
-// Clean-room UnityEngine shim: Font, TextAsset, and the legacy/particle components used by the test games.
+// UnityEngine shim: Font, TextAsset, and the legacy/particle components used by the test games.
 
 using System;
 using System.Text;
