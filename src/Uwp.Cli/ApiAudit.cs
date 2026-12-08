@@ -187,7 +187,9 @@ public static class ApiAuditCommand
     /// </summary>
     private static void UpsertMarkdownSection(string markdownPath, string bundleName, string shaPrefix, ApiAuditReport report)
     {
-        string section = BuildMarkdownSection(bundleName, shaPrefix, report);
+        // Work on LF-normalized text so markers match regardless of line endings, then restore the
+        // file's original style (CRLF if it already used CRLF).
+        string section = NormalizeNewlines(BuildMarkdownSection(bundleName, shaPrefix, report));
 
         string? directory = Path.GetDirectoryName(Path.GetFullPath(markdownPath));
         if (!string.IsNullOrEmpty(directory))
@@ -195,32 +197,51 @@ public static class ApiAuditCommand
             Directory.CreateDirectory(directory);
         }
 
-        string existing = File.Exists(markdownPath) ? File.ReadAllText(markdownPath) : string.Empty;
+        string raw = File.Exists(markdownPath) ? File.ReadAllText(markdownPath) : string.Empty;
+        bool useCrlf = raw.Contains("\r\n", StringComparison.Ordinal);
+        string existing = NormalizeNewlines(raw);
         string beginPrefix = $"<!-- uwp-api-audit:begin file=\"{bundleName}\"";
         string endMarker = EndMarker(bundleName);
 
+        string result;
         int start = existing.IndexOf(beginPrefix, StringComparison.Ordinal);
         if (start < 0)
         {
-            File.WriteAllText(markdownPath, existing.Length == 0 ? section : existing + "\n" + section);
-            return;
+            // Separate the new section from existing content with a blank line, even when the
+            // existing content does not end with a newline.
+            if (existing.Length == 0)
+            {
+                result = section;
+            }
+            else
+            {
+                string separator = existing.EndsWith('\n') ? "\n" : "\n\n";
+                result = existing + separator + section;
+            }
         }
-
-        int endStart = existing.IndexOf(endMarker, start, StringComparison.Ordinal);
-        if (endStart < 0)
+        else
         {
-            throw new InvalidDataException(
-                $"'{markdownPath}' has a begin marker for {bundleName} without a matching end marker.");
+            int endStart = existing.IndexOf(endMarker, start, StringComparison.Ordinal);
+            if (endStart < 0)
+            {
+                throw new InvalidDataException(
+                    $"'{markdownPath}' has a begin marker for {bundleName} without a matching end marker.");
+            }
+
+            // Consume the end marker's line ending (LF after normalization) so reruns do not accumulate blank lines.
+            int end = endStart + endMarker.Length;
+            if (end < existing.Length && existing[end] == '\n')
+            {
+                end++;
+            }
+
+            result = existing[..start] + section + existing[end..];
         }
 
-        int end = endStart + endMarker.Length;
-        if (end < existing.Length && existing[end] == '\n')
-        {
-            end++;
-        }
-
-        File.WriteAllText(markdownPath, existing[..start] + section + existing[end..]);
+        File.WriteAllText(markdownPath, useCrlf ? result.Replace("\n", "\r\n", StringComparison.Ordinal) : result);
     }
+
+    private static string NormalizeNewlines(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);
 
     private static string BuildMarkdownSection(string bundleName, string shaPrefix, ApiAuditReport report)
     {

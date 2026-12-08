@@ -125,13 +125,16 @@ Fixed-size portion sizes, for sanity checks:
 
 ### 2.2 Level size table
 
-`levelCount` pairs of `(compressedSize, uncompressedSize)` are read in order,
-8 bytes per entry. The sizes describe the level segments that make up the
-payload. How the segments map onto the payload stream is `[verify]`. The
-working assumption is that the sums of the sizes describe the payload's
-compressed and uncompressed totals, and that the reader uses those totals to
-check the decompressed length. Confirm on real `UnityWeb` samples with more
-than one level before relying on per-level boundaries.
+`levelCount` pairs of `(compressedEnd, uncompressedEnd)` are read in order,
+8 bytes per entry (u32 BE each). Each entry is a cumulative checkpoint, not a
+per-level size: both values are offsets measured from the start of the payload.
+The first entry marks where the first level ends; each later entry marks where
+that level ends. The last entry equals the full compressed and uncompressed
+totals of the payload. Do not add the entries together. Confirmed on real
+`UnityWeb` samples with 4 levels (angry-bots) and 26 levels (lego); see section 10.
+
+`uwp inspect` prints these entries as-is under the "Level Checkpoints" heading
+and does not sum them.
 
 Validation:
 
