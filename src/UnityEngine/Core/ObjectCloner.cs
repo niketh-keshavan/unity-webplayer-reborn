@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace UnityEngine.Internal
 {
@@ -18,6 +19,13 @@ namespace UnityEngine.Internal
     internal static class ObjectCloner
     {
         private const int MaxDepth = 32;
+
+        /// <summary>
+        /// Unity 4 serializes [Serializable] classes inline: shared nodes are duplicated, not shared, and nesting
+        /// deeper than 7 levels is cut (fields below the limit keep their default). Cycles terminate because the
+        /// depth cap bounds the recursion; the cut is a silent null/default, never an exception.
+        /// </summary>
+        private const int MaxSerializeDepth = 7;
 
         private static readonly MethodInfo s_MemberwiseClone =
             typeof(object).GetMethod("MemberwiseClone", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -67,7 +75,9 @@ namespace UnityEngine.Internal
         {
             foreach (KeyValuePair<Object, Object> kv in map)
             {
-                if (!IsEngineType(kv.Value.GetType())) RemapFields(kv.Value, map);
+                // Built-in components are included: their Object fields (Joint.connectedBody, ...) are serialized
+                // by Unity too. Fields already pointing at clones are unaffected, since the map only holds originals.
+                RemapFields(kv.Value, map);
             }
 
             Action<Object, Object> hook = Object.OnCloned;
@@ -135,7 +145,7 @@ namespace UnityEngine.Internal
             }
             else
             {
-                copy = NewScriptInstance(type) ?? (Component)src.CreateClone();
+                copy = NewScriptInstance(type);
                 CopyScriptFields(src, copy);
             }
 
@@ -143,7 +153,12 @@ namespace UnityEngine.Internal
             return copy;
         }
 
-        /// <summary>Constructs a user script through its constructor so non-serialized fields get their initializers.</summary>
+        /// <summary>
+        /// Constructs a user script through its constructor so non-serialized fields get their initializers.
+        /// Types without a parameterless constructor are created uninitialized (GetUninitializedObject); if the
+        /// constructor throws, the exception is logged and the fallback is used as well. An uninitialized object
+        /// skips the Object constructor, so its instance id is registered here, exactly as the ctor would.
+        /// </summary>
         private static Component NewScriptInstance(Type type)
         {
             try
@@ -152,8 +167,20 @@ namespace UnityEngine.Internal
             }
             catch (MissingMethodException)
             {
-                return null; // no parameterless constructor: caller falls back to a shallow copy
+                return Uninitialized(type);
             }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+                return Uninitialized(type);
+            }
+        }
+
+        private static Component Uninitialized(Type type)
+        {
+            var copy = (Component)RuntimeHelpers.GetUninitializedObject(type);
+            copy.m_InstanceID = ObjectRegistry.Register(copy);
+            return copy;
         }
 
         /// <summary>
@@ -205,13 +232,13 @@ namespace UnityEngine.Internal
 
         private static object CopyValue(Type declared, object value, int depth)
         {
-            if (value == null || depth > MaxDepth) return value;
+            if (value == null) return value;
             if (declared.IsPrimitive || declared.IsEnum || declared == typeof(string)) return value;
             if (typeof(Object).IsAssignableFrom(declared)) return value; // UnityEngine.Object references: remapped later
             if (value is Array array) return CopyArray(array, depth);
             if (value is IList list) return CopyList(list, depth);
-            if (IsStructured(declared)) return CopyStructured(value, depth);
-            return value; // other reference types (delegates, dictionaries) are shared
+            if (IsSerializedType(declared)) return CopyStructured(value, depth);
+            return value; // other class types are not serialized by Unity: the clone keeps its own instance
         }
 
         private static object CopyArray(Array src, int depth)
@@ -249,9 +276,19 @@ namespace UnityEngine.Internal
             return dst;
         }
 
-        /// <summary>Shallow MemberwiseClone of a structured value, then each copied field deep-copied.</summary>
+        /// <summary>
+        /// Inline copy of a [Serializable] class or UnityEngine value struct, Unity 4 style: every node is
+        /// duplicated (shared references are not preserved) and nesting beyond MaxSerializeDepth is cut, leaving
+        /// the deeper fields null/default. Cycles terminate at the depth cap instead of overflowing the stack.
+        /// </summary>
         private static object CopyStructured(object value, int depth)
         {
+            if (depth >= MaxSerializeDepth)
+            {
+                Type t = value.GetType();
+                return t.IsValueType ? Activator.CreateInstance(t) : null;
+            }
+
             object dst = s_MemberwiseClone.Invoke(value, null);
             foreach (FieldInfo f in InstanceFields(value.GetType()))
             {
@@ -264,14 +301,54 @@ namespace UnityEngine.Internal
 
         // ----- reference remapping -----
 
-        /// <summary>Redirects serialized UnityEngine.Object fields of a cloned script that point into the clone set.</summary>
+        /// <summary>
+        /// Redirects serialized UnityEngine.Object fields of a cloned script that point into the clone set, and
+        /// the UnityEngine.Object fields engine components declare (e.g. Joint.connectedBody, Animation clips):
+        /// those are serialized by Unity too, so references into the cloned hierarchy must be remapped as well.
+        /// </summary>
         private static void RemapFields(Object owner, Dictionary<Object, Object> map)
         {
             foreach (FieldInfo f in InstanceFields(owner.GetType()))
             {
-                if (IsEngineType(f.DeclaringType) || !IsSerialized(f)) continue;
+                if (!IsSerialized(f) && !IsEngineObjectField(f)) continue;
                 f.SetValue(owner, Remap(f.FieldType, f.GetValue(owner), map, 0));
             }
+        }
+
+        /// <summary>
+        /// True for fields declared by engine types whose value can hold UnityEngine.Object references that
+        /// Unity serializes: Object references themselves, arrays or lists of them, and structured values
+        /// (value structs or [Serializable] classes) that contain such fields.
+        /// </summary>
+        private static bool IsEngineObjectField(FieldInfo f)
+        {
+            if (!IsEngineType(f.DeclaringType)) return false;
+            return CanHoldObjectRef(f.FieldType, 0);
+        }
+
+        private static bool CanHoldObjectRef(Type t, int depth)
+        {
+            if (t == null || depth > MaxSerializeDepth) return false;
+            if (typeof(Object).IsAssignableFrom(t)) return true;
+            if (t.IsArray) return CanHoldObjectRef(t.GetElementType(), depth + 1);
+            if (typeof(IList).IsAssignableFrom(t))
+            {
+                Type elem = t.IsGenericType ? t.GetGenericArguments()[0] : typeof(object);
+                return CanHoldObjectRef(elem, depth + 1);
+            }
+
+            return IsSerializedType(t) && HoldsObjectRefField(t, depth);
+        }
+
+        private static bool HoldsObjectRefField(Type t, int depth)
+        {
+            foreach (FieldInfo f in InstanceFields(t))
+            {
+                if (!IsCopied(f)) continue;
+                if (CanHoldObjectRef(f.FieldType, depth + 1)) return true;
+            }
+
+            return false;
         }
 
         /// <summary>
@@ -280,7 +357,7 @@ namespace UnityEngine.Internal
         /// </summary>
         private static object Remap(Type declared, object value, Dictionary<Object, Object> map, int depth)
         {
-            if (value == null || depth > MaxDepth) return value;
+            if (value == null) return value;
             if (typeof(Object).IsAssignableFrom(declared))
             {
                 return map.TryGetValue((Object)value, out Object replacement) ? replacement : value;
@@ -299,8 +376,9 @@ namespace UnityEngine.Internal
                 return value;
             }
 
-            if (IsStructured(declared))
+            if (IsSerializedType(declared))
             {
+                if (depth >= MaxSerializeDepth) return value; // inline serialization limit reached: deeper fields stay default
                 foreach (FieldInfo f in InstanceFields(value.GetType()))
                 {
                     if (!IsCopied(f)) continue;
@@ -350,23 +428,38 @@ namespace UnityEngine.Internal
 
         private static bool IsEngineType(Type t) => t.Assembly == typeof(Object).Assembly;
 
-        /// <summary>Value types and [Serializable]-style classes whose fields are copied by value into a clone.</summary>
-        private static bool IsStructured(Type t) =>
-            !t.IsAbstract && !t.IsInterface && !t.IsGenericType && !t.IsPrimitive && !t.IsEnum
-            && t != typeof(string)
-            && !typeof(Object).IsAssignableFrom(t)
-            && !typeof(Delegate).IsAssignableFrom(t)
-            && (IsEngineType(t) || t.IsDefined(typeof(SerializableAttribute), false));
-
         /// <summary>Fields of a structured value that are copied: all engine fields, serialized user fields only.</summary>
         private static bool IsCopied(FieldInfo f) => IsEngineType(f.DeclaringType) || IsSerialized(f);
 
-        /// <summary>Unity's serialization rule: public or [SerializeField], not static, const, readonly or [NonSerialized].</summary>
+        /// <summary>
+        /// Unity's serialization rule: a field is serialized when it is public or [SerializeField], not static,
+        /// const, readonly or [NonSerialized], AND its type is one Unity serializes: primitives, enums, string,
+        /// UnityEngine value structs, UnityEngine.Object references, arrays or lists of those, and classes or
+        /// structs marked [System.Serializable]. Fields of any other class type are not copied: the clone keeps
+        /// whatever its own constructor or initializer produced (or null), never the original's instance.
+        /// </summary>
         private static bool IsSerialized(FieldInfo f)
         {
             if (f.IsStatic || f.IsLiteral || f.IsInitOnly) return false;
             if (f.IsDefined(typeof(NonSerializedAttribute), false)) return false;
-            return f.IsPublic || f.IsDefined(typeof(SerializeField), false);
+            return (f.IsPublic || f.IsDefined(typeof(SerializeField), false)) && IsSerializedType(f.FieldType);
+        }
+
+        /// <summary>Types Unity serializes: primitives, enums, string, UnityEngine.Object, engine value structs, [Serializable] classes, and arrays or lists of those.</summary>
+        private static bool IsSerializedType(Type t)
+        {
+            if (t == null || t.IsPrimitive || t.IsEnum || t == typeof(string)) return true;
+            if (typeof(Object).IsAssignableFrom(t)) return true;
+            if (t.IsArray) return IsSerializedType(t.GetElementType());
+            if (typeof(IList).IsAssignableFrom(t))
+            {
+                Type elem = t.IsGenericType ? t.GetGenericArguments()[0] : typeof(object);
+                return IsSerializedType(elem);
+            }
+
+            if (typeof(Delegate).IsAssignableFrom(t)) return false;
+            if (IsEngineType(t)) return !t.IsAbstract && !t.IsInterface && !t.IsGenericType; // engine value structs
+            return t.IsValueType || t.IsDefined(typeof(SerializableAttribute), false);
         }
 
         /// <summary>Instance fields of a type and its base classes (base first), excluding System.Object.</summary>

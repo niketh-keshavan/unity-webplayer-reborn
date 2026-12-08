@@ -43,6 +43,45 @@ namespace UnityEngine.Tests
         public int Value = 5;
     }
 
+    [Serializable]
+    public class InstNode
+    {
+        public int Id;
+        public InstNode Next;
+    }
+
+    public class InstGraph : MonoBehaviour
+    {
+        public InstNested A;
+        public InstNested B;
+        public InstNode Chain;
+    }
+
+    public class InstPlainRef { public int Value = 1; }
+
+    public class InstNonSerializedType : MonoBehaviour
+    {
+        public InstPlainRef Plain = new InstPlainRef();
+    }
+
+    public class InstThrowingCtor : MonoBehaviour
+    {
+        public static bool Throw;
+        public int Value;
+
+        public InstThrowingCtor()
+        {
+            if (Throw) throw new InvalidOperationException("ctor failed");
+        }
+    }
+
+    internal sealed class InstRecordingSink : IDebugSink
+    {
+        public readonly List<string> Lines = new List<string>();
+        public void Write(LogType type, string message, Object context) { Lines.Add(type + ":" + message); }
+        public void DrawLine(Vector3 start, Vector3 end, Color color, float duration) { }
+    }
+
     public class InstanceTests
     {
         public InstanceTests()
@@ -264,6 +303,100 @@ namespace UnityEngine.Tests
             Assert.Equal(3.5f, cloneRb.mass);
             Assert.Same(mat, cloneMr.sharedMaterials[0]); // shared materials are referenced, not cloned
             Assert.NotSame(mr.sharedMaterials, cloneMr.sharedMaterials);
+        }
+    
+        [Fact]
+        public void SharedSerializableNodeIsDuplicatedInClone()
+        {
+            var go = new GameObject("Graph");
+            var g = go.AddComponent<InstGraph>();
+            var shared = new InstNested();
+            g.A = shared;
+            g.B = shared;
+
+            var clone = Object.Instantiate(go) as GameObject;
+            var cg = clone.GetComponent<InstGraph>();
+
+            Assert.NotSame(shared, cg.A);
+            Assert.NotSame(cg.A, cg.B); // Unity 4 serializes inline: shared nodes are not preserved
+        }
+
+        [Fact]
+        public void CyclicSerializableGraphTerminatesAtDepthLimit()
+        {
+            var go = new GameObject("Cycle");
+            var g = go.AddComponent<InstGraph>();
+            var node = new InstNode { Id = 1 };
+            node.Next = node;
+            g.Chain = node;
+
+            var clone = Object.Instantiate(go) as GameObject;
+            var c = clone.GetComponent<InstGraph>().Chain;
+
+            int depth = 0;
+            while (c != null) { Assert.Equal(1, c.Id); c = c.Next; depth++; }
+            Assert.InRange(depth, 1, 7);
+        }
+
+        [Fact]
+        public void NonSerializableClassFieldIsNotSharedWithOriginal()
+        {
+            var go = new GameObject("Plain");
+            var src = go.AddComponent<InstNonSerializedType>();
+            src.Plain.Value = 99;
+
+            var clone = Object.Instantiate(go) as GameObject;
+            var dst = clone.GetComponent<InstNonSerializedType>();
+
+            Assert.NotSame(src.Plain, dst.Plain);
+            Assert.Equal(1, dst.Plain.Value); // constructor value, not the original's
+        }
+
+        [Fact]
+        public void EngineObjectFieldPointingIntoHierarchyIsRemapped()
+        {
+            var root = new GameObject("JointRoot");
+            var child = new GameObject("Body");
+            child.transform.SetParent(root.transform);
+            var body = child.AddComponent<Rigidbody>();
+            var joint = root.AddComponent<SpringJoint>();
+            joint.connectedBody = body;
+
+            var clone = Object.Instantiate(root) as GameObject;
+            var cloneJoint = clone.GetComponent<SpringJoint>();
+            var cloneBody = clone.transform.GetChild(0).GetComponent<Rigidbody>();
+
+            Assert.Same(cloneBody, cloneJoint.connectedBody);
+            Assert.Same(body, joint.connectedBody);
+        }
+
+        [Fact]
+        public void ThrowingScriptConstructorFallsBackAndLogs()
+        {
+            IDebugSink previous = Debug.Sink;
+            var sink = new InstRecordingSink();
+            Debug.Sink = sink;
+            try
+            {
+                var go = new GameObject("Throws");
+                var src = go.AddComponent<InstThrowingCtor>();
+                src.Value = 5;
+                InstThrowingCtor.Throw = true;
+
+                var clone = Object.Instantiate(go) as GameObject;
+                var dst = clone.GetComponent<InstThrowingCtor>();
+
+                Assert.NotNull(dst);
+                Assert.Equal(5, dst.Value);
+                Assert.NotEqual(src.GetInstanceID(), dst.GetInstanceID());
+                Assert.NotEqual(0, dst.GetInstanceID());
+                Assert.Contains(sink.Lines, l => l.StartsWith("Exception:", StringComparison.Ordinal));
+            }
+            finally
+            {
+                InstThrowingCtor.Throw = false;
+                Debug.Sink = previous;
+            }
         }
     }
 }
