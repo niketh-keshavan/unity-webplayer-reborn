@@ -541,9 +541,9 @@ header metadata.
 
 These are working expectations, not guarantees.
 
-- `mainData`: global managers (TagManager, InputManager, ResourceManager) and, in builds with
-  separate scene payloads, a small bootstrap scene. In older single-scene builds it also carries
-  the scene itself.
+- `mainData`: global managers (TagManager, InputManager, ResourceManager). [verify] In some builds it
+  also holds a few GameObjects. The reader currently materializes mainData as level 0; whether that
+  is correct for multi-scene bundles is tracked in #85 and is unconfirmed.
 - `sharedAssets0.assets`: assets shared between scenes.
 - Managed (Mono) assemblies: the game's C# DLLs, when built with Mono.
 - Scene payloads (`level0`, `level1`, ...): scenes by build index, delivered as separate

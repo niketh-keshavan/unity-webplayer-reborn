@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Uwp.Formats.Bundle;
 using Uwp.Formats.Serialized;
 using Uwp.Runtime.Hosting;
@@ -62,6 +63,9 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
     private readonly int _declaredLevelCount;
     private readonly List<SerializedFile> _unnamedLevels = new();
     private readonly Dictionary<string, string> _parseErrors = new(StringComparer.Ordinal);
+
+    /// <summary>Level payload keys: "level" followed by digits only.</summary>
+    private static readonly Regex LevelEntryPattern = new("^level[0-9]+$", RegexOptions.CultureInvariant);
 
     /// <summary>MonoBehaviours skipped because their script type was not found in the game assemblies.</summary>
     public int ScriptNotFoundCount { get; private set; }
@@ -184,12 +188,13 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
             return $"mainData is present but is not a readable SerializedFile ({mainError})";
         }
 
-        foreach (KeyValuePair<string, string> error in _parseErrors)
+        // Only level payloads (level0, level1, ...) qualify; a text entry such as "levelnotes" is not one.
+        // Ordinal sort keeps the reported entry stable across runs (the dictionary has no defined order).
+        foreach (KeyValuePair<string, string> error in _parseErrors
+                     .Where(e => LevelEntryPattern.IsMatch(e.Key))
+                     .OrderBy(e => e.Key, StringComparer.Ordinal))
         {
-            if (error.Key.StartsWith("level", StringComparison.Ordinal))
-            {
-                return $"'{error.Key}' is present but is not a readable SerializedFile ({error.Value})";
-            }
+            return $"'{error.Key}' is present but is not a readable SerializedFile ({error.Value})";
         }
 
         var serialized = _files.Where(f => !IsSharedAssetFile(f.Name)).Select(f => f.Name).ToList();
@@ -1025,6 +1030,37 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         return candidates[0];
     }
 
+    private static string TypeIndexKey(Type type) =>
+        string.IsNullOrEmpty(type.Namespace) ? type.Name : type.Namespace + "." + type.Name;
+
+    /// <summary>
+    /// Adds one type to the script-lookup index. Reading the key can throw TypeLoadException: reading Namespace of a
+    /// nested type resolves its enclosing type, which fails when a field in that type needs a shim type that does not
+    /// exist yet. One unresolvable type must not abort the whole bundle, so the failure is reported and the type skipped.
+    /// <paramref name="keyOf"/> is a seam so tests can exercise the skip path without a real broken assembly.
+    /// </summary>
+    internal static void AddTypeToIndex(Dictionary<string, List<Type>> index, Type type, string assemblyName,
+        List<string> typeLoadErrors, Func<Type, string> keyOf)
+    {
+        string key;
+        try
+        {
+            key = keyOf(type);
+        }
+        catch (TypeLoadException ex)
+        {
+            typeLoadErrors.Add($"{assemblyName}: {ex.Message}");
+            return;
+        }
+
+        if (!index.TryGetValue(key, out List<Type>? list))
+        {
+            index[key] = list = new List<Type>();
+        }
+
+        list.Add(type);
+    }
+
     private Dictionary<string, List<Type>> TypeIndex()
     {
         if (_typeIndex is not null)
@@ -1037,26 +1073,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         {
             foreach (Type type in AssemblyTypes.GetTypesSafe(asm, _typeLoadErrors))
             {
-                string key;
-                try
-                {
-                    key = string.IsNullOrEmpty(type.Namespace) ? type.Name : type.Namespace + "." + type.Name;
-                }
-                catch (TypeLoadException ex)
-                {
-                    // Reading Namespace of a nested type resolves its enclosing type, which fails when a field in
-                    // that type needs a shim type that does not exist yet. One unresolvable type must not abort
-                    // the whole bundle: report it and skip the type, like a player that logs and skips it.
-                    _typeLoadErrors.Add($"{asm.GetName().Name}: {ex.Message}");
-                    continue;
-                }
-
-                if (!index.TryGetValue(key, out List<Type>? list))
-                {
-                    index[key] = list = new List<Type>();
-                }
-
-                list.Add(type);
+                AddTypeToIndex(index, type, asm.GetName().Name ?? "?", _typeLoadErrors, TypeIndexKey);
             }
         }
 
