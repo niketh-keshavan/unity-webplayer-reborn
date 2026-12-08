@@ -17,6 +17,7 @@ namespace UnityEngine.Tests
 
             Assert.Same(mat, renderer.sharedMaterial);
             Assert.Same(mat, renderer.material);
+            Assert.Same(mat, renderer.sharedMaterials[0]);
         }
 
         [Fact]

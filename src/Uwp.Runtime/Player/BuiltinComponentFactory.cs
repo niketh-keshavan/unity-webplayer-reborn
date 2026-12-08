@@ -91,6 +91,28 @@ internal static class BuiltinComponentFactory
             // Direct field write: the enabled setter would run lifecycle hooks.
             behaviour.m_Enabled = TreeValues.Bool(TreeValues.Get(raw, "m_Enabled"), true);
         }
+        else if (shim is UE.Renderer renderer && TreeValues.Get(raw, "m_Enabled") is { } rendererEnabled)
+        {
+            // Renderer is a Component, not a Behaviour, but it serializes m_Enabled too.
+            renderer.enabled = TreeValues.Bool(rendererEnabled, true);
+        }
+
+        if (shim is UE.LineRenderer line)
+        {
+            line.useWorldSpace = TreeValues.Bool(TreeValues.Get(raw, "m_UseWorldSpace"), true);
+            List<object?> positions = TreeValues.Items(TreeValues.Get(raw, "m_Positions"));
+            line.SetVertexCount(positions.Count);
+            for (int i = 0; i < positions.Count; i++)
+            {
+                if (positions[i] is IDictionary<string, object?> p)
+                {
+                    line.SetPosition(i, new UE.Vector3(
+                        TreeValues.Float(TreeValues.Get(p, "x")),
+                        TreeValues.Float(TreeValues.Get(p, "y")),
+                        TreeValues.Float(TreeValues.Get(p, "z"))));
+                }
+            }
+        }
 
         switch (classId)
         {

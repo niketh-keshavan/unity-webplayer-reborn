@@ -413,7 +413,13 @@ namespace UnityEngine
                 if (_instance == null && _shared != null) _instance = new Material(_shared);
                 return _instance;
             }
-            set { _instance = value; _shared = value; }
+            set
+            {
+                _instance = value;
+                _shared = value;
+                if (_sharedMaterials.Length == 0) _sharedMaterials = new Material[] { value };
+                else _sharedMaterials[0] = value;
+            }
         }
 
         public Material[] materials
