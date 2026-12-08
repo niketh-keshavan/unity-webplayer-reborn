@@ -469,7 +469,7 @@ Validation:
 - `compressedSize` and `uncompressedSize` are checked against the file for
   data blocks: the block's on-disk range must stay inside the file.
 - For codec None, `compressedSize == uncompressedSize`.
-- Robustness recommendation (not a format rule): if a block's
+- Defensive recommendation (not a format rule): if a block's
   `compressedSize == uncompressedSize` and its codec is not None, the reader
   should try the declared codec first, and only treat the block as raw if
   decoding fails and the raw bytes match the expected size. `[verify]` how
