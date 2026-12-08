@@ -2,6 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using Silk.NET.Core.Contexts;
 using Silk.NET.OpenGL;
+using Uwp.Backend.SilkGL.Gui;
 using UnityEngine;
 using Xunit;
 using GL = Silk.NET.OpenGL.GL;
@@ -496,6 +497,60 @@ namespace Uwp.Backend.SilkGL.Tests
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = clearColor;
             return cam;
+        }
+
+        [OffscreenGlFact]
+        public void FrameRenderer_OwnedScene_IsDisposedWithFrameRenderer_AndBorrowedSceneIsNot()
+        {
+            using OffscreenGl gl = OffscreenGl.Create(Size);
+            GL api = gl.Gl;
+            using WhiteTextures textures = new WhiteTextures(api);
+            GlContext ctx = new GlContext(api, textures) { FramebufferWidth = Size, FramebufferHeight = Size };
+            Camera cam = MakeDefaultCamera(new Color(1f, 0f, 0f, 1f));
+
+            // Factory path: the frame renderer owns the scene it was handed.
+            var owned = new GlSceneRenderer(ctx);
+            var frame = new GlFrameRenderer(owned, new GuiFramePass((Action)null, clearCameras: false));
+            Assert.True(owned.DrawCamera(ctx, cam));
+            Assert.True(owned.HasGlResources);
+            frame.Dispose();
+            Assert.False(owned.HasGlResources, "owned scene GL objects must be released on frame renderer Dispose");
+            Assert.Null(owned.Context);
+
+            // Borrowed path: the caller keeps the scene alive after the frame renderer is gone.
+            var borrowed = new GlSceneRenderer(ctx);
+            using (new GlFrameRenderer(borrowed))
+            {
+                Assert.True(borrowed.DrawCamera(ctx, cam));
+            }
+            Assert.True(borrowed.HasGlResources, "a borrowed scene must not be disposed by the frame renderer");
+            borrowed.Dispose();
+        }
+
+        [OffscreenGlFact]
+        public void FrameRenderer_RestoresColorMask_WhenOverlayThrows()
+        {
+            using OffscreenGl gl = OffscreenGl.Create(Size);
+            GL api = gl.Gl;
+            using WhiteTextures textures = new WhiteTextures(api);
+            GlContext ctx = new GlContext(api, textures) { FramebufferWidth = Size, FramebufferHeight = Size };
+
+            using var scene = new GlSceneRenderer(ctx);
+            using var frame = new GlFrameRenderer(scene, _ => throw new InvalidOperationException("overlay boom"));
+            Assert.Throws<InvalidOperationException>(() => frame.RenderFrame(ctx));
+
+            // If the frame left alpha writes masked off, this clear cannot change alpha (it stays 1 from the frame).
+            api.ClearColor(0f, 0f, 0f, 0f);
+            api.Clear((uint)ClearBufferMask.ColorBufferBit);
+            api.Finish();
+            Assert.Equal(0, ReadCenterAlpha(api, Size));
+        }
+
+        private static int ReadCenterAlpha(GL gl, int size)
+        {
+            byte[] all = new byte[size * size * 4];
+            gl.ReadPixels(0, 0, (uint)size, (uint)size, PixelFormat.Rgba, PixelType.UnsignedByte, all.AsSpan());
+            return all[((size / 2) * size + size / 2) * 4 + 3];
         }
 
         private static byte[] ReadCenter(GL gl, int size)

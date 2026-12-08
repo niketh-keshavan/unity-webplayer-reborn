@@ -91,6 +91,14 @@ namespace PlayerProbes
         private void Start() => Log.Events.Add("Fresh.Start");
     }
 
+    public class GuiSpawnProbe : MonoBehaviour
+    {
+        /// <summary>The object OnGUI allocated most recently.</summary>
+        public static GameObject? Spawned;
+
+        private void OnGUI() => Spawned = new GameObject("spawned-in-ongui");
+    }
+
     public class AsyncProbe : MonoBehaviour
     {
         public AsyncOperation? Op;
@@ -308,6 +316,28 @@ namespace Uwp.Formats.Tests
             Assert.False(probe.DoneAtStart);
             Assert.True(probe.DoneOnNextFrame);
             Assert.Equal(1, loop.Report().CurrentLevel);
+        }
+
+        [Fact]
+        public void ObjectsCreatedInDeferredOnGui_AreTrackedForNextBootCleanup()
+        {
+            Isolate();
+            PlayerProbes.GuiSpawnProbe.Spawned = null;
+            var spawner = Place<PlayerProbes.GuiSpawnProbe>("Spawner");
+
+            // The render pass runs OnGUI after Step, so instances it allocates must be recorded by DrawOnGui.
+            var loop = new PlayerLoop();
+            loop.DeferImguiToRenderer();
+            loop.Boot(new FakeSceneLoader(1, _ => Scene("level0", spawner)), 0);
+            loop.Step();
+            loop.DrawOnGui();
+
+            GameObject spawned = PlayerProbes.GuiSpawnProbe.Spawned ?? throw new InvalidOperationException("OnGUI did not run");
+            Assert.False(spawned.m_IsDestroyed);
+
+            // The next Boot tears down what the previous run saw; the OnGUI-created object must go with it.
+            new PlayerLoop().Boot(new FakeSceneLoader(1, _ => Scene("level0")), 0);
+            Assert.True(spawned.m_IsDestroyed, "object created in OnGUI was not tracked by the run");
         }
 
         [SkippableTheory]

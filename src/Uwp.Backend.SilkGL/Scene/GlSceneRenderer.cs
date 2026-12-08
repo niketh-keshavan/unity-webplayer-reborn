@@ -34,6 +34,9 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     /// <summary>Number of meshes currently retained in the GPU mesh cache.</summary>
     internal int CachedMeshCount => _meshes?.Count ?? 0;
 
+    /// <summary>True while GL programs and mesh buffers are allocated (after the first draw, until Dispose).</summary>
+    internal bool HasGlResources => _programs != null && _meshes != null;
+
     public GlSceneRenderer()
     {
     }
@@ -127,7 +130,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         gl.Scissor(x, y, (uint)w, (uint)h);
         gl.Viewport(x, y, (uint)w, (uint)h);
         gl.DepthMask(true);
-        gl.ColorMask(true, true, true, true);
+        gl.ColorMask(true, true, true, false); // RGB only: the frame's alpha stays opaque (see GlFrameRenderer)
         ClearFor(gl, camera);
         gl.Disable(EnableCap.ScissorTest);
 

@@ -10,6 +10,7 @@ using Silk.NET.Input;
 using Silk.NET.Maths;
 using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
+using Uwp.Backend.SilkGL.Gui;
 using Uwp.Runtime.Player;
 using UnityEngine;
 
@@ -46,9 +47,10 @@ public sealed class GlHostException : Exception
 
 /// <summary>
 /// Owns the Silk.NET window and OpenGL 3.3 core (forward-compatible) context and drives the player:
-/// boot, then per frame: capture input, <see cref="PlayerLoop.Step"/>, <see cref="IGlFrameRenderer.RenderFrame"/>,
-/// swap. Windowed mode paces at <see cref="GlWindowOptions.TargetFps"/>. Offscreen mode renders into an FBO and
-/// reads the last frame back as a PNG.
+/// boot, then per frame: capture input, <see cref="PlayerLoop.Step"/>, <see cref="IGlFrameRenderer.RenderFrame"/>
+/// (cameras, then GUI and OnGUI via <see cref="GuiFramePass"/>), swap. OnGUI is deferred out of Step, so it runs once
+/// per frame inside the render pass. Windowed mode paces at <see cref="GlWindowOptions.TargetFps"/>. Offscreen mode
+/// renders into an FBO and reads the last frame back as a PNG.
 /// <para>All GL calls run on the calling (window) thread. On macOS this must be the process main thread.</para>
 /// </summary>
 public sealed class GlWindowHost
@@ -84,6 +86,8 @@ public sealed class GlWindowHost
         ArgumentNullException.ThrowIfNull(loader);
         lock (s_runLock)
         {
+            // The GUI pass drives OnGUI once per frame; Step must not run it too.
+            _loop.DeferImguiToRenderer();
             _loop.Boot(loader, level);
             return _options.Offscreen ? RunOffscreen() : RunWindowed();
         }
@@ -105,7 +109,7 @@ public sealed class GlWindowHost
             (gl, input, source) = SetUpWindow(window);
 
             Vector2D<int> fbSize = EffectiveFramebufferSize(window);
-            using var session = new RenderSession(gl, fbSize.X, fbSize.Y);
+            using var session = new RenderSession(gl, fbSize.X, fbSize.Y, _loop);
 
             Screen.Host = new WindowScreenHost(window, input, offscreen: false);
             Screen.SetSize(fbSize.X, fbSize.Y);
@@ -192,7 +196,7 @@ public sealed class GlWindowHost
             Screen.SetSize(width, height);
             Input.SetSource(source);
 
-            using var session = new RenderSession(gl, width, height);
+            using var session = new RenderSession(gl, width, height, _loop);
             using var target = new OffscreenTarget(gl, width, height);
 
             int frames = _options.Frames ?? 0;
@@ -388,15 +392,25 @@ public sealed class GlWindowHost
     /// Per-run GL objects: the shim texture cache and the frame renderer, both built through
     /// <see cref="GlBackendFactory"/>. <see cref="Render"/> clears and draws into whatever framebuffer is bound.
     /// </summary>
-    private sealed class RenderSession : IDisposable
+    internal sealed class RenderSession : IDisposable
     {
         private readonly IGlTextureCache _textures;
         private readonly IGlFrameRenderer _renderer;
 
-        public RenderSession(GL gl, int framebufferWidth, int framebufferHeight)
+        internal RenderSession(GL gl, int framebufferWidth, int framebufferHeight, PlayerLoop loop)
         {
             _textures = GlBackendFactory.TextureCache(gl);
-            _renderer = GlBackendFactory.FrameRenderer(gl);
+            try
+            {
+                _renderer = GlBackendFactory.FrameRenderer(gl, loop);
+            }
+            catch
+            {
+                // The ctor failed, so Dispose will never run: release the cache here or its RenderHooks
+                // subscriptions and GL textures outlive the session.
+                _textures.Dispose();
+                throw;
+            }
             Ctx = new GlContext(gl, _textures)
             {
                 FramebufferWidth = framebufferWidth,

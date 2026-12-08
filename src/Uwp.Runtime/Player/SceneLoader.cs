@@ -219,8 +219,59 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver
         lock (_materializeLock)
         {
             SerializedFile? target = FileFor(from, pptr.FileId);
-            return target is null ? null : Materialize(target, pptr.PathId);
+            return target is null ? ResolveBuiltinMesh(from, pptr) : Materialize(target, pptr.PathId);
         }
+    }
+
+    /// <summary>
+    /// Unity's built-in primitive meshes, addressed by file ID inside 'library/unity default resources' (the same
+    /// IDs Unity's own scenes use: Cube 10202, Cylinder 10206, Sphere 10207, Capsule 10208, Plane 10209, Quad 10210).
+    /// </summary>
+    private static readonly IReadOnlyDictionary<long, UE.PrimitiveType> s_builtinMeshIds =
+        new Dictionary<long, UE.PrimitiveType>
+        {
+            [10202] = UE.PrimitiveType.Cube,
+            [10206] = UE.PrimitiveType.Cylinder,
+            [10207] = UE.PrimitiveType.Sphere,
+            [10208] = UE.PrimitiveType.Capsule,
+            [10209] = UE.PrimitiveType.Plane,
+            [10210] = UE.PrimitiveType.Quad,
+        };
+
+    private readonly Dictionary<UE.PrimitiveType, UE.Mesh> _builtinMeshes = new();
+
+    /// <summary>
+    /// Resolves a PPtr into the engine's default resources to a shared primitive mesh. Returns null for anything else
+    /// (including external files that are not built in). Lock: _materializeLock.
+    /// </summary>
+    private UE.Mesh? ResolveBuiltinMesh(SerializedFile from, PPtr pptr)
+    {
+        if (pptr.FileId <= 0 || pptr.FileId > from.Externals.Count) return null;
+        FileIdentifier ext = from.Externals[pptr.FileId - 1];
+        string key = NormalizeKey(string.IsNullOrEmpty(ext.PathName) ? ext.AssetPath : ext.PathName);
+        if (!IsDefaultResourcesKey(key)) return null;
+        if (!s_builtinMeshIds.TryGetValue(pptr.PathId, out UE.PrimitiveType type)) return null;
+
+        return GetBuiltinMesh(type);
+    }
+
+    /// <summary>
+    /// Matches the engine's default-resources container the same way <c>FileFor</c> does: the normalized key or its
+    /// last path segment. Keeps 'unity default resources' prefixed by an external path resolving consistently.
+    /// </summary>
+    internal static bool IsDefaultResourcesKey(string key) =>
+        key == "unity default resources" || BaseKey(key) == "unity default resources";
+
+    /// <summary>Shared primitive mesh for <paramref name="type"/>; replaces a cached mesh that has since been destroyed.</summary>
+    internal UE.Mesh GetBuiltinMesh(UE.PrimitiveType type)
+    {
+        if (!_builtinMeshes.TryGetValue(type, out UE.Mesh? mesh) || mesh.m_IsDestroyed)
+        {
+            mesh = UE.PrimitiveMeshes.Create(type);
+            _builtinMeshes[type] = mesh;
+        }
+
+        return mesh;
     }
 
     // ---- global managers ------------------------------------------------------------------------------------

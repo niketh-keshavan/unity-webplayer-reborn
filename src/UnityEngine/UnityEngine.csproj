@@ -10,8 +10,10 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Uwp.Runtime" />
     <InternalsVisibleTo Include="Uwp.Backend.SilkGL" />
+    <InternalsVisibleTo Include="Uwp.Backend.OpenAL" />
     <InternalsVisibleTo Include="Uwp.Formats.Tests" />
     <InternalsVisibleTo Include="UnityEngine.Tests" />
     <InternalsVisibleTo Include="Uwp.Backend.SilkGL.Tests" />
+    <InternalsVisibleTo Include="Uwp.Backend.OpenAL.Tests" />
   </ItemGroup>
 </Project>

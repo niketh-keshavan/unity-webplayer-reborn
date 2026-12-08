@@ -46,10 +46,11 @@ public sealed record PlayerOptions
     public Action<string>? Echo { get; init; }
 
     /// <summary>
-    /// When true, <see cref="PlayerLoop.Step"/> skips the OnGUI pass so an external renderer
-    /// (such as <c>GuiFramePass</c>) can invoke <see cref="PlayerLoop.DrawOnGui"/> once per frame.
+    /// When true (default), <see cref="PlayerLoop.Step"/> runs the OnGUI pass. A window host that drives
+    /// IMGUI from its render pass calls <see cref="PlayerLoop.DeferImguiToRenderer"/>, which clears this so
+    /// OnGUI runs once per frame, inside the render pass, through <see cref="PlayerLoop.DrawOnGui"/>.
     /// </summary>
-    public bool DeferOnGui { get; init; }
+    public bool RunImguiInStep { get; init; } = true;
 }
 
 public sealed record LogRecord(int Frame, string Type, string Message, string? BehaviourType);
@@ -127,6 +128,7 @@ public sealed class PlayerLoop
     public PlayerLoop(PlayerOptions? options = null)
     {
         _options = options ?? new PlayerOptions();
+        RunImguiInStep = _options.RunImguiInStep;
         _diag = new DiagnosticsRecorder(_options.MaxLogRecords, _options.Echo);
     }
 
@@ -256,7 +258,7 @@ public sealed class PlayerLoop
             NavigationRuntime.Tick(dt);
         });
 
-        if (!_options.DeferOnGui)
+        if (RunImguiInStep)
         {
             Guard("OnGUI", () => GuiPass.Run(DrawAll));
         }
@@ -437,13 +439,30 @@ public sealed class PlayerLoop
     }
 
     /// <summary>
+    /// True while <see cref="Step"/> runs OnGUI. Becomes false after <see cref="DeferImguiToRenderer"/>.
+    /// </summary>
+    public bool RunImguiInStep { get; private set; }
+
+    /// <summary>
+    /// Moves OnGUI out of <see cref="Step"/>: the caller's render pass must call <see cref="DrawOnGui"/>
+    /// once per frame. Window hosts call this before the loop starts. Irreversible for the loop's lifetime.
+    /// </summary>
+    public void DeferImguiToRenderer()
+    {
+        RunImguiInStep = false;
+    }
+
+    /// <summary>
     /// Invokes every live MonoBehaviour's OnGUI inside the loop's exception guard.
-    /// Intended for external GUI render passes when <see cref="PlayerOptions.DeferOnGui"/> is true.
+    /// Called once per frame by the render pass (GuiFramePass) when OnGUI is deferred to the renderer.
     /// </summary>
     public void DrawOnGui()
     {
         if (!_booted || Application.quitRequested) return;
         Guard("OnGUI", DrawAll);
+        // Step records instances before the render pass runs OnGUI, so objects created in OnGUI are recorded
+        // here; otherwise the next Boot would not destroy them.
+        RecordRunInstances();
     }
 
     private void DrawAll()
