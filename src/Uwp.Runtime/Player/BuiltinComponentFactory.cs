@@ -377,12 +377,43 @@ internal static class BuiltinComponentFactory
         UE.Shader? shader = binder.Resolve(shaderRef) as UE.Shader;
         if (shader is null)
         {
-            // Built-in shaders come from the engine's 'unity default resources', which the bundle does not carry, so the
-            // shader name is unknown here. The placeholder keeps the material alive; its properties are still bound.
-            shader = UE.Shader.Find("Diffuse") ?? new UE.Shader();
+            // Engine built-ins live in 'unity default resources' / 'unity_builtin_extra', which the bundle does not carry.
+            // Map the reference to its legacy shader name; Shader.Find returns one shared shim per name.
+            BuiltinShaders.Source source = shaderRef.FileId == 0
+                ? BuiltinShaders.Source.Other
+                : BuiltinShaders.Classify(binder.ExternalPath(shaderRef.FileId));
+            string name = BuiltinShaders.Resolve(source, shaderRef.PathId, MaterialPropertyNames(raw), binder.Report);
+            shader = UE.Shader.Find(name)!;
+        }
+        else if (string.IsNullOrEmpty(shader.name))
+        {
+            // A shader stored in the bundle whose name did not hydrate. Give the material a distinct, named placeholder.
+            string unnamed = $"Hidden/Bundle/{shaderRef.PathId}";
+            binder.Report($"bundle-shader:unnamed:{shaderRef.PathId}", $"bundle shader #{shaderRef.PathId} has no name; material uses '{unnamed}'");
+            shader = UE.Shader.Find(unnamed)!;
         }
 
         return new UE.Material(shader);
+    }
+
+    /// <summary>Names of the saved texture, float and color properties of a material (empty when absent).</summary>
+    private static IReadOnlySet<string> MaterialPropertyNames(TypeTreeObject raw)
+    {
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        if (TreeValues.Get(raw, "m_SavedProperties") is not IDictionary<string, object?> saved)
+        {
+            return names;
+        }
+
+        foreach (string group in new[] { "m_TexEnvs", "m_Floats", "m_Colors" })
+        {
+            foreach ((string name, _) in TreeValues.Pairs(TreeValues.Get(saved, group)))
+            {
+                names.Add(name);
+            }
+        }
+
+        return names;
     }
 
     private static void PopulateMaterial(UE.Material material, TypeTreeObject raw, ValueBinder binder)

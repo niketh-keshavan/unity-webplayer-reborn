@@ -85,7 +85,8 @@ internal static class TreeValues
     /// <summary>Key/value pairs from a TypeTree map (KeyValuePair list or {first, second} dictionaries).</summary>
     public static IEnumerable<(string Key, object? Value)> Pairs(object? v)
     {
-        if (v is not List<object?> list)
+        // Map entries arrive as List<object?> or as typed lists of KeyValuePair<TKey, TValue>; accept any list.
+        if (v is not System.Collections.IList list)
         {
             yield break;
         }
@@ -102,7 +103,34 @@ internal static class TreeValues
             {
                 yield return (fk, second);
             }
+            else if (item is not null && KeyValueName(item) is { } named)
+            {
+                yield return named;
+            }
         }
+    }
+
+    /// <summary>
+    /// Name-keyed map entries such as material properties: a boxed KeyValuePair whose key is a FastPropertyName
+    /// object ({name: "_MainTex"}). Generic struct variance does not reach these, so they are read by reflection.
+    /// </summary>
+    private static (string Key, object? Value)? KeyValueName(object item)
+    {
+        Type t = item.GetType();
+        if (!t.IsGenericType || t.GetGenericTypeDefinition() != typeof(KeyValuePair<,>))
+        {
+            return null;
+        }
+
+        object? key = t.GetProperty("Key")?.GetValue(item);
+        object? value = t.GetProperty("Value")?.GetValue(item);
+        string? name = key switch
+        {
+            string s => s,
+            IDictionary<string, object?> d when d.TryGetValue("name", out object? n) && n is string ns => ns,
+            _ => null,
+        };
+        return name is null ? null : (name, value);
     }
 
     public static byte[] Bytes(object? v) => v switch
@@ -180,6 +208,11 @@ internal sealed class ValueBinder
     public UE.Object? Resolve(PPtr pptr) => pptr.IsNull ? null : _resolve(pptr);
 
     public void Report(string key, string message) => _warnOnce(key, message);
+
+    /// <summary>Path of the external file at a 1-based FileID of the file being read; null when unavailable.</summary>
+    public Func<int, string?>? ExternalPathResolver { get; init; }
+
+    public string? ExternalPath(int fileId) => ExternalPathResolver?.Invoke(fileId);
 
     /// <summary>Sets <paramref name="member"/> on <paramref name="target"/> from a raw TypeTree value. False when skipped.</summary>
     public bool Set(object target, string member, object? raw)

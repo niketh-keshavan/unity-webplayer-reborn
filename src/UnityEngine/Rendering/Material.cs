@@ -25,12 +25,13 @@ namespace UnityEngine
         internal Shader(string name, params string[] properties)
         {
             _name = name;
+            m_Name = name; // Object.name, so Material.shader.name reports the resolved shader.
             if (properties != null) _properties.AddRange(properties);
         }
 
         public string shaderName
         {
-            get { return _name ?? string.Empty; }
+            get { return _name ?? name ?? string.Empty; }
         }
 
         public bool isSupported

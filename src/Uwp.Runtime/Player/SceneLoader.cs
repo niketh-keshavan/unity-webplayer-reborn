@@ -998,7 +998,20 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver
     // ---- helpers ---------------------------------------------------------------------------------------------
 
     private ValueBinder BinderFor(SerializedFile file) =>
-        new ValueBinder(pp => Resolve(file, pp), WarnOnce) { StreamReader = ReadStream };
+        new ValueBinder(pp => Resolve(file, pp), WarnOnce) { StreamReader = ReadStream, ExternalPathResolver = id => ExternalPathName(file, id) };
+
+    /// <summary>Stored path of the external file at a 1-based FileID (0 is the file itself, so null).</summary>
+    private static string? ExternalPathName(SerializedFile from, int fileId)
+    {
+        int index = fileId - 1;
+        if (index < 0 || index >= from.Externals.Count)
+        {
+            return null;
+        }
+
+        FileIdentifier ext = from.Externals[index];
+        return string.IsNullOrEmpty(ext.PathName) ? ext.AssetPath : ext.PathName;
+    }
 
     /// <summary>Bytes of a streamed (.resS) payload, sliced from its bundle entry; null when the entry is missing.</summary>
     private byte[]? ReadStream(FA.StreamInfo info)
