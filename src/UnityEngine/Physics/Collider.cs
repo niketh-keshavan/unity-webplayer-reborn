@@ -117,11 +117,10 @@ namespace UnityEngine
             return s;
         }
 
-        /// <summary>Maps a local-space point to world space (scale only; rotation ignored by the query layer).</summary>
+        /// <summary>Maps a local-space point to world space.</summary>
         internal Vector3 WorldPoint(Vector3 local)
         {
-            Transform t = transform;
-            return t.position + Vector3.Scale(local, t.lossyScale);
+            return transform.TransformPoint(local);
         }
 
         internal Vector3 WorldScale()
