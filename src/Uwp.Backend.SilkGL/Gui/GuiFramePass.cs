@@ -58,8 +58,8 @@ namespace Uwp.Backend.SilkGL.Gui
         }
 
         /// <summary>
-        /// Creates a 2D pass wired to a <see cref="PlayerLoop"/> configured with <see cref="PlayerOptions.DeferOnGui"/> = true,
-        /// so <c>OnGUI</c> runs once per frame inside the GL pass rather than twice.
+        /// Creates a 2D pass wired to a <see cref="PlayerLoop"/> whose OnGUI has been deferred to the renderer
+        /// (<see cref="PlayerLoop.DeferImguiToRenderer"/>), so <c>OnGUI</c> runs once per frame inside the GL pass.
         /// </summary>
         public GuiFramePass(PlayerLoop loop, bool clearCameras = true)
             : this((loop ?? throw new ArgumentNullException(nameof(loop))).DrawOnGui, clearCameras)

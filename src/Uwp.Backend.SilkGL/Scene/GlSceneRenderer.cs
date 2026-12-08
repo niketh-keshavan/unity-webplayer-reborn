@@ -127,7 +127,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         gl.Scissor(x, y, (uint)w, (uint)h);
         gl.Viewport(x, y, (uint)w, (uint)h);
         gl.DepthMask(true);
-        gl.ColorMask(true, true, true, true);
+        gl.ColorMask(true, true, true, false); // RGB only: the frame's alpha stays opaque (see GlFrameRenderer)
         ClearFor(gl, camera);
         gl.Disable(EnableCap.ScissorTest);
 

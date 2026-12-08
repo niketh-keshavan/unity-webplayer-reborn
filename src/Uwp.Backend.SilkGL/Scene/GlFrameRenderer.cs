@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
+using Uwp.Backend.SilkGL.Gui;
 using UnityEngine;
 using GL = Silk.NET.OpenGL.GL;
 using Texture = UnityEngine.Texture;
@@ -17,6 +18,7 @@ public sealed class GlFrameRenderer : IGlFrameRenderer, IDisposable
 {
     private readonly GlSceneRenderer _scene;
     private readonly IRenderBackend _previousRenderBackend;
+    private readonly GuiFramePass? _gui;
     private bool _disposed;
 
     public GlFrameRenderer(GlSceneRenderer scene, Action<GlContext>? guiOverlay = null)
@@ -25,6 +27,17 @@ public sealed class GlFrameRenderer : IGlFrameRenderer, IDisposable
         GuiOverlay = guiOverlay;
         _previousRenderBackend = RenderHooks.Draw;
         RenderHooks.Draw = _scene;
+    }
+
+    /// <summary>
+    /// Renders cameras, then runs <paramref name="gui"/> (GUI elements and the OnGUI pass) as the overlay.
+    /// The frame renderer owns <paramref name="gui"/> and disposes it with this renderer.
+    /// </summary>
+    public GlFrameRenderer(GlSceneRenderer scene, GuiFramePass gui)
+        : this(scene, (gui ?? throw new ArgumentNullException(nameof(gui)))
+            .Draw)
+    {
+        _gui = gui;
     }
 
     /// <summary>Runs after all cameras, with the full framebuffer viewport. Null disables the overlay.</summary>
@@ -37,6 +50,15 @@ public sealed class GlFrameRenderer : IGlFrameRenderer, IDisposable
         gl.Disable(EnableCap.ScissorTest);
         gl.Disable(EnableCap.Blend);
         gl.DepthMask(true);
+
+        // The presented frame is opaque. Unity ignores camera background alpha on screen, and blended scene or GUI
+        // draws must not leave partial alpha in the window or the screenshot. Clear alpha to 1 once, then keep
+        // every draw in this frame from writing alpha (RGB only).
+        gl.ColorMask(false, false, false, true);
+        gl.Viewport(0, 0, (uint)Math.Max(1, ctx.FramebufferWidth), (uint)Math.Max(1, ctx.FramebufferHeight));
+        gl.ClearColor(0f, 0f, 0f, 1f);
+        gl.Clear((uint)ClearBufferMask.ColorBufferBit);
+        gl.ColorMask(true, true, true, false);
 
         int rendered = 0;
         foreach (Camera camera in SceneSorting.SortCameras(Camera.allCameras))
@@ -67,5 +89,6 @@ public sealed class GlFrameRenderer : IGlFrameRenderer, IDisposable
         _disposed = true;
         if (ReferenceEquals(RenderHooks.Draw, _scene))
             RenderHooks.Draw = _previousRenderBackend;
+        _gui?.Dispose();
     }
 }
