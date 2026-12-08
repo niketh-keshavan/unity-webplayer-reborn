@@ -386,6 +386,7 @@ namespace UnityEngine
             set { _instance = value; }
         }
 
+        /// <summary>Effective mesh for rendering: the instance mesh if one was created/assigned, else sharedMesh (no clone).</summary>
         internal Mesh EffectiveMesh
         {
             get { return _instance ?? _shared; }
@@ -475,6 +476,23 @@ namespace UnityEngine
                 if (m == null) return new Bounds(pos, new Vector3(0f, 0f, 0f));
                 Bounds local = m.bounds;
                 return new Bounds(new Vector3(pos.x + local.center.x, pos.y + local.center.y, pos.z + local.center.z), local.size);
+            }
+        }
+
+        /// <summary>Effective materials for rendering without cloning shared materials.</summary>
+        internal Material[] EffectiveMaterials
+        {
+            get
+            {
+                if (_sharedMaterials.Length > 0)
+                {
+                    if (_instance == null) return _sharedMaterials;
+                    Material[] result = (Material[])_sharedMaterials.Clone();
+                    result[0] = _instance;
+                    return result;
+                }
+                Material single = _instance ?? _shared;
+                return single != null ? new[] { single } : new Material[0];
             }
         }
 

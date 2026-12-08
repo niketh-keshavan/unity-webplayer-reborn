@@ -13,15 +13,15 @@ namespace Uwp.Backend.SilkGL.Window;
 public static class GlBackendFactory
 {
     /// <summary>Creates the shim texture cache on the window thread once the GL context exists.</summary>
-    public static Func<GL, IGlTextureCache> TextureCache { get; set; } = gl => new WhiteTextureCache(gl);
+    public static Func<GL, IGlTextureCache> TextureCache { get; set; } = gl => new Textures.GlTextureCache(gl);
 
     /// <summary>Creates the per-frame renderer on the window thread once the GL context exists.</summary>
     public static Func<GL, IGlFrameRenderer> FrameRenderer { get; set; } = _ => new ClearOnlyFrameRenderer();
 
-    /// <summary>Restores the default placeholder factories.</summary>
+    /// <summary>Restores the default factories.</summary>
     public static void Reset()
     {
-        TextureCache = gl => new WhiteTextureCache(gl);
+        TextureCache = gl => new Textures.GlTextureCache(gl);
         FrameRenderer = _ => new ClearOnlyFrameRenderer();
     }
 }

@@ -55,6 +55,7 @@ namespace UnityEngine.Internal
         {
             o.m_IsDestroyed = true;
             ObjectRegistry.Unregister(o);
+            if (o is Texture tex) RenderHooks.NotifyTextureDestroyed(tex);
         }
 
         internal static void MarkPersistent(Object target)

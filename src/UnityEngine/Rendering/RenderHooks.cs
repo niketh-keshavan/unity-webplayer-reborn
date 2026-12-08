@@ -102,6 +102,12 @@ namespace UnityEngine
         private static IGuiBackend _gui = new NullGuiBackend();
         private static IRenderBackend _draw = new NullRenderBackend();
 
+        /// <summary>Raised whenever a texture's pixel data changes (Apply, LoadImage, RenderTexture.Create).</summary>
+        internal static event Action<Texture> TextureChanged;
+
+        /// <summary>Raised when a <see cref="Texture"/> is destroyed via Object.Destroy / DestroyImmediate.</summary>
+        internal static event Action<Texture> TextureDestroyed;
+
         internal static IGuiBackend Gui
         {
             get { return _gui; }
@@ -112,6 +118,19 @@ namespace UnityEngine
         {
             get { return _draw; }
             set { _draw = value ?? new NullRenderBackend(); }
+        }
+
+        internal static void NotifyTextureChanged(Texture texture)
+        {
+            _draw.TextureChanged(texture);
+            Action<Texture> handlers = TextureChanged;
+            if (handlers != null) handlers(texture);
+        }
+
+        internal static void NotifyTextureDestroyed(Texture texture)
+        {
+            Action<Texture> handlers = TextureDestroyed;
+            if (handlers != null) handlers(texture);
         }
     }
 }

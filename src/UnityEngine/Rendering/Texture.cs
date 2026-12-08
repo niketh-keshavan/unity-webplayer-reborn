@@ -144,7 +144,9 @@ namespace UnityEngine
 
         public void Apply(bool updateMipmaps, bool makeNoLongerReadable)
         {
-            RenderHooks.Draw.TextureChanged(this);
+            RawData = null;
+            RawFormat = 0;
+            RenderHooks.NotifyTextureChanged(this);
         }
 
         public void ReadPixels(Rect source, int destX, int destY)
@@ -165,7 +167,9 @@ namespace UnityEngine
             width = w;
             height = h;
             _pixels = flipped;
-            RenderHooks.Draw.TextureChanged(this);
+            RawData = null;
+            RawFormat = 0;
+            RenderHooks.NotifyTextureChanged(this);
             return true;
         }
 
@@ -256,7 +260,7 @@ namespace UnityEngine
         public bool Create()
         {
             _created = true;
-            RenderHooks.Draw.TextureChanged(this);
+            RenderHooks.NotifyTextureChanged(this);
             return true;
         }
 
