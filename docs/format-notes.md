@@ -536,15 +536,14 @@ bundle. Do not infer contents from these names alone.
 ## 9. Serialized side
 
 Nodes flagged as serialized files (`0x04`, `[verify]`) hold Unity's
-SerializedFile format. This is out of scope for the container layer. The open items are:
+SerializedFile format, read by `src/Uwp.Formats/Serialized/`. The reader
+handles format versions 6 to 22, legacy recursive and blob type trees, object
+tables, and externals. Versions 6, 8 and 9 are checked against real bundles;
+newer versions are written from documentation and still need samples.
 
-- Versioned serialized files with type trees. Object tables map object IDs to
-  typed objects (meshes, textures, audio, MonoBehaviour scripts).
-- Some older engine versions write files without full type trees in some
-  places. Confirm which versions omit type trees, and how the reference
-  projects handle the missing information.
-- The most complete per-version type database available is in AssetRipper.
-  Use it for cross-checking, not as code to copy.
+All files seen so far carry type trees. If a sample without type trees turns
+up, its layout will need a per-version type database. AssetRipper has the most
+complete one; use it for cross-checking, not as code to copy.
 
 ---
 

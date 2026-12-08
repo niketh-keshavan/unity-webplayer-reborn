@@ -26,12 +26,12 @@ On macOS with Homebrew:
 
 ```sh
 brew install dotnet@10
-export DOTNET_ROOT=/opt/homebrew/opt/dotnet@10/libexec
-export PATH="/opt/homebrew/opt/dotnet@10/bin:$PATH"
+export DOTNET_ROOT="$(brew --prefix dotnet@10)/libexec"
+export PATH="$(brew --prefix dotnet@10)/bin:$PATH"
 ```
 
-Real-bundle tests run only when a `testdata/` directory exists at the repository root.
-Without it, those tests are skipped and the rest of the suite still runs.
+Real-bundle tests need game files in a `testdata/` directory at the repository root.
+Without them those tests return early and are reported as passed, so CI does not exercise them.
 
 ## Command-line tool
 
@@ -44,7 +44,7 @@ dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll --help
 | Command | Purpose |
 |---------|---------|
 | `list <bundle>` | List the files in a bundle |
-| `inspect <bundle>` | Show the header, storage blocks, and file table |
+| `inspect <bundle>` | Show the header and file table (plus storage blocks for UnityFS bundles) |
 | `extract <bundle> [-o DIR]` | Extract files (default: `<bundle>_extracted`) |
 | `dump-scene <bundle> [--json] [--file NAME]` | Dump scene objects from the serialized files |
 | `api-audit <bundle> [--json] [--markdown PATH]` | List the `UnityEngine` types and members the game references |
@@ -54,11 +54,11 @@ dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll --help
 Examples:
 
 ```sh
-UWP="dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll"
+uwp() { dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll "$@"; }
 
-$UWP list path/to/game.unity3d
-$UWP extract path/to/game.unity3d -o extracted/
-$UWP run-headless path/to/game.unity3d --frames 60
+uwp list path/to/game.unity3d
+uwp extract path/to/game.unity3d -o extracted/
+uwp run-headless path/to/game.unity3d --frames 60
 ```
 
 `api-audit --markdown` appends a new section each time it runs. Remove the old section
