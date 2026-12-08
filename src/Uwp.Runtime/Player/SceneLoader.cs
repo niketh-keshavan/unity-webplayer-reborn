@@ -249,10 +249,23 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver
         if (pptr.FileId <= 0 || pptr.FileId > from.Externals.Count) return null;
         FileIdentifier ext = from.Externals[pptr.FileId - 1];
         string key = NormalizeKey(string.IsNullOrEmpty(ext.PathName) ? ext.AssetPath : ext.PathName);
-        if (key != "unity default resources") return null;
+        if (!IsDefaultResourcesKey(key)) return null;
         if (!s_builtinMeshIds.TryGetValue(pptr.PathId, out UE.PrimitiveType type)) return null;
 
-        if (!_builtinMeshes.TryGetValue(type, out UE.Mesh? mesh))
+        return GetBuiltinMesh(type);
+    }
+
+    /// <summary>
+    /// Matches the engine's default-resources container the same way <c>FileFor</c> does: the normalized key or its
+    /// last path segment. Keeps 'unity default resources' prefixed by an external path resolving consistently.
+    /// </summary>
+    internal static bool IsDefaultResourcesKey(string key) =>
+        key == "unity default resources" || BaseKey(key) == "unity default resources";
+
+    /// <summary>Shared primitive mesh for <paramref name="type"/>; replaces a cached mesh that has since been destroyed.</summary>
+    internal UE.Mesh GetBuiltinMesh(UE.PrimitiveType type)
+    {
+        if (!_builtinMeshes.TryGetValue(type, out UE.Mesh? mesh) || mesh.m_IsDestroyed)
         {
             mesh = UE.PrimitiveMeshes.Create(type);
             _builtinMeshes[type] = mesh;

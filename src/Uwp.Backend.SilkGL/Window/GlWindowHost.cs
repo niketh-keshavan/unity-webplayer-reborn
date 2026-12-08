@@ -392,15 +392,25 @@ public sealed class GlWindowHost
     /// Per-run GL objects: the shim texture cache and the frame renderer, both built through
     /// <see cref="GlBackendFactory"/>. <see cref="Render"/> clears and draws into whatever framebuffer is bound.
     /// </summary>
-    private sealed class RenderSession : IDisposable
+    internal sealed class RenderSession : IDisposable
     {
         private readonly IGlTextureCache _textures;
         private readonly IGlFrameRenderer _renderer;
 
-        public RenderSession(GL gl, int framebufferWidth, int framebufferHeight, PlayerLoop loop)
+        internal RenderSession(GL gl, int framebufferWidth, int framebufferHeight, PlayerLoop loop)
         {
             _textures = GlBackendFactory.TextureCache(gl);
-            _renderer = GlBackendFactory.FrameRenderer(gl, loop);
+            try
+            {
+                _renderer = GlBackendFactory.FrameRenderer(gl, loop);
+            }
+            catch
+            {
+                // The ctor failed, so Dispose will never run: release the cache here or its RenderHooks
+                // subscriptions and GL textures outlive the session.
+                _textures.Dispose();
+                throw;
+            }
             Ctx = new GlContext(gl, _textures)
             {
                 FramebufferWidth = framebufferWidth,

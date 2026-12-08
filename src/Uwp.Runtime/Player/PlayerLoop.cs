@@ -460,6 +460,9 @@ public sealed class PlayerLoop
     {
         if (!_booted || Application.quitRequested) return;
         Guard("OnGUI", DrawAll);
+        // Step records instances before the render pass runs OnGUI, so objects created in OnGUI are recorded
+        // here; otherwise the next Boot would not destroy them.
+        RecordRunInstances();
     }
 
     private void DrawAll()

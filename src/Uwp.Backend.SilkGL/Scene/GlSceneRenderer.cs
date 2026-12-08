@@ -34,6 +34,9 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     /// <summary>Number of meshes currently retained in the GPU mesh cache.</summary>
     internal int CachedMeshCount => _meshes?.Count ?? 0;
 
+    /// <summary>True while GL programs and mesh buffers are allocated (after the first draw, until Dispose).</summary>
+    internal bool HasGlResources => _programs != null && _meshes != null;
+
     public GlSceneRenderer()
     {
     }
