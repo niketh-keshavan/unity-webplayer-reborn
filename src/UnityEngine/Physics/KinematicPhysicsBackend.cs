@@ -26,7 +26,7 @@ namespace UnityEngine
                 {
                     if (!RayHitsBox(box, origin, d, maxDistance, out t, out n)) continue;
                 }
-                else if (r == 0f && c is MeshCollider meshCol && meshCol.sharedMesh != null)
+                else if (r == 0f && c is MeshCollider meshCol)
                 {
                     if (!RayHitsMesh(meshCol, origin, d, maxDistance, out t, out n)) continue;
                 }
@@ -68,9 +68,12 @@ namespace UnityEngine
 
         private static bool Accept(Collider c, int layerMask, Collider source)
         {
+            if ((object)c == null || c.IsDestroyed) return false;
             if (!c.enabled) return false;
             if (c.gameObject != null && !c.gameObject.activeInHierarchy) return false;
             if (!Physics.queriesHitTriggers && c.isTrigger) return false;
+            // Unity: a MeshCollider without a mesh has no shape. Never fall back to the base box.
+            if (c is MeshCollider mc && mc.sharedMesh == null) return false;
             int layer = c.gameObject != null ? c.gameObject.layer : 0;
             if ((layerMask & (1 << layer)) == 0) return false;
             if (source != null)
@@ -142,8 +145,7 @@ namespace UnityEngine
             Mesh mesh = meshCol.sharedMesh;
             if (mesh == null) return false;
             Vector3[] verts = mesh.vertices;
-            int[] tris = mesh.triangles;
-            if (verts == null || tris == null || verts.Length == 0 || tris.Length < 3) return false;
+            if (verts == null || verts.Length < 3) return false;
 
             Transform tr = meshCol.transform;
             Vector3 lo = tr.InverseTransformPoint(o);
@@ -154,41 +156,54 @@ namespace UnityEngine
             Bounds b = mesh.bounds;
             if (!RayIntersectsAabb(lo, ld, b.min, b.max)) return false;
 
+            // A mirrored transform (odd number of negative scale axes) flips triangle winding in
+            // world space, so the front face is the one with det < -Eps in local space.
+            Vector3 scale = tr.lossyScale;
+            bool mirrored = scale.x * scale.y * scale.z < 0f;
+
             float bestT = float.PositiveInfinity;
             Vector3 bestNormal = Vector3.zero;
             bool hit = false;
 
-            for (int i = 0; i + 2 < tris.Length; i += 3)
+            // Every submesh contributes triangles, not just submesh 0.
+            for (int sm = 0; sm < mesh.subMeshCount; sm++)
             {
-                int i0 = tris[i], i1 = tris[i + 1], i2 = tris[i + 2];
-                if ((uint)i0 >= (uint)verts.Length || (uint)i1 >= (uint)verts.Length || (uint)i2 >= (uint)verts.Length)
-                    continue;
+                int[] tris = mesh.GetTriangles(sm);
+                if (tris == null) continue;
 
-                Vector3 v0 = verts[i0];
-                Vector3 v1 = verts[i1];
-                Vector3 v2 = verts[i2];
+                for (int i = 0; i + 2 < tris.Length; i += 3)
+                {
+                    int i0 = tris[i], i1 = tris[i + 1], i2 = tris[i + 2];
+                    if ((uint)i0 >= (uint)verts.Length || (uint)i1 >= (uint)verts.Length || (uint)i2 >= (uint)verts.Length)
+                        continue;
 
-                Vector3 e1 = v1 - v0;
-                Vector3 e2 = v2 - v0;
-                Vector3 pvec = Vector3.Cross(ld, e2);
-                float det = Vector3.Dot(e1, pvec);
-                if (det < Eps) continue; // Backface culling + parallel check
+                    Vector3 v0 = verts[i0];
+                    Vector3 v1 = verts[i1];
+                    Vector3 v2 = verts[i2];
 
-                float invDet = 1f / det;
-                Vector3 tvec = lo - v0;
-                float u = Vector3.Dot(tvec, pvec) * invDet;
-                if (u < 0f || u > 1f) continue;
+                    Vector3 e1 = v1 - v0;
+                    Vector3 e2 = v2 - v0;
+                    Vector3 pvec = Vector3.Cross(ld, e2);
+                    float det = Vector3.Dot(e1, pvec);
+                    // Backface culling (front = det > Eps, or det < -Eps when mirrored) + parallel check.
+                    if (mirrored ? det > -Eps : det < Eps) continue;
 
-                Vector3 qvec = Vector3.Cross(tvec, e1);
-                float v = Vector3.Dot(ld, qvec) * invDet;
-                if (v < 0f || u + v > 1f) continue;
+                    float invDet = 1f / det;
+                    Vector3 tvec = lo - v0;
+                    float u = Vector3.Dot(tvec, pvec) * invDet;
+                    if (u < 0f || u > 1f) continue;
 
-                float tTri = Vector3.Dot(e2, qvec) * invDet;
-                if (tTri < 0f || tTri >= bestT) continue;
+                    Vector3 qvec = Vector3.Cross(tvec, e1);
+                    float v = Vector3.Dot(ld, qvec) * invDet;
+                    if (v < 0f || u + v > 1f) continue;
 
-                bestT = tTri;
-                bestNormal = Vector3.Cross(e1, e2);
-                hit = true;
+                    float tTri = Vector3.Dot(e2, qvec) * invDet;
+                    if (tTri < 0f || tTri >= bestT) continue;
+
+                    bestT = tTri;
+                    bestNormal = Vector3.Cross(e1, e2);
+                    hit = true;
+                }
             }
 
             if (!hit) return false;
@@ -197,13 +212,14 @@ namespace UnityEngine
             float dist = (worldHit - o).magnitude;
             if (dist > maxT) return false;
 
-            Vector3 scale = tr.lossyScale;
             Vector3 invScaledN = new Vector3(
                 Math.Abs(scale.x) > Eps ? bestNormal.x / scale.x : bestNormal.x,
                 Math.Abs(scale.y) > Eps ? bestNormal.y / scale.y : bestNormal.y,
                 Math.Abs(scale.z) > Eps ? bestNormal.z / scale.z : bestNormal.z);
-            t = dist;
             n = Normalized(tr.rotation * invScaledN);
+            // Report the normal on the side facing the ray origin, as Unity does for hits.
+            if (Vector3.Dot(n, d) > 0f) n = -n;
+            t = dist;
             return true;
         }
 
