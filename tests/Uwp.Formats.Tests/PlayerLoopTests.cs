@@ -99,6 +99,19 @@ namespace PlayerProbes
         private void OnGUI() => Spawned = new GameObject("spawned-in-ongui");
     }
 
+    /// <summary>Logs every OnMouse* callback and Update, so tests can check picking runs before Update.</summary>
+    public class MouseProbe : MonoBehaviour
+    {
+        private void OnMouseEnter() => Log.Events.Add("Enter");
+        private void OnMouseOver() => Log.Events.Add("Over");
+        private void OnMouseExit() => Log.Events.Add("Exit");
+        private void OnMouseDown() => Log.Events.Add("Down");
+        private void OnMouseDrag() => Log.Events.Add("Drag");
+        private void OnMouseUp() => Log.Events.Add("Up");
+        private void OnMouseUpAsButton() => Log.Events.Add("UpAsButton");
+        private void Update() => Log.Events.Add("Update");
+    }
+
     public class AsyncProbe : MonoBehaviour
     {
         public AsyncOperation? Op;
@@ -170,6 +183,48 @@ namespace Uwp.Formats.Tests
 
         private static LoadedScene Scene(string file, params MonoBehaviour[] behaviours) =>
             new LoadedScene(file, new GameObject[0], behaviours, new string[0]);
+
+        /// <summary>Synthetic pointer. The test edits it between Steps; PlayerLoop reads it through Input.BeginFrame.</summary>
+        private sealed class ScriptedPointer : IInputSource
+        {
+            public float X;
+            public float Y;
+            public bool Down;
+
+            public bool IsKeyHeld(KeyCode key) => key == KeyCode.Mouse0 && Down;
+            public float MouseX => X;
+            public float MouseY => Y;
+            public float MouseDeltaX => 0f;
+            public float MouseDeltaY => 0f;
+            public float ScrollDelta => 0f;
+            public string InputString => string.Empty;
+            public Touch[] Touches => Array.Empty<Touch>();
+            public Vector3 Acceleration => default;
+            public float JoystickAxis(int joystick, int axis) => 0f;
+        }
+
+        /// <summary>A 4x4x4 box collider with a MouseProbe, placed inactive and then activated like <see cref="Place{T}"/>.</summary>
+        private static PlayerProbes.MouseProbe PlaceMouseTarget(Vector3 position)
+        {
+            var go = new GameObject("MouseTarget");
+            go.m_ActiveSelf = false;
+            go.transform.position = position;
+            go.AddComponent<BoxCollider>().size = new Vector3(4f, 4f, 4f);
+            PlayerProbes.MouseProbe probe = go.AddComponent<PlayerProbes.MouseProbe>();
+            go.m_ActiveSelf = true;
+            return probe;
+        }
+
+        private static Camera PlaceCamera(Vector3 position)
+        {
+            var go = new GameObject("MainCamera");
+            go.m_ActiveSelf = false;
+            go.transform.position = position;
+            Camera cam = go.AddComponent<Camera>();
+            cam.pixelRect = new Rect(0f, 0f, 960f, 600f); // matches the default PlayerOptions screen size
+            go.m_ActiveSelf = true;
+            return cam;
+        }
 
         [Fact]
         public void Boot_RejectsOutOfRangeLevel()
@@ -365,6 +420,216 @@ namespace Uwp.Formats.Tests
             Assert.Equal(0, loop.Report().CurrentLevel);
         }
 
+        [Fact]
+        public void MousePicking_InStep_OnMouseCallbacksRunBeforeUpdateEachFrame()
+        {
+            Isolate();
+            Log.Events.Clear();
+            MousePicking.Reset();
+
+            Camera cam = PlaceCamera(new Vector3(0f, 0f, -10f));
+            PlayerProbes.MouseProbe target = PlaceMouseTarget(Vector3.zero);
+
+            var loop = new PlayerLoop();
+            loop.Boot(new FakeSceneLoader(1, _ => Scene("level0", target)), 0);
+            Assert.Equal(cam, Camera.main);
+
+            // Boot installs the headless source (no pointer); swap in the synthetic pointer for the run.
+            var pointer = new ScriptedPointer { X = 480f, Y = 300f }; // screen centre, top-left origin
+            try
+            {
+                Input.SetSource(pointer);
+                Log.Events.Clear();
+
+                loop.Step(); // pointer over the target, button up
+                pointer.Down = true;
+                loop.Step(); // press
+                loop.Step(); // held
+                pointer.Down = false;
+                loop.Step(); // release over the target
+                pointer.X = 0f;
+                pointer.Y = 0f;
+                loop.Step(); // pointer moved to the corner, off the target
+
+                // Each frame: picking callbacks first, then that frame's Update (Start ran in frame 1 before picking).
+                Assert.Equal(
+                    new[]
+                    {
+                        "Enter", "Over", "Update",
+                        "Over", "Down", "Update",
+                        "Over", "Drag", "Update",
+                        "Over", "Up", "UpAsButton", "Update",
+                        "Exit", "Update",
+                    },
+                    Log.Events);
+                Assert.Equal(0, loop.Report().ExceptionTotal);
+            }
+            finally
+            {
+                Input.SetSource(null);
+                Input.ClearState();
+                MousePicking.Reset();
+            }
+        }
+
+        [Fact]
+        public void MousePicking_InStep_NoCameraMain_PicksNothingAndLoopStillRuns()
+        {
+            Isolate();
+            Log.Events.Clear();
+            MousePicking.Reset();
+
+            PlayerProbes.MouseProbe target = PlaceMouseTarget(Vector3.zero);
+            var loop = new PlayerLoop();
+            loop.Boot(new FakeSceneLoader(1, _ => Scene("level0", target)), 0);
+            Assert.Null(Camera.main);
+
+            try
+            {
+                Input.SetSource(new ScriptedPointer { X = 480f, Y = 300f, Down = true });
+                loop.Run(3);
+                Assert.Equal(new[] { "Update", "Update", "Update" }, Log.Events);
+                Assert.Equal(0, loop.Report().ExceptionTotal);
+            }
+            finally
+            {
+                Input.SetSource(null);
+                Input.ClearState();
+                MousePicking.Reset();
+            }
+        }
+
+        [Fact]
+        public void MousePicking_InStep_CameraDisappearsMidPress_FiresExitAndClearsPressState()
+        {
+            Isolate();
+            Log.Events.Clear();
+            MousePicking.Reset();
+
+            Camera cam = PlaceCamera(new Vector3(0f, 0f, -10f));
+            PlayerProbes.MouseProbe target = PlaceMouseTarget(Vector3.zero);
+
+            var loop = new PlayerLoop();
+            loop.Boot(new FakeSceneLoader(1, _ => Scene("level0", target)), 0);
+
+            var pointer = new ScriptedPointer { X = 480f, Y = 300f, Down = true };
+            try
+            {
+                Input.SetSource(pointer);
+                Log.Events.Clear();
+
+                loop.Step(); // hover + press over target
+
+                cam.enabled = false;
+                Assert.Null(Camera.main);
+                loop.Step(); // camera gone while button held: OnMouseExit fires, drag continues on pressed collider
+
+                pointer.Down = false;
+                loop.Step(); // button released while camera still gone: OnMouseUp fires and press state clears
+
+                cam.enabled = true;
+                pointer.Down = true;
+                loop.Step(); // camera returns + fresh press: fires Enter/Over/Down rather than stale Drag or delayed Up
+
+                Assert.Equal(
+                    new[]
+                    {
+                        "Enter", "Over", "Down", "Update",
+                        "Exit", "Drag", "Update",
+                        "Up", "Update",
+                        "Enter", "Over", "Down", "Update",
+                    },
+                    Log.Events);
+                Assert.Equal(0, loop.Report().ExceptionTotal);
+            }
+            finally
+            {
+                Input.SetSource(null);
+                Input.ClearState();
+                MousePicking.Reset();
+            }
+        }
+
+        [Fact]
+        public void MousePicking_InStep_InactiveMainCameraDoesNotHijackActiveCamera()
+        {
+            Isolate();
+            Log.Events.Clear();
+            MousePicking.Reset();
+
+            var inactiveGo = new GameObject("InactiveMainCamera") { tag = "MainCamera" };
+            Camera inactiveCam = inactiveGo.AddComponent<Camera>();
+            inactiveGo.SetActive(false);
+
+            Camera activeCam = PlaceCamera(new Vector3(0f, 0f, -10f));
+            PlayerProbes.MouseProbe target = PlaceMouseTarget(Vector3.zero);
+
+            Assert.True(inactiveCam.enabled);
+            Assert.False(inactiveCam.isActiveAndEnabled);
+            Assert.Equal(activeCam, Camera.main);
+            Assert.Equal(new[] { activeCam }, Camera.allCameras);
+
+            var loop = new PlayerLoop();
+            loop.Boot(new FakeSceneLoader(1, _ => Scene("level0", target)), 0);
+
+            try
+            {
+                Input.SetSource(new ScriptedPointer { X = 480f, Y = 300f });
+                Log.Events.Clear();
+
+                loop.Step();
+                Assert.Equal(new[] { "Enter", "Over", "Update" }, Log.Events);
+                Assert.Equal(0, loop.Report().ExceptionTotal);
+            }
+            finally
+            {
+                Input.SetSource(null);
+                Input.ClearState();
+                MousePicking.Reset();
+            }
+        }
+
+        [Fact]
+        public void MousePicking_Boot_ClearsStalePickingStateWithoutManualReset()
+        {
+            Isolate();
+            Log.Events.Clear();
+
+            var loop = new PlayerLoop();
+            var pointer = new ScriptedPointer { X = 480f, Y = 300f, Down = true };
+            try
+            {
+                // Run 1: leave hover, press, and _wasMouseDown active in MousePicking.
+                loop.Boot(new FakeSceneLoader(1, _ =>
+                {
+                    PlaceCamera(new Vector3(0f, 0f, -10f));
+                    return Scene("level0", PlaceMouseTarget(Vector3.zero));
+                }), 0);
+                Input.SetSource(pointer);
+                loop.Step();
+
+                // Run 2: Boot (via ResetShim) must clear MousePicking without a manual MousePicking.Reset().
+                loop.Boot(new FakeSceneLoader(1, _ =>
+                {
+                    PlaceCamera(new Vector3(0f, 0f, -10f));
+                    return Scene("level0", PlaceMouseTarget(Vector3.zero));
+                }), 0);
+                Input.SetSource(pointer);
+                Log.Events.Clear();
+
+                loop.Step();
+                // If _wasMouseDown had stayed true from Run 1, OnMouseDown would not fire on this fresh press.
+                Assert.Equal(new[] { "Enter", "Over", "Down", "Update" }, Log.Events);
+                Assert.Equal(0, loop.Report().ExceptionTotal);
+            }
+            finally
+            {
+                Input.SetSource(null);
+                Input.ClearState();
+                MousePicking.Reset();
+            }
+        }
+
         [SkippableTheory]
         [InlineData("angry-bots.unity3d")]
         [InlineData("lego-star-wars-yoda-chronicles.unity3d")]
@@ -399,6 +664,28 @@ namespace Uwp.Formats.Tests
             Assert.Contains("120/120 completed", text);
             Assert.Contains("'mainData'", text);
             Assert.Contains("OnGUI", text);
+
+            string exceptions = text.Split('\n')
+                .Single(line => line.StartsWith("Exceptions:", StringComparison.Ordinal));
+            Assert.Equal("0", exceptions.Split(' ', StringSplitOptions.RemoveEmptyEntries)[1]);
+        }
+
+        // Issue #30: lego's GUI screens threw NullReferenceException from GUIEd_Screen.Update every frame
+        // (GUIObjectImageData.CreateImageGameObject: `mesh = new Mesh()` then
+        // `sharedMesh.RecalculateBounds()` read back null). The bound is zero so a regression that starts
+        // throwing in the splash loop fails here rather than passing on a completed-frames check.
+        [SkippableFact]
+        public void RunHeadless_LegoScreensUpdateWithoutExceptions()
+        {
+            string path = TestBundles.Require("lego-star-wars-yoda-chronicles.unity3d");
+
+            var stdout = new StringWriter();
+            var stderr = new StringWriter();
+            int exit = CliApp.Run(new[] { "run-headless", path, "--frames", "300" }, stdout, stderr);
+
+            Assert.True(exit == 0, "stderr: " + stderr);
+            string text = stdout.ToString();
+            Assert.Contains("300/300 completed", text);
 
             string exceptions = text.Split('\n')
                 .Single(line => line.StartsWith("Exceptions:", StringComparison.Ordinal));

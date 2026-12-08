@@ -602,6 +602,29 @@ All files seen so far carry type trees. If a sample without type trees turns
 up, its layout will need a per-version type database. AssetRipper has the most
 complete one; use it for cross-checking, not as code to copy.
 
+### 9c. TextMesh (class 102) serialized fields
+
+Observed by reading class 102 objects of the testdata bundles with the shim's SerializedFile reader (no
+external source). The union of keys seen: `m_GameObject` (PPtr), `m_Text` (string), `m_OffsetZ`,
+`m_CharacterSize`, `m_LineSpacing`, `m_Anchor` (int16), `m_Alignment` (int16), `m_TabSize`, `m_FontSize`
+(int32), `m_FontStyle` (int32), `m_Font` (PPtr), `m_Color` (color), `m_RichText` (bool). The BOXGAME
+objects have no `m_Color` or `m_RichText`; they appear on objects from other bundles. Whether a missing
+`m_Color` means "keep the shim default" is `[verify]`. The loader binds these in `BuiltinComponentFactory`.
+
+**Packed colours (ColorRGBA, Unity 4.x).** 3.x type trees give `m_Color` as r/g/b/a float children. 4.x trees
+(Highway Rally 4.2.1f4, Colossal Catastrophe 4.5.3f3) give one node `ColorRGBA m_Color` with a single child
+`UInt32 rgba`. `ValueBinder.TryConvert` decodes that shape for every colour field. Evidence from a raw read of the
+testdata bundles (424,040 packed values in 4.x bundles):
+
+- Alpha is the top byte (bits 24 to 31). All 169 TextMesh colours in the 4.x bundles have `0xFF` there. The low
+  byte is `0xFF` in only 46% of them, so alpha is not the low byte. Translucent values carry their alpha on top too:
+  `0x5affffff` is white at about 35% (a ParticleSystem-class colour), `0x5c000000` is black at about 36%.
+- Red and blue order is `[verify]`. The data does not settle it. The shim takes red from the low byte, which is the
+  little-endian order of the memory bytes r, g, b, a. The other reading gives the Colossal Catastrophe menu colour
+  `0xFF31C0FD` as (49, 192, 253) instead of (253, 192, 49). The first is the more usual gold label colour, but that
+  is a judgement, not a measurement. Confirm against a 4.x game that reads the colour back.
+- Other unknown colour shapes are reported as loader warnings (`ValueBinder.Set`), not skipped silently.
+
 ---
 
 ### 9b. Unity 2.x SerializedFile layout (formats 5, 6, 7)
@@ -658,6 +681,27 @@ fail to decode ("Unexpected end of stream while aligning"). Transforms, PlayerSe
 (v7) decode without errors. Checked and ruled out: removing the post-string pad makes it worse, and skipping the root-node
 alignment changes nothing. The remaining cause is in the v5 GameObject tree or
 its field encodings. Tracked in issue #93.
+
+### 9d. Legacy ParticleAnimator TypeTree (class 12)
+
+Evidence: the TypeTree of `sharedassets1.assets` in `www.kongregate.com__boxgame.unity3d` (SerializedFile format 8,
+Unity 3.2.0f4), read from the node strings. The sample bundle is local only; the names below are the observed
+serialized names. Field order after the `m_GameObject` PPtr:
+
+| Serialized name | Type | Shim member |
+|---|---|---|
+| `Does Animate Color?` | bool | `doesAnimateColor` |
+| `colorAnimation[0]` .. `[4]` | ColorRGBA (UInt32 `rgba`), five fixed slots | `colorAnimation` (Color[5]) |
+| `worldRotationAxis` | Vector3f | `worldRotationAxis` |
+| `localRotationAxis` | Vector3f | `localRotationAxis` |
+| `sizeGrow` | float | `sizeGrow` |
+| `rndForce` | Vector3f | `rndForce` |
+| `force` | Vector3f | `force` |
+| `damping` | float | `damping` |
+| `stopSimulation` | bool | not in the shim |
+| `autodestruct` | bool | `autodestruct` |
+
+The packed `rgba` decoding and its red/blue `[verify]` are described in section 9c. Simulation is not implemented.
 
 ---
 
