@@ -3,6 +3,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace UnityEngine
 {
@@ -154,12 +155,18 @@ namespace UnityEngine
             {
                 StopOthers(s, mode);
             }
+            // Re-triggering a clip that is already playing fades from its current
+            // weight and keeps its time; only a clip starting from rest rewinds.
+            bool wasActive = s.IsActive;
             s.enabled = true;
-            s.time = 0f;
+            if (!wasActive)
+            {
+                s.time = 0f;
+                s.weight = 0f;
+            }
             s.FadeTarget = 1f;
             s.FadeRate = fadeLength > 0f ? 1f / fadeLength : float.PositiveInfinity;
             if (s.FadeRate == float.PositiveInfinity) s.weight = 1f;
-            else s.weight = 0f;
             foreach (AnimationState o in _states)
             {
                 if (o != s && o.enabled && (mode == PlayMode.StopAll || o.layer == s.layer))
@@ -274,14 +281,19 @@ namespace UnityEngine
             }
             if (active.Count == 0) return;
 
+            // Accumulate every state first and write once at the end. All states read the
+            // same rest pose, and blend results are combined before additive deltas are added.
             var targetCache = new Dictionary<string, Transform>(StringComparer.Ordinal);
-            var blendTargets = new Dictionary<string, TransformBlendAccumulator>(StringComparer.Ordinal);
+            var transformAcc = new Dictionary<string, TransformBlendAccumulator>(StringComparer.Ordinal);
+            var floatAcc = new Dictionary<FloatPropertyKey, FloatPropertyAccumulator>();
 
             for (int i = 0; i < active.Count; i++)
             {
                 AnimationState s = active[i];
                 AnimationClip clip = s.clip;
                 float sampleTime = ResolveSampleTime(s, clip);
+                // Blend weights are normalized over all blend states; per-channel division in the
+                // accumulators makes a state that does not animate a channel drop out of its average.
                 float w = s.blendMode == AnimationBlendMode.Blend && totalBlendWeight > 0f
                     ? s.weight / totalBlendWeight
                     : s.weight;
@@ -301,33 +313,32 @@ namespace UnityEngine
                     if (target == null) continue;
 
                     float val = b.Curve.Evaluate(sampleTime);
-                    if (!perPath.TryGetValue(b.RelativePath, out TransformSample sample))
+                    if (b.TargetType == null || b.TargetType == typeof(Transform))
                     {
-                        sample = new TransformSample(target);
-                        perPath[b.RelativePath] = sample;
+                        if (!perPath.TryGetValue(b.RelativePath, out TransformSample sample))
+                        {
+                            sample = new TransformSample(target);
+                            perPath[b.RelativePath] = sample;
+                        }
+                        if (sample.TryApplyTransformProperty(b.PropertyName, val)) continue;
                     }
 
-                    if (!sample.TryApplyTransformProperty(b.PropertyName, val))
-                    {
-                        ApplyFloatProperty(target, b.TargetType, b.PropertyName, val);
-                    }
+                    AccumulateFloatProperty(floatAcc, target, b.TargetType, b.PropertyName, val, w, isAdditive);
                 }
 
                 foreach (KeyValuePair<string, TransformSample> kv in perPath)
                 {
-                    if (!blendTargets.TryGetValue(kv.Key, out TransformBlendAccumulator acc))
+                    if (!transformAcc.TryGetValue(kv.Key, out TransformBlendAccumulator acc))
                     {
                         acc = new TransformBlendAccumulator(kv.Value.Target);
-                        blendTargets[kv.Key] = acc;
+                        transformAcc[kv.Key] = acc;
                     }
                     acc.Accumulate(kv.Value, w, isAdditive);
                 }
             }
 
-            foreach (TransformBlendAccumulator acc in blendTargets.Values)
-            {
-                acc.Apply();
-            }
+            foreach (TransformBlendAccumulator acc in transformAcc.Values) acc.Apply();
+            foreach (FloatPropertyAccumulator acc in floatAcc.Values) acc.Apply();
         }
 
         public bool IsPlaying(string name)
@@ -474,22 +485,111 @@ namespace UnityEngine
             }
         }
 
-        private static void ApplyFloatProperty(Transform target, Type targetType, string propertyName, float value)
+        private static void AccumulateFloatProperty(
+            Dictionary<FloatPropertyKey, FloatPropertyAccumulator> acc,
+            Transform target, Type targetType, string propertyName, float value, float weight, bool isAdditive)
         {
             if (string.IsNullOrEmpty(propertyName) || target.gameObject == null) return;
             Component comp = targetType != null ? target.gameObject.GetComponent(targetType) : target;
             if (comp == null) return;
-            Type t = comp.GetType();
-            var prop = t.GetProperty(propertyName);
-            if (prop != null && prop.CanWrite && prop.PropertyType == typeof(float))
+
+            var key = new FloatPropertyKey(comp, propertyName);
+            if (!acc.TryGetValue(key, out FloatPropertyAccumulator a))
             {
-                prop.SetValue(comp, value);
-                return;
+                a = FloatPropertyAccumulator.Create(comp, propertyName);
+                if (a == null) return;
+                acc[key] = a;
             }
-            var field = t.GetField(propertyName);
-            if (field != null && field.FieldType == typeof(float))
+            a.Accumulate(value, weight, isAdditive);
+        }
+
+        private readonly struct FloatPropertyKey : IEquatable<FloatPropertyKey>
+        {
+            private readonly Component _target;
+            private readonly string _property;
+
+            public FloatPropertyKey(Component target, string property)
             {
-                field.SetValue(comp, value);
+                _target = target;
+                _property = property;
+            }
+
+            public bool Equals(FloatPropertyKey other)
+            {
+                return ReferenceEquals(_target, other._target) && string.Equals(_property, other._property, StringComparison.Ordinal);
+            }
+
+            public override bool Equals(object obj)
+            {
+                return obj is FloatPropertyKey k && Equals(k);
+            }
+
+            public override int GetHashCode()
+            {
+                return HashCode.Combine(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(_target), _property);
+            }
+        }
+
+        /// <summary>
+        /// Blends one float property across all states that animate it. Blend states contribute a
+        /// weighted average; additive states contribute (value - rest) * weight. The rest value is
+        /// captured before anything is written, so the result does not depend on state order.
+        /// </summary>
+        private sealed class FloatPropertyAccumulator
+        {
+            private readonly Component _target;
+            private readonly PropertyInfo _prop;
+            private readonly FieldInfo _field;
+            private readonly float _rest;
+            private float _blendSum;
+            private float _blendWeight;
+            private float _additive;
+
+            private FloatPropertyAccumulator(Component target, PropertyInfo prop, FieldInfo field, float rest)
+            {
+                _target = target;
+                _prop = prop;
+                _field = field;
+                _rest = rest;
+            }
+
+            public static FloatPropertyAccumulator Create(Component target, string propertyName)
+            {
+                Type t = target.GetType();
+                PropertyInfo prop = t.GetProperty(propertyName);
+                if (prop != null && prop.CanWrite && prop.PropertyType == typeof(float))
+                {
+                    float rest = prop.CanRead ? (float)prop.GetValue(target) : 0f;
+                    return new FloatPropertyAccumulator(target, prop, null, rest);
+                }
+                FieldInfo field = t.GetField(propertyName);
+                if (field != null && field.FieldType == typeof(float))
+                {
+                    return new FloatPropertyAccumulator(target, null, field, (float)field.GetValue(target));
+                }
+                return null;
+            }
+
+            public void Accumulate(float value, float weight, bool isAdditive)
+            {
+                if (isAdditive)
+                {
+                    _additive += (value - _rest) * weight;
+                }
+                else
+                {
+                    _blendSum += value * weight;
+                    _blendWeight += weight;
+                }
+            }
+
+            public void Apply()
+            {
+                if (_blendWeight <= 0f && _additive == 0f) return;
+                float baseValue = _blendWeight > 0f ? _blendSum / _blendWeight : _rest;
+                float result = baseValue + _additive;
+                if (_prop != null) _prop.SetValue(_target, result);
+                else _field.SetValue(_target, result);
             }
         }
 
@@ -566,40 +666,66 @@ namespace UnityEngine
         private sealed class TransformBlendAccumulator
         {
             private readonly Transform _target;
+            private readonly Vector3 _restPos;
+            private readonly Quaternion _restRot;
+            private readonly Vector3 _restScale;
+
             private Vector3 _posSum;
             private float _posWeight;
+            private Vector3 _addPos;
+            private bool _posTouched;
+
             private Vector3 _scaleSum;
             private float _scaleWeight;
+            private Vector3 _addScale;
+            private bool _scaleTouched;
+
             private Quaternion _rotSum;
             private float _rotWeight;
-            private bool _hasRot;
+            private Quaternion _addRot = new Quaternion(0f, 0f, 0f, 1f);
+            private bool _hasAddRot;
+            private bool _rotTouched;
 
             public TransformBlendAccumulator(Transform target)
             {
                 _target = target;
+                _restPos = target.localPosition;
+                _restRot = target.localRotation;
+                _restScale = target.localScale;
             }
 
             public void Accumulate(TransformSample sample, float weight, bool isAdditive)
             {
                 if (sample.HasPosition)
                 {
-                    if (isAdditive) _posSum += (sample.Position - _target.localPosition) * weight;
+                    _posTouched = true;
+                    if (isAdditive) _addPos += (sample.Position - _restPos) * weight;
                     else { _posSum += sample.Position * weight; _posWeight += weight; }
                 }
                 if (sample.HasScale)
                 {
-                    if (isAdditive) _scaleSum += (sample.Scale - _target.localScale) * weight;
+                    _scaleTouched = true;
+                    if (isAdditive) _addScale += (sample.Scale - _restScale) * weight;
                     else { _scaleSum += sample.Scale * weight; _scaleWeight += weight; }
                 }
                 if (sample.HasRotation || sample.HasEuler)
                 {
+                    _rotTouched = true;
                     Quaternion q = sample.HasRotation ? Quaternion.Normalize(sample.Rotation) : Quaternion.Euler(sample.Euler);
-                    if (!isAdditive)
+                    if (isAdditive)
                     {
-                        if (!_hasRot)
+                        // Additive rotation is the delta from the rest pose, weighted toward identity
+                        // and applied on top of the normalized blend result in Apply().
+                        Quaternion delta = Quaternion.Normalize(Quaternion.Inverse(_restRot) * q);
+                        Quaternion scaled = Quaternion.Slerp(new Quaternion(0f, 0f, 0f, 1f), delta, weight);
+                        _addRot = Quaternion.Normalize(_addRot * scaled);
+                        _hasAddRot = true;
+                    }
+                    else
+                    {
+                        if (_rotWeight <= 0f)
                         {
                             _rotSum = new Quaternion(q.x * weight, q.y * weight, q.z * weight, q.w * weight);
-                            _hasRot = true;
                         }
                         else
                         {
@@ -617,15 +743,20 @@ namespace UnityEngine
 
             public void Apply()
             {
-                if (_posWeight > 0f) _target.localPosition = _posSum / _posWeight;
-                else if (_posSum.sqrMagnitude > 0f) _target.localPosition += _posSum;
-
-                if (_scaleWeight > 0f) _target.localScale = _scaleSum / _scaleWeight;
-                else if (_scaleSum.sqrMagnitude > 0f) _target.localScale += _scaleSum;
-
-                if (_hasRot && _rotWeight > 0f)
+                if (_posTouched)
                 {
-                    _target.localRotation = Quaternion.Normalize(_rotSum);
+                    Vector3 basePos = _posWeight > 0f ? _posSum / _posWeight : _restPos;
+                    _target.localPosition = basePos + _addPos;
+                }
+                if (_scaleTouched)
+                {
+                    Vector3 baseScale = _scaleWeight > 0f ? _scaleSum / _scaleWeight : _restScale;
+                    _target.localScale = baseScale + _addScale;
+                }
+                if (_rotTouched)
+                {
+                    Quaternion baseRot = _rotWeight > 0f ? Quaternion.Normalize(_rotSum) : _restRot;
+                    _target.localRotation = _hasAddRot ? Quaternion.Normalize(baseRot * _addRot) : baseRot;
                 }
             }
         }

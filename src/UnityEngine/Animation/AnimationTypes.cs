@@ -88,7 +88,9 @@ namespace UnityEngine
             string prop = propertyName ?? string.Empty;
             for (int i = _curves.Count - 1; i >= 0; i--)
             {
+                // Same path and property on a different component type is a different binding.
                 if (string.Equals(_curves[i].RelativePath, path, StringComparison.Ordinal) &&
+                    _curves[i].TargetType == type &&
                     string.Equals(_curves[i].PropertyName, prop, StringComparison.Ordinal))
                 {
                     _curves.RemoveAt(i);
