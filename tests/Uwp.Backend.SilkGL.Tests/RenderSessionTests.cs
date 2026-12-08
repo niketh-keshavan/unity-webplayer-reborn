@@ -17,7 +17,7 @@ namespace Uwp.Backend.SilkGL.Tests
 
             public uint White => 0;
 
-            public uint Get(Texture? texture) => 0;
+            public uint Get(Texture texture) => 0;
 
             public void Invalidate(Texture texture)
             {
