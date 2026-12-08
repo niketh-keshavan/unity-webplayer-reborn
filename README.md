@@ -61,8 +61,8 @@ uwp extract path/to/game.unity3d -o extracted/
 uwp run-headless path/to/game.unity3d --frames 60
 ```
 
-`api-audit --markdown` appends a new section each time it runs. Remove the old section
-before re-running on the same bundle.
+`api-audit --markdown` writes one section per bundle, delimited by `uwp-api-audit:begin`/`end`
+marker comments. Re-running on the same bundle file name replaces that section in place.
 
 ## Layout
 

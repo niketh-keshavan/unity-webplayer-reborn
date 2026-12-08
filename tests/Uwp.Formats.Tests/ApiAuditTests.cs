@@ -328,7 +328,7 @@ public class ApiAuditTests
             var (exitCode, _, stderr) = Invoke("api-audit", bundlePath, "--markdown", markdownPath);
 
             Assert.Equal(0, exitCode);
-            Assert.Contains("Appended", stderr);
+            Assert.Contains("Updated", stderr);
             string text = File.ReadAllText(markdownPath);
             Assert.StartsWith("# Existing header", text);
             Assert.Contains("| Type | Member | Used by bundles | Shim status |", text);
@@ -338,6 +338,56 @@ public class ApiAuditTests
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    [Fact]
+    public void Cli_ApiAudit_MarkdownRerun_ReplacesSectionInsteadOfDuplicating()
+    {
+        string directory = Path.Combine(Path.GetTempPath(), "uwp-apiaudit-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            byte[] bundle = BuildBundleWith((GameAssemblyName + ".dll", BuildSyntheticGameAssembly()));
+            string bundlePath = WriteTempBundle(directory, bundle);
+            string otherPath = Path.Combine(directory, "other.unity3d");
+            File.WriteAllBytes(otherPath, BuildBundleWith((GameAssemblyName + ".dll", BuildSyntheticGameAssembly())));
+            string markdownPath = Path.Combine(directory, "api-coverage.md");
+            File.WriteAllText(markdownPath, "# Existing header\n");
+
+            Assert.Equal(0, Invoke("api-audit", bundlePath, "--markdown", markdownPath).ExitCode);
+            Assert.Equal(0, Invoke("api-audit", otherPath, "--markdown", markdownPath).ExitCode);
+            string afterFirstRuns = File.ReadAllText(markdownPath);
+
+            var (exitCode, _, stderr) = Invoke("api-audit", bundlePath, "--markdown", markdownPath);
+            Assert.Equal(0, exitCode);
+            Assert.Contains("Updated", stderr);
+
+            string text = File.ReadAllText(markdownPath);
+            Assert.Equal(1, CountOccurrences(text, "<!-- uwp-api-audit:begin file=\"game.unity3d\" sha256=\""));
+            Assert.Equal(1, CountOccurrences(text, "<!-- uwp-api-audit:end file=\"game.unity3d\" -->"));
+            Assert.Equal(1, CountOccurrences(text, "<!-- uwp-api-audit:begin file=\"other.unity3d\""));
+            Assert.Equal(CountOccurrences(afterFirstRuns, "| UnityEngine.Debug | Log/1 |"),
+                CountOccurrences(text, "| UnityEngine.Debug | Log/1 |"));
+            Assert.StartsWith("# Existing header", text);
+            Assert.Equal(afterFirstRuns.Length, text.Length);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static int CountOccurrences(string text, string needle)
+    {
+        int count = 0;
+        int index = 0;
+        while ((index = text.IndexOf(needle, index, StringComparison.Ordinal)) >= 0)
+        {
+            count++;
+            index += needle.Length;
+        }
+
+        return count;
     }
 
     [Fact]

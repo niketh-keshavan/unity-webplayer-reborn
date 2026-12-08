@@ -140,7 +140,10 @@ public static class CliApp
             WriteField(stdout, "MinimumStreamedBytes", header.MinimumStreamedBytes.ToString());
             WriteField(stdout, "HeaderSize", header.HeaderSize.ToString());
             WriteField(stdout, "LevelCount", header.LevelCount.ToString());
-            WriteField(stdout, "FileInfoHeaderSize", header.FileInfoHeaderSize.ToString());
+            if (header.FormatVersion >= 3)
+            {
+                WriteField(stdout, "FileInfoHeaderSize", header.FileInfoHeaderSize.ToString());
+            }
             WriteField(stdout, "Compression", header.Signature == BundleSignature.UnityWeb ? "LZMA" : "None");
         }
         else
@@ -150,12 +153,17 @@ public static class CliApp
 
         WriteField(stdout, "ArchiveFlags", $"0x{(uint)header.Flags:X}");
 
-        if (!isLegacy)
+        if (isLegacy)
+        {
+            WriteLegacyCheckpoints(stdout, bundle.Blocks);
+        }
+        else
         {
             WriteStorageBlocks(stdout, bundle.Blocks);
         }
 
         stdout.WriteLine();
+        stdout.WriteLine("Offsets are byte positions in the decompressed data stream, not in the file.");
         stdout.WriteLine($"Files ({bundle.Entries.Count}):");
         WriteEntryTable(stdout, bundle.Entries);
         return 0;
@@ -283,6 +291,29 @@ public static class CliApp
         }
     }
 
+    /// <summary>
+    /// Legacy level-table entries are cumulative (compressedEnd, uncompressedEnd) checkpoints relative to
+    /// the payload start, not per-level sizes. Printed as-is; do not sum them. See docs/format-notes.md section 2.2.
+    /// </summary>
+    private static void WriteLegacyCheckpoints(TextWriter writer, IReadOnlyList<StorageBlock> checkpoints)
+    {
+        writer.WriteLine();
+        writer.WriteLine("Level Checkpoints (cumulative, relative to payload start):");
+        if (checkpoints.Count == 0)
+        {
+            writer.WriteLine("  (none)");
+            return;
+        }
+
+        for (int i = 0; i < checkpoints.Count; i++)
+        {
+            StorageBlock checkpoint = checkpoints[i];
+            writer.WriteLine(
+                $"  [{i}] compressedEnd={checkpoint.CompressedSize} " +
+                $"uncompressedEnd={checkpoint.UncompressedSize}");
+        }
+    }
+
     private static void WriteEntryTable(TextWriter writer, IReadOnlyList<BundleEntry> entries)
     {
         if (entries.Count == 0)
@@ -293,7 +324,7 @@ public static class CliApp
 
         var rows = new List<(string Path, string Size, string Offset, string Flags)>(entries.Count + 1)
         {
-            ("Path", "Size", "Offset", "Flags"),
+            ("Path", "Size", "StreamOffset", "Flags"),
         };
 
         foreach (BundleEntry entry in entries)
