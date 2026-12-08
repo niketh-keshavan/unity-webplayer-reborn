@@ -71,7 +71,8 @@ namespace Uwp.Backend.OpenAL
             for (int i = 0; i < samples.Length; i++)
             {
                 float s = samples[i];
-                if (s > 1f) s = 1f;
+                if (float.IsNaN(s)) s = 0f; // NaN has no defined int conversion; treat as silence
+                else if (s > 1f) s = 1f;
                 else if (s < -1f) s = -1f;
                 pcm[i] = (short)(s * 32767f);
             }
@@ -148,6 +149,10 @@ namespace Uwp.Backend.OpenAL
                     if (chunkSize > 16)
                     {
                         reader.ReadBytes(chunkSize - 16);
+                    }
+                    if ((chunkSize & 1) != 0 && stream.Position < stream.Length)
+                    {
+                        reader.ReadByte(); // RIFF pad byte for odd-sized chunks
                     }
                 }
                 else if (chunkId == "data")
@@ -256,7 +261,8 @@ namespace Uwp.Backend.OpenAL
 
         public static DecodedAudio DecodeMp3(Stream stream)
         {
-            using var mpeg = new MpegFile(stream);
+            // NLayer's MpegFile disposes the stream it wraps; keep the caller's stream open.
+            using var mpeg = new MpegFile(new NonClosingStream(stream));
             int channels = mpeg.Channels;
             int sampleRate = mpeg.SampleRate;
             var allSamples = new List<float>();
@@ -270,6 +276,82 @@ namespace Uwp.Backend.OpenAL
                 }
             }
             return new DecodedAudio(allSamples.ToArray(), channels, sampleRate);
+        }
+
+        /// <summary>
+        /// Downmixes interleaved samples to stereo. Channels fold by index parity (even to left, odd to right)
+        /// with power-preserving normalization (1/sqrt(n) per side). Clip channel layout is not tracked, so this
+        /// is a generic fold-down, not a layout-aware mix.
+        /// </summary>
+        public static float[] DownmixToStereo(float[] interleaved, int channels)
+        {
+            if (interleaved == null) throw new ArgumentNullException(nameof(interleaved));
+            if (channels < 1) throw new ArgumentOutOfRangeException(nameof(channels));
+
+            if (channels == 1)
+            {
+                var dup = new float[interleaved.Length * 2];
+                for (int i = 0; i < interleaved.Length; i++)
+                {
+                    dup[i * 2] = interleaved[i];
+                    dup[i * 2 + 1] = interleaved[i];
+                }
+                return dup;
+            }
+            if (channels == 2) return (float[])interleaved.Clone();
+
+            int frames = interleaved.Length / channels;
+            float leftGain = 1f / (float)Math.Sqrt((channels + 1) / 2);
+            float rightGain = 1f / (float)Math.Sqrt(channels / 2);
+
+            var stereo = new float[frames * 2];
+            for (int f = 0; f < frames; f++)
+            {
+                float left = 0f;
+                float right = 0f;
+                int baseIndex = f * channels;
+                for (int c = 0; c < channels; c++)
+                {
+                    if ((c & 1) == 0) left += interleaved[baseIndex + c];
+                    else right += interleaved[baseIndex + c];
+                }
+                stereo[f * 2] = left * leftGain;
+                stereo[f * 2 + 1] = right * rightGain;
+            }
+            return stereo;
+        }
+
+        /// <summary>Forwards to an inner stream but ignores Dispose, so the caller's stream stays open.</summary>
+        private sealed class NonClosingStream : Stream
+        {
+            private readonly Stream _inner;
+
+            public NonClosingStream(Stream inner)
+            {
+                _inner = inner ?? throw new ArgumentNullException(nameof(inner));
+            }
+
+            public override bool CanRead => _inner.CanRead;
+            public override bool CanSeek => _inner.CanSeek;
+            public override bool CanWrite => _inner.CanWrite;
+            public override long Length => _inner.Length;
+
+            public override long Position
+            {
+                get => _inner.Position;
+                set => _inner.Position = value;
+            }
+
+            public override void Flush() => _inner.Flush();
+            public override int Read(byte[] buffer, int offset, int count) => _inner.Read(buffer, offset, count);
+            public override long Seek(long offset, SeekOrigin origin) => _inner.Seek(offset, origin);
+            public override void SetLength(long value) => _inner.SetLength(value);
+            public override void Write(byte[] buffer, int offset, int count) => _inner.Write(buffer, offset, count);
+
+            protected override void Dispose(bool disposing)
+            {
+                // Intentionally does not dispose the inner stream.
+            }
         }
     }
 }

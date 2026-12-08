@@ -20,6 +20,7 @@ namespace Uwp.Backend.OpenAL.Tests
             public void Start(AudioSource source) => Events.Add($"Start:{source.clip?.samples}");
             public void Stop(AudioSource source) => Events.Add("Stop");
             public void Pause(AudioSource source) => Events.Add("Pause");
+            public void Resume(AudioSource source) => Events.Add("Resume");
             public void PlayOneShot(AudioClip clip, float volume, Vector3 position, bool hasPosition)
                 => Events.Add($"PlayOneShot:{volume:F2}:pos={hasPosition}");
             public void UpdateSource(AudioSource source) => Events.Add($"UpdateSource:{source.volume:F2}");
@@ -147,6 +148,7 @@ namespace Uwp.Backend.OpenAL.Tests
                 Assert.Contains("Start:4410", fake.Events);
                 Assert.Contains("UpdateSource:0.60", fake.Events);
                 Assert.Contains("Pause", fake.Events);
+                Assert.Contains("Resume", fake.Events);
                 Assert.Contains("Stop", fake.Events);
                 Assert.Contains("PlayOneShot:0.30:pos=False", fake.Events);
                 Assert.Equal(new Vector3(1f, 2f, 3f), fake.LastListenerPosition);
@@ -157,6 +159,126 @@ namespace Uwp.Backend.OpenAL.Tests
                 AudioRuntime.Backend = prev;
                 AudioListener.volume = 1f;
             }
+        }
+
+        /// <summary>Builds a RIFF/WAVE file with an arbitrary fmt chunk body (pad byte added when odd-sized).</summary>
+        private static byte[] BuildWavWithFmtBody(byte[] fmtBody, byte[] payload)
+        {
+            using var ms = new MemoryStream();
+            using var bw = new BinaryWriter(ms);
+            bool oddFmt = (fmtBody.Length & 1) != 0;
+            int fmtPadded = fmtBody.Length + (oddFmt ? 1 : 0);
+
+            bw.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
+            bw.Write(4 + 8 + fmtPadded + 8 + payload.Length + (payload.Length & 1));
+            bw.Write(System.Text.Encoding.ASCII.GetBytes("WAVE"));
+            bw.Write(System.Text.Encoding.ASCII.GetBytes("fmt "));
+            bw.Write(fmtBody.Length);
+            bw.Write(fmtBody);
+            if (oddFmt) bw.Write((byte)0);
+            bw.Write(System.Text.Encoding.ASCII.GetBytes("data"));
+            bw.Write(payload.Length);
+            bw.Write(payload);
+            bw.Flush();
+            return ms.ToArray();
+        }
+
+        [Fact]
+        public void DecodeWav_OddSizedFmtChunk_PadByteIsSkipped()
+        {
+            // 16-byte PCM fmt body plus one trailing byte makes the fmt chunk odd-sized (17).
+            byte[] fmt = new byte[17];
+            BitConverter.GetBytes((ushort)1).CopyTo(fmt, 0);     // PCM
+            BitConverter.GetBytes((ushort)1).CopyTo(fmt, 2);     // mono
+            BitConverter.GetBytes(8000).CopyTo(fmt, 4);          // sample rate
+            BitConverter.GetBytes(16000).CopyTo(fmt, 8);         // byte rate
+            BitConverter.GetBytes((ushort)2).CopyTo(fmt, 12);    // block align
+            BitConverter.GetBytes((ushort)16).CopyTo(fmt, 14);   // bits per sample
+
+            byte[] wav = BuildWavWithFmtBody(fmt, new byte[] { 0xFF, 0x7F, 0x00, 0x40 });
+            DecodedAudio decoded = AudioDecoder.Decode(wav, AudioFormat.Wav);
+
+            Assert.Equal(1, decoded.Channels);
+            Assert.Equal(8000, decoded.SampleRate);
+            Assert.Equal(2, decoded.Samples.Length);
+            Assert.True(decoded.Samples[0] > 0.999f);
+            Assert.Equal(0.5f, decoded.Samples[1], 4);
+        }
+
+        [Fact]
+        public void FloatToPcm16_NaN_BecomesSilence()
+        {
+            short[] pcm = AudioDecoder.FloatToPcm16(new[] { float.NaN, 0.5f, float.NegativeInfinity });
+            Assert.Equal(0, pcm[0]);
+            Assert.Equal(16383, pcm[1]);
+            Assert.Equal(-32767, pcm[2]);
+        }
+
+        [Fact]
+        public void DownmixToStereo_FoldsEvenToLeftOddToRight_WithPowerNormalization()
+        {
+            // Quad frame: FL=0.5, FR=0.25, BL=0.5, BR=0.25 -> L = (0.5+0.5)/sqrt(2), R = (0.25+0.25)/sqrt(2)
+            float[] quad = { 0.5f, 0.25f, 0.5f, 0.25f };
+            float[] stereo = AudioDecoder.DownmixToStereo(quad, 4);
+            Assert.Equal(2, stereo.Length);
+            Assert.Equal(1f / MathF.Sqrt(2f), stereo[0], 4);
+            Assert.Equal(0.5f / MathF.Sqrt(2f), stereo[1], 4);
+
+            // Stereo passes through unchanged.
+            float[] st = { 0.1f, -0.2f };
+            Assert.Equal(st, AudioDecoder.DownmixToStereo(st, 2));
+
+            // Mono duplicates to both sides.
+            Assert.Equal(new[] { 0.3f, 0.3f }, AudioDecoder.DownmixToStereo(new[] { 0.3f }, 1));
+        }
+
+        [Fact]
+        public void DownmixToStereo_SixChannel_ProducesTwoOutputsPerFrame()
+        {
+            float[] six = new float[6 * 3];
+            for (int i = 0; i < six.Length; i++) six[i] = 0.1f;
+            float[] stereo = AudioDecoder.DownmixToStereo(six, 6);
+            Assert.Equal(3 * 2, stereo.Length);
+        }
+
+        [Fact]
+        public void OpenALCoordinates_ReflectsZForPositionAndDirection()
+        {
+            System.Numerics.Vector3 pos = OpenALCoordinates.ToOpenAL(new Vector3(1f, 2f, 3f));
+            Assert.Equal(1f, pos.X);
+            Assert.Equal(2f, pos.Y);
+            Assert.Equal(-3f, pos.Z);
+
+            // Unity forward (+Z) must become OpenAL forward (-Z).
+            System.Numerics.Vector3 fwd = OpenALCoordinates.ToOpenAL(Vector3.forward);
+            Assert.Equal(-1f, fwd.Z);
+        }
+
+        /// <summary>Builds N silent MPEG-1 Layer III 128kbps 44.1kHz stereo frames (417 bytes each).</summary>
+        private static byte[] BuildSilentMp3(int frames)
+        {
+            var bytes = new List<byte>();
+            for (int i = 0; i < frames; i++)
+            {
+                bytes.AddRange(new byte[] { 0xFF, 0xFB, 0x90, 0x00 });
+                bytes.AddRange(new byte[417 - 4]);
+            }
+            return bytes.ToArray();
+        }
+
+        [Fact]
+        public void DecodeMp3_DoesNotDisposeCallerStream()
+        {
+            using var ms = new MemoryStream(BuildSilentMp3(8));
+            DecodedAudio decoded = AudioDecoder.Decode(ms, AudioFormat.Mp3);
+
+            Assert.Equal(2, decoded.Channels);
+            Assert.Equal(44100, decoded.SampleRate);
+            Assert.True(decoded.Samples.Length > 0);
+
+            // Caller's stream must still be open and usable.
+            ms.Position = 0;
+            Assert.True(ms.CanRead);
         }
 
         [SkippableFact]

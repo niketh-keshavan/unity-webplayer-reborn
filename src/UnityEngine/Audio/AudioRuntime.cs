@@ -11,6 +11,7 @@ namespace UnityEngine
         void Start(AudioSource source);
         void Stop(AudioSource source);
         void Pause(AudioSource source);
+        void Resume(AudioSource source);
         void PlayOneShot(AudioClip clip, float volume, Vector3 position, bool hasPosition);
         void UpdateSource(AudioSource source);
         void UpdateListener(Vector3 position, Vector3 forward, Vector3 up, float volume, bool pause);
@@ -22,6 +23,7 @@ namespace UnityEngine
         public void Start(AudioSource source) { }
         public void Stop(AudioSource source) { }
         public void Pause(AudioSource source) { }
+        public void Resume(AudioSource source) { }
         public void PlayOneShot(AudioClip clip, float volume, Vector3 position, bool hasPosition) { }
         public void UpdateSource(AudioSource source) { }
         public void UpdateListener(Vector3 position, Vector3 forward, Vector3 up, float volume, bool pause) { }
