@@ -150,7 +150,10 @@ namespace UnityEngine
         {
             AnimationState s = FindState(animation);
             if (s == null) return;
-            StopOthers(s, mode);
+            if (fadeLength <= 0f)
+            {
+                StopOthers(s, mode);
+            }
             s.enabled = true;
             s.time = 0f;
             s.FadeTarget = 1f;
@@ -159,7 +162,11 @@ namespace UnityEngine
             else s.weight = 0f;
             foreach (AnimationState o in _states)
             {
-                if (o != s && o.enabled) { o.FadeTarget = 0f; o.FadeRate = s.FadeRate; }
+                if (o != s && o.enabled && (mode == PlayMode.StopAll || o.layer == s.layer))
+                {
+                    o.FadeTarget = 0f;
+                    o.FadeRate = s.FadeRate;
+                }
             }
         }
 
@@ -251,9 +258,76 @@ namespace UnityEngine
             if (s != null) s.time = 0f;
         }
 
-        /// <summary>No pose evaluation in M2; present for API compatibility.</summary>
         public void Sample()
         {
+            Transform root = transform;
+            if (root == null) return;
+
+            var active = new List<AnimationState>();
+            float totalBlendWeight = 0f;
+            for (int i = 0; i < _states.Count; i++)
+            {
+                AnimationState s = _states[i];
+                if (!s.enabled || s.weight <= 0f || s.clip == null || s.clip.Curves.Count == 0) continue;
+                active.Add(s);
+                if (s.blendMode == AnimationBlendMode.Blend) totalBlendWeight += s.weight;
+            }
+            if (active.Count == 0) return;
+
+            var targetCache = new Dictionary<string, Transform>(StringComparer.Ordinal);
+            var blendTargets = new Dictionary<string, TransformBlendAccumulator>(StringComparer.Ordinal);
+
+            for (int i = 0; i < active.Count; i++)
+            {
+                AnimationState s = active[i];
+                AnimationClip clip = s.clip;
+                float sampleTime = ResolveSampleTime(s, clip);
+                float w = s.blendMode == AnimationBlendMode.Blend && totalBlendWeight > 0f
+                    ? s.weight / totalBlendWeight
+                    : s.weight;
+                bool isAdditive = s.blendMode == AnimationBlendMode.Additive;
+
+                // Group curves by relativePath for this state so we can build a per-state TRS sample.
+                var perPath = new Dictionary<string, TransformSample>(StringComparer.Ordinal);
+                IReadOnlyList<AnimationCurveBinding> curves = clip.Curves;
+                for (int c = 0; c < curves.Count; c++)
+                {
+                    AnimationCurveBinding b = curves[c];
+                    if (!targetCache.TryGetValue(b.RelativePath, out Transform target))
+                    {
+                        target = string.IsNullOrEmpty(b.RelativePath) ? root : root.Find(b.RelativePath);
+                        targetCache[b.RelativePath] = target;
+                    }
+                    if (target == null) continue;
+
+                    float val = b.Curve.Evaluate(sampleTime);
+                    if (!perPath.TryGetValue(b.RelativePath, out TransformSample sample))
+                    {
+                        sample = new TransformSample(target);
+                        perPath[b.RelativePath] = sample;
+                    }
+
+                    if (!sample.TryApplyTransformProperty(b.PropertyName, val))
+                    {
+                        ApplyFloatProperty(target, b.TargetType, b.PropertyName, val);
+                    }
+                }
+
+                foreach (KeyValuePair<string, TransformSample> kv in perPath)
+                {
+                    if (!blendTargets.TryGetValue(kv.Key, out TransformBlendAccumulator acc))
+                    {
+                        acc = new TransformBlendAccumulator(kv.Value.Target);
+                        blendTargets[kv.Key] = acc;
+                    }
+                    acc.Accumulate(kv.Value, w, isAdditive);
+                }
+            }
+
+            foreach (TransformBlendAccumulator acc in blendTargets.Values)
+            {
+                acc.Apply();
+            }
         }
 
         public bool IsPlaying(string name)
@@ -324,6 +398,7 @@ namespace UnityEngine
             }
 
             if (!isPlaying && _queue.Count > 0) PopQueue();
+            Sample();
         }
 
         private void PopQueue()
@@ -378,6 +453,181 @@ namespace UnityEngine
             float period = len * 2f;
             float r = Wrap(t, period);
             return r > len ? period - r : r;
+        }
+
+        private float ResolveSampleTime(AnimationState s, AnimationClip clip)
+        {
+            float len = clip.length;
+            if (len <= 0f) return 0f;
+            WrapMode mode = s.wrapMode;
+            if (mode == WrapMode.Default) mode = clip.wrapMode;
+            if (mode == WrapMode.Default) mode = _wrapMode;
+            if (mode == WrapMode.Default) mode = WrapMode.Once;
+            switch (mode)
+            {
+                case WrapMode.Loop:
+                    return Wrap(s.time, len);
+                case WrapMode.PingPong:
+                    return PingPong(s.time, len);
+                default: // Once, ClampForever
+                    return Math.Max(0f, Math.Min(len, s.time));
+            }
+        }
+
+        private static void ApplyFloatProperty(Transform target, Type targetType, string propertyName, float value)
+        {
+            if (string.IsNullOrEmpty(propertyName) || target.gameObject == null) return;
+            Component comp = targetType != null ? target.gameObject.GetComponent(targetType) : target;
+            if (comp == null) return;
+            Type t = comp.GetType();
+            var prop = t.GetProperty(propertyName);
+            if (prop != null && prop.CanWrite && prop.PropertyType == typeof(float))
+            {
+                prop.SetValue(comp, value);
+                return;
+            }
+            var field = t.GetField(propertyName);
+            if (field != null && field.FieldType == typeof(float))
+            {
+                field.SetValue(comp, value);
+            }
+        }
+
+        private sealed class TransformSample
+        {
+            public readonly Transform Target;
+            public Vector3 Position;
+            public Quaternion Rotation;
+            public Vector3 Euler;
+            public Vector3 Scale;
+            public bool HasPosition;
+            public bool HasRotation;
+            public bool HasEuler;
+            public bool HasScale;
+
+            public TransformSample(Transform target)
+            {
+                Target = target;
+                Position = target.localPosition;
+                Rotation = target.localRotation;
+                Euler = target.localEulerAngles;
+                Scale = target.localScale;
+            }
+
+            public bool TryApplyTransformProperty(string propertyName, float val)
+            {
+                switch (propertyName)
+                {
+                    case "m_LocalPosition.x":
+                    case "localPosition.x":
+                        Position.x = val; HasPosition = true; return true;
+                    case "m_LocalPosition.y":
+                    case "localPosition.y":
+                        Position.y = val; HasPosition = true; return true;
+                    case "m_LocalPosition.z":
+                    case "localPosition.z":
+                        Position.z = val; HasPosition = true; return true;
+                    case "m_LocalRotation.x":
+                    case "localRotation.x":
+                        Rotation.x = val; HasRotation = true; return true;
+                    case "m_LocalRotation.y":
+                    case "localRotation.y":
+                        Rotation.y = val; HasRotation = true; return true;
+                    case "m_LocalRotation.z":
+                    case "localRotation.z":
+                        Rotation.z = val; HasRotation = true; return true;
+                    case "m_LocalRotation.w":
+                    case "localRotation.w":
+                        Rotation.w = val; HasRotation = true; return true;
+                    case "localEulerAnglesRaw.x":
+                    case "localEulerAngles.x":
+                        Euler.x = val; HasEuler = true; return true;
+                    case "localEulerAnglesRaw.y":
+                    case "localEulerAngles.y":
+                        Euler.y = val; HasEuler = true; return true;
+                    case "localEulerAnglesRaw.z":
+                    case "localEulerAngles.z":
+                        Euler.z = val; HasEuler = true; return true;
+                    case "m_LocalScale.x":
+                    case "localScale.x":
+                        Scale.x = val; HasScale = true; return true;
+                    case "m_LocalScale.y":
+                    case "localScale.y":
+                        Scale.y = val; HasScale = true; return true;
+                    case "m_LocalScale.z":
+                    case "localScale.z":
+                        Scale.z = val; HasScale = true; return true;
+                    default:
+                        return false;
+                }
+            }
+        }
+
+        private sealed class TransformBlendAccumulator
+        {
+            private readonly Transform _target;
+            private Vector3 _posSum;
+            private float _posWeight;
+            private Vector3 _scaleSum;
+            private float _scaleWeight;
+            private Quaternion _rotSum;
+            private float _rotWeight;
+            private bool _hasRot;
+
+            public TransformBlendAccumulator(Transform target)
+            {
+                _target = target;
+            }
+
+            public void Accumulate(TransformSample sample, float weight, bool isAdditive)
+            {
+                if (sample.HasPosition)
+                {
+                    if (isAdditive) _posSum += (sample.Position - _target.localPosition) * weight;
+                    else { _posSum += sample.Position * weight; _posWeight += weight; }
+                }
+                if (sample.HasScale)
+                {
+                    if (isAdditive) _scaleSum += (sample.Scale - _target.localScale) * weight;
+                    else { _scaleSum += sample.Scale * weight; _scaleWeight += weight; }
+                }
+                if (sample.HasRotation || sample.HasEuler)
+                {
+                    Quaternion q = sample.HasRotation ? Quaternion.Normalize(sample.Rotation) : Quaternion.Euler(sample.Euler);
+                    if (!isAdditive)
+                    {
+                        if (!_hasRot)
+                        {
+                            _rotSum = new Quaternion(q.x * weight, q.y * weight, q.z * weight, q.w * weight);
+                            _hasRot = true;
+                        }
+                        else
+                        {
+                            float dot = _rotSum.x * q.x + _rotSum.y * q.y + _rotSum.z * q.z + _rotSum.w * q.w;
+                            float sign = dot < 0f ? -1f : 1f;
+                            _rotSum.x += q.x * weight * sign;
+                            _rotSum.y += q.y * weight * sign;
+                            _rotSum.z += q.z * weight * sign;
+                            _rotSum.w += q.w * weight * sign;
+                        }
+                        _rotWeight += weight;
+                    }
+                }
+            }
+
+            public void Apply()
+            {
+                if (_posWeight > 0f) _target.localPosition = _posSum / _posWeight;
+                else if (_posSum.sqrMagnitude > 0f) _target.localPosition += _posSum;
+
+                if (_scaleWeight > 0f) _target.localScale = _scaleSum / _scaleWeight;
+                else if (_scaleSum.sqrMagnitude > 0f) _target.localScale += _scaleSum;
+
+                if (_hasRot && _rotWeight > 0f)
+                {
+                    _target.localRotation = Quaternion.Normalize(_rotSum);
+                }
+            }
         }
     }
 }
