@@ -27,6 +27,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     private GL? _gl;
     private GlProgram?[]? _programs;
     private GlMeshCache? _meshes;
+    private GlTextMeshRenderer? _textMeshes;
 
     /// <summary>Context used by RenderCamera when the game calls Camera.Render(). Set by GlFrameRenderer each frame.</summary>
     public GlContext? Context { get; set; }
@@ -160,6 +161,12 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
             Draw(ctx, item, viewProj, ambient, lightPos, lightColor, lightSpotDir, lightCount);
         }
 
+        // TextMesh glyph quads: alpha-blended, after the meshes, back to front.
+        List<TextMeshDrawItem> texts = TextMeshDrawList.Build(ObjectRegistry.OfType<TextMesh>(), _textMeshes!.Fonts,
+                                                              camera, shimView);
+        texts.Sort((a, b) => b.CameraDepth.CompareTo(a.CameraDepth));
+        _textMeshes.Draw(gl, texts, viewProj);
+
         gl.Disable(EnableCap.Blend);
         gl.Disable(EnableCap.CullFace);
         gl.FrontFace(FrontFaceDirection.Ccw);
@@ -179,6 +186,8 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         }
         _meshes?.Dispose();
         _meshes = null;
+        _textMeshes?.Dispose();
+        _textMeshes = null;
         _gl = null;
     }
 
@@ -192,6 +201,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         _programs[(int)SceneShaderKind.Unlit] = new GlProgram(gl, GlShaderSources.Vertex, GlShaderSources.UnlitFragment);
         _programs[(int)SceneShaderKind.Particle] = new GlProgram(gl, GlShaderSources.Vertex, GlShaderSources.ParticleFragment);
         _meshes = new GlMeshCache(gl);
+        _textMeshes = new GlTextMeshRenderer();
     }
 
     private static void ClearFor(GL gl, Camera camera)

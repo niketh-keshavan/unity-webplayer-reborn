@@ -17,6 +17,8 @@ namespace Uwp.Formats.Tests;
 /// hydrated state from a raw object; the real-bundle test checks that the loader reaches the objects in a level.
 /// Both fail on a tree without the class 102 hydration.
 /// </summary>
+// Loads a level into the static object registry; serialize with the other headless-load classes (#113 test).
+[Collection("PlayerLoop")]
 public class TextMeshLoadTests
 {
     private const int ClassTextMesh = 102;
