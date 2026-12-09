@@ -111,6 +111,23 @@ internal static class BuiltinComponentFactory
         return s_specs.TryGetValue(classId, out Spec? spec) ? spec.Create() : null;
     }
 
+    /// <summary>
+    /// Runtime name of a Shader asset: the name its ShaderLab source declares (Unity's Shader.name), else m_Name for
+    /// compiled shaders whose m_Script has no declaration.
+    /// </summary>
+    public static string ShaderAssetName(TypeTreeObject raw)
+    {
+        string assetName = TreeValues.Str(TreeValues.Get(raw, "m_Name"));
+        object? script = TreeValues.Get(raw, "m_Script");
+        string? source = script switch
+        {
+            string s => s,
+            byte[] or List<object?> => Encoding.UTF8.GetString(TreeValues.Bytes(script)),
+            _ => null,
+        };
+        return ShaderSourceName.DeclaredName(source) ?? assetName;
+    }
+
     /// <summary>Binds the raw field values and PPtr references onto a freshly created shell.</summary>
     public static void Populate(UE.Object shim, int classId, TypeTreeObject raw, ValueBinder binder)
     {
