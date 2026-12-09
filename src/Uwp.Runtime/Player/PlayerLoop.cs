@@ -453,13 +453,28 @@ public sealed class PlayerLoop
 
     private void StartPending()
     {
-        foreach (MonoBehaviour mb in ObjectRegistry.OfType<MonoBehaviour>())
+        // A Start may instantiate objects (BOXGAME's LevelManagerScript.Start clones the level prefab and its Player);
+        // their Start must also run before this frame's first FixedUpdate. Repeat until a pass starts nothing.
+        for (int pass = 0; pass < MaxStartPasses; pass++)
         {
-            if (mb.m_IsDestroyed || mb.m_Started || !mb.m_Enabled || !mb.IsActiveInHierarchy) continue;
-            mb.m_Started = true;
-            if (Messaging.CallLifecycle(mb, "Start")) Count("Start");
+            bool startedAny = false;
+            foreach (MonoBehaviour mb in ObjectRegistry.OfType<MonoBehaviour>())
+            {
+                if (mb.m_IsDestroyed || mb.m_Started || !mb.m_Enabled || !mb.IsActiveInHierarchy) continue;
+                mb.m_Started = true;
+                startedAny = true;
+                if (Messaging.CallLifecycle(mb, "Start")) Count("Start");
+            }
+
+            if (!startedAny)
+            {
+                return;
+            }
         }
     }
+
+    /// <summary>Bound on Start passes per frame, so a Start that instantiates on every call cannot loop forever.</summary>
+    private const int MaxStartPasses = 16;
 
     /// <summary>
     /// True while <see cref="Step"/> runs OnGUI. Becomes false after <see cref="DeferImguiToRenderer"/>.

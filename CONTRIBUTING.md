@@ -20,7 +20,7 @@ CI runs with `-warnaserror` on .NET 10 (`nullable` enabled via `Directory.Build.
 
 - Keep the `UnityEngine` shim faithful to Unity's public API. If a behavior isn't confirmed yet, leave a short comment instead of guessing silently.
 - Add tests for new behavior—synthetic bundles are preferred over real game data so CI can run them.
-- Branch from `main`, keep PRs focused on one topic, and link any related [issues](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues).
+- Branch from `main`, keep PRs focused on one topic, and link any related [issues](https://github.com/niketh-keshavan/unity-webplayer-reborn/issues).
 
 ## License
 

@@ -1,10 +1,10 @@
-# unity-webplayer-silicon
+# unity-webplayer-reborn
 
 An open-source reimplementation of the Unity Web Player in C# (.NET 10).
 
 Point it at a `.unity3d` bundle and it unpacks the assets, loads the game's managed assemblies on modern .NET, and runs them against a clean-room `UnityEngine` shim with OpenGL, OpenAL, and BepuPhysics backends. No Unity binaries are used or included, and this project is not affiliated with Unity Technologies.
 
-> Cross-platform across macOS, Windows, and Linux (despite the `silicon` name — see [#128](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues/128)).
+> Cross-platform across macOS, Windows, and Linux (renamed from `unity-webplayer-silicon` to reflect this — see [#128](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues/128)).
 
 ## What works right now
 
@@ -12,7 +12,7 @@ Point it at a `.unity3d` bundle and it unpacks the assets, loads the game's mana
 - **Managed runtime:** Hosts game DLLs on .NET 10 with `MonoBehaviour` lifecycle, coroutines, messaging, and `UnityEngine` / `UnityEngine.UI` shims.
 - **Windowed playback & CLI:** `uwp play` opens a Silk.NET OpenGL window with input, OpenAL audio, and BepuPhysics v2 (or built-in kinematic) physics. `uwp screenshot` and `uwp run-headless` let you render frames or step the loop without a window.
 
-Compatibility varies by game—missing `UnityEngine` APIs and shader/rendering quirks are tracked in [issues](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues) and [milestones](https://github.com/niketh-keshavan/unity-webplayer-silicon/milestones).
+Compatibility varies by game—missing `UnityEngine` APIs and shader/rendering quirks are tracked in [issues](https://github.com/niketh-keshavan/unity-webplayer-reborn/issues) and [milestones](https://github.com/niketh-keshavan/unity-webplayer-reborn/milestones).
 
 ## Building
 
