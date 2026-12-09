@@ -32,6 +32,11 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     private GlTextMeshRenderer? _textMeshes;
     private readonly FontAtlasCache _fonts;
     private readonly TextMeshGeometryCache _textGeometry = new TextMeshGeometryCache();
+    private readonly ParticleDrawList _particleDraws = new ParticleDrawList();
+    private GlParticleRenderer? _particleGl;
+    private readonly Dictionary<Camera, Vector3> _lastCameraPositions = new Dictionary<Camera, Vector3>(ReferenceEqualityComparer.Instance);
+    private static readonly float[] IdentityMatrix = SceneMath.Identity();
+    private static readonly float[] IdentityNormal = { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
 
     /// <summary>Context used by RenderCamera when the game calls Camera.Render(). Set by GlFrameRenderer each frame.</summary>
     public GlContext? Context { get; set; }
@@ -160,6 +165,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         List<DrawItem> transparent = new List<DrawItem>();
         CollectLights(out float[] lightPos, out float[] lightColor, out float[] lightSpotDir, out int lightCount);
         CollectDraws(ctx, camera, shimView, replacementShader, replacementTag, opaque, transparent);
+        int particleVertices = CollectParticleDraws(camera, shimView, replacementShader, transparent);
 
         float[] ambient = { DefaultAmbient.x, DefaultAmbient.y, DefaultAmbient.z };
         List<DrawItem> sortedOpaque = SceneSorting.SortOpaque(opaque, d => d.CameraDepth);
@@ -174,11 +180,29 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         foreach (DrawItem item in sortedOpaque)
             Draw(ctx, item, viewProj, ambient, lightPos, lightColor, lightSpotDir, lightCount);
 
+        // Meshes and particles share the transparent queue, back to front. Particle quads are not culled: their
+        // winding follows the camera, not the author.
+        if (particleVertices > 0)
+        {
+            _particleGl!.Upload(gl, _particleDraws.Vertices, particleVertices);
+            _particleGl.Begin(gl, viewProj);
+        }
         foreach (DrawItem item in sortedTransparent)
         {
             ApplyBlend(gl, item.Info.Blend);
-            Draw(ctx, item, viewProj, ambient, lightPos, lightColor, lightSpotDir, lightCount);
+            if (item.Particle != null)
+            {
+                gl.Disable(EnableCap.CullFace);
+                uint tex = ctx.Textures.Get(item.Particle.Material?.mainTexture);
+                _particleGl!.Draw(gl, tex, item.Particle.FirstVertex, item.Particle.VertexCount);
+                gl.Enable(EnableCap.CullFace);
+            }
+            else
+            {
+                Draw(ctx, item, viewProj, ambient, lightPos, lightColor, lightSpotDir, lightCount);
+            }
         }
+        if (particleVertices > 0) _particleGl!.End(gl);
 
         // TextMesh glyph quads: alpha-blended, after the meshes, back to front. Text writes no depth, so it composites
         // over transparent geometry in front of it regardless of distance (known gap, same as the transparent pass).
@@ -218,6 +242,8 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         _meshes = null;
         _textMeshes?.Dispose();
         _textMeshes = null;
+        _particleGl?.Dispose();
+        _particleGl = null;
         _gl = null;
     }
 
@@ -232,6 +258,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         _programs[(int)SceneShaderKind.Particle] = new GlProgram(gl, GlShaderSources.Vertex, GlShaderSources.ParticleFragment);
         _meshes = new GlMeshCache(gl);
         _textMeshes = new GlTextMeshRenderer(_fonts);
+        _particleGl = new GlParticleRenderer();
     }
 
     private static void ClearFor(GL gl, Camera camera)
@@ -281,6 +308,33 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         int layer = go.layer;
         if (layer < 0 || layer > 31) return false;
         return ((camera.cullingMask >> layer) & 1) != 0;
+    }
+
+    /// <summary>
+    /// Adds the particle items of ParticleRenderers to the transparent list and returns the vertex count to upload
+    /// (0 when there are none). Particles are not drawn with a replacement shader (RenderWithShader), so that case
+    /// returns 0. The camera velocity for the Stretch mode is the displacement since this camera was last drawn,
+    /// divided by Time.deltaTime (UNVERIFIED against the original's definition).
+    /// </summary>
+    private int CollectParticleDraws(Camera camera, float[] shimView, Shader? replacementShader,
+                                     List<DrawItem> transparent)
+    {
+        if (replacementShader != null) return 0;
+
+        Vector3 pos = camera.transform.position;
+        Vector3 velocity = Vector3.zero;
+        float dt = Time.deltaTime;
+        if (_lastCameraPositions.TryGetValue(camera, out Vector3 last) && dt > 0f)
+            velocity = (pos - last) * (1f / dt);
+        // Cameras are few; a bounded map avoids keeping destroyed ones alive.
+        if (_lastCameraPositions.Count > 32) _lastCameraPositions.Clear();
+        _lastCameraPositions[camera] = pos;
+
+        List<ParticleDrawItem> items = _particleDraws.Build(ObjectRegistry.OfType<ParticleRenderer>(), camera,
+                                                            shimView, velocity);
+        foreach (ParticleDrawItem item in items)
+            transparent.Add(new DrawItem(item));
+        return _particleDraws.VertexCount;
     }
 
     private void CollectDraws(GlContext ctx, Camera camera, float[] shimView,
@@ -473,6 +527,20 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
             Normal = normal;
             CameraDepth = cameraDepth;
             Mirrored = mirrored;
+            Particle = null;
+        }
+
+        /// <summary>A ParticleRenderer run. Drawn by GlParticleRenderer; the mesh fields are unused.</summary>
+        public DrawItem(ParticleDrawItem particle)
+        {
+            Submesh = default;
+            Material = particle.Material;
+            Info = particle.Info;
+            Model = IdentityMatrix;
+            Normal = IdentityNormal;
+            CameraDepth = particle.CameraDepth;
+            Mirrored = false;
+            Particle = particle;
         }
 
         public GpuSubmesh Submesh { get; }
@@ -482,5 +550,6 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         public float[] Normal { get; }
         public float CameraDepth { get; }
         public bool Mirrored { get; }
+        public ParticleDrawItem? Particle { get; }
     }
 }

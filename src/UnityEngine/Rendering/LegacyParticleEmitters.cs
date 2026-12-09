@@ -3,7 +3,7 @@
 // Public surface follows the Unity 3.x/4.x scripting docs (ParticleEmitter, EllipsoidParticleEmitter, Particle,
 // ParticleRenderer). Serialized names come from the 3.2.0f4 TypeTrees of BOXGAME (docs/format-notes.md 9.3b, 9.3c).
 // Simulation lives in ParticleRuntime (per frame) and ParticleAnimator.StepParticle (forces). Rendering is not
-// implemented here: ParticleRenderer is state only until the billboard renderer lands (#112, PR 2).
+// implemented here: the billboard and stretch drawing is in Uwp.Backend.SilkGL (ParticleDrawList, #112 PR 2).
 //
 // Items marked UNVERIFIED are not confirmed by the public docs or the bundle data; they are the shim's reading.
 using System;
@@ -243,6 +243,12 @@ namespace UnityEngine
             Advance(deltaTime, animator);
         }
 
+        /// <summary>Live particles, read without copying (the renderer's per-frame path). Do not retain the view.</summary>
+        internal IReadOnlyList<Particle> LiveParticles
+        {
+            get { return _particles; }
+        }
+
         /// <summary>True once any particle has been spawned by this emitter (used by ParticleAnimator.autodestruct).</summary>
         internal bool HasEmitted
         {
@@ -412,7 +418,7 @@ namespace UnityEngine
     }
 
     /// <summary>
-    /// Legacy particle renderer (class 26). State only in this change: drawing is issue #112 PR 2. Field names follow
+    /// Legacy particle renderer (class 26). Drawn by the SilkGL scene pass (Billboard and Stretch modes). Field names follow
     /// the 3.2.0f4 TypeTree; m_StretchParticles is the serialized form of particleRenderMode (int to enum, UNVERIFIED
     /// mapping of the values beyond 0).
     /// </summary>
