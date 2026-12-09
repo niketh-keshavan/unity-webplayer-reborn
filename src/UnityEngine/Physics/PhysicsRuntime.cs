@@ -95,8 +95,28 @@ namespace UnityEngine
         private static readonly List<Collider[]> IgnorePairs = new List<Collider[]>();
         private static readonly bool[,] LayerIgnore = new bool[32, 32];
 
-        internal static void Register(Collider c) { Colliders.Add(c); }
-        internal static void Register(Rigidbody r) { Rigidbodies.Add(r); }
+        /// <summary>Bumped whenever something changes that a physics mirror must resync: registry
+        /// membership, active/enabled/shape state. Backends with a mirrored world (Bepu) use it to skip
+        /// their rescan when nothing changed. Transform moves are not tracked here; backends teleport
+        /// those poses on every sync (see KinematicPhysicsBackend / BepuPhysicsBackend.Refresh).</summary>
+        internal static int Version { get; private set; }
+
+        /// <summary>Marks the registry state dirty for physics mirrors. Called by the setters that
+        /// change collider/rigidbody shape and active state.</summary>
+        internal static void Touch() { Version++; }
+
+        internal static void Register(Collider c) { Colliders.Add(c); Touch(); }
+        internal static void Register(Rigidbody r) { Rigidbodies.Add(r); Touch(); }
+
+        /// <summary>Drops destroyed colliders and rigidbodies. Destroyed objects never come back, so this is safe
+        /// to call between queries or steps (used by the Bepu backend to keep its mirror small).</summary>
+        internal static void PruneDestroyed()
+        {
+            int before = Colliders.Count + Rigidbodies.Count;
+            Colliders.RemoveAll(c => (object)c == null || c.IsDestroyed);
+            Rigidbodies.RemoveAll(r => (object)r == null || r.IsDestroyed);
+            if (Colliders.Count + Rigidbodies.Count != before) Touch();
+        }
 
         internal static void SetIgnore(Collider a, Collider b, bool ignore)
         {
@@ -145,13 +165,32 @@ namespace UnityEngine
         internal static IPhysicsBackend Backend
         {
             get { return _backend; }
-            set { _backend = value ?? new KinematicPhysicsBackend(); }
+            set
+            {
+                _backend = value ?? new KinematicPhysicsBackend();
+                // (Re)installing a backend starts a new touching set: the dispatcher must not see
+                // pairs tracked for the previous backend (or a previous run) as its own state.
+                PhysicsMessages.Reset();
+            }
+        }
+
+        /// <summary>Clears per-run physics state: the dispatcher's touching-pair set and destroyed
+        /// registry entries. Called when the player loop resets the shim for a new scene or run,
+        /// so stale pairs never leak from one run into the next.</summary>
+        internal static void ResetState()
+        {
+            PhysicsMessages.Reset();
+            PhysicsRegistry.PruneDestroyed();
+            KinematicPhysicsBackend kinematic = _backend as KinematicPhysicsBackend;
+            if (kinematic != null) kinematic.ClearContactCache();
         }
 
         /// <summary>Called once per frame by the runtime (fixed-step in M5).</summary>
         internal static void Tick(float dt)
         {
-            _backend.Step(dt);
+            IPhysicsBackend backend = _backend;
+            backend.Step(dt);
+            PhysicsMessages.Dispatch(backend);
         }
     }
 }

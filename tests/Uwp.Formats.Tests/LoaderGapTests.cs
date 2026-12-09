@@ -90,6 +90,111 @@ public class LoaderGapTests
     }
 
     [Fact]
+    public void Argb4444_decodes_all_four_channels_and_min_max_nibbles()
+    {
+        Assert.True(TextureCodec.IsSupported(TextureCodec.ARGB4444));
+        Assert.Equal(12, TextureCodec.LevelByteSize(TextureCodec.ARGB4444, 3, 2)); // 3x2 non-multiple-of-4 * 2 bpp
+
+        // 6 pixels (3x2), 16-bit little-endian words:
+        // 0x8ABC -> A=8(136), R=0xA(170), G=0xB(187), B=0xC(204)
+        // 0x0000 -> (0,0,0,0), 0xFFFF -> (255,255,255,255)
+        // 0xF000 -> (0,0,0,255), 0x0F00 -> (255,0,0,0), 0x00F0 -> (0,255,0,0)
+        byte[] data =
+        {
+            0xBC, 0x8A,
+            0x00, 0x00,
+            0xFF, 0xFF,
+            0x00, 0xF0,
+            0x00, 0x0F,
+            0xF0, 0x00,
+        };
+        byte[]? rgba = TextureCodec.DecodeRgba(TextureCodec.ARGB4444, 3, 2, data);
+
+        Assert.NotNull(rgba);
+        Assert.Equal(24, rgba!.Length);
+        Assert.Equal(new byte[] { 170, 187, 204, 136 }, rgba[0..4]);
+        Assert.Equal(new byte[] { 0, 0, 0, 0 }, rgba[4..8]);
+        Assert.Equal(new byte[] { 255, 255, 255, 255 }, rgba[8..12]);
+        Assert.Equal(new byte[] { 0, 0, 0, 255 }, rgba[12..16]);
+        Assert.Equal(new byte[] { 255, 0, 0, 0 }, rgba[16..20]);
+        Assert.Equal(new byte[] { 0, 255, 0, 0 }, rgba[20..24]);
+
+        // Pure blue nibble 0x000F -> (0,0,255,0)
+        byte[]? blue = TextureCodec.DecodeRgba(TextureCodec.ARGB4444, 1, 1, new byte[] { 0x0F, 0x00 });
+        Assert.Equal(new byte[] { 0, 0, 255, 0 }, blue);
+    }
+
+    [Fact]
+    public void Argb4444_rejects_truncated_data_and_oversized_dimensions()
+    {
+        Assert.Null(TextureCodec.DecodeRgba(TextureCodec.ARGB4444, 3, 2, new byte[11]));
+        Assert.Equal(-1, TextureCodec.LevelByteSize(TextureCodec.ARGB4444, int.MaxValue, 2));
+        Assert.Null(TextureCodec.DecodeRgba(TextureCodec.ARGB4444, 32768, 32768, Array.Empty<byte>()));
+    }
+
+    [Fact]
+    public void Argb4444_accepts_mip_chain_longer_than_top_level()
+    {
+        // 2x1 top mip needs 4 bytes; extra trailing bytes represent lower mip levels (as in Ripple: 87,390 vs 65,536).
+        byte[] withMipTail = { 0xBC, 0x8A, 0x0F, 0xF0, 0x11, 0x22, 0x33, 0x44 };
+        byte[]? rgba = TextureCodec.DecodeRgba(TextureCodec.ARGB4444, 2, 1, withMipTail);
+
+        Assert.NotNull(rgba);
+        Assert.Equal(8, rgba!.Length);
+        Assert.Equal(new byte[] { 170, 187, 204, 136 }, rgba[0..4]);
+        Assert.Equal(new byte[] { 0, 0, 255, 255 }, rgba[4..8]);
+
+        var reported = new List<string>();
+        var binder = new ValueBinder(_ => null, (key, _) => reported.Add(key));
+        var raw = new TypeTreeObject
+        {
+            ["m_Width"] = 2,
+            ["m_Height"] = 1,
+            ["m_TextureFormat"] = TextureCodec.ARGB4444,
+            ["image data"] = withMipTail,
+        };
+        var tex = Assert.IsType<UE.Texture2D>(BuiltinComponentFactory.CreateShell(ClassId.Texture2D, raw, binder));
+        BuiltinComponentFactory.Populate(tex, ClassId.Texture2D, raw, binder);
+
+        Assert.Empty(reported);
+        UE.Color[] pixels = tex.GetPixels();
+        Assert.Equal(2, pixels.Length);
+        Assert.Equal(170f / 255f, pixels[0].r, precision: 5);
+        Assert.Equal(1f, pixels[1].b, precision: 5);
+    }
+
+    [Fact]
+    public void PopulateTexture_decodes_argb4444_without_warning()
+    {
+        var reported = new List<string>();
+        var binder = new ValueBinder(_ => null, (key, _) => reported.Add(key));
+        // 2x1 ARGB4444: word 0x8ABC (LE: BC 8A), word 0xF00F (LE: 0F F0)
+        var raw = new TypeTreeObject
+        {
+            ["m_Width"] = 2,
+            ["m_Height"] = 1,
+            ["m_TextureFormat"] = TextureCodec.ARGB4444,
+            ["image data"] = new byte[] { 0xBC, 0x8A, 0x0F, 0xF0 },
+        };
+
+        var tex = Assert.IsType<UE.Texture2D>(BuiltinComponentFactory.CreateShell(ClassId.Texture2D, raw, binder));
+        BuiltinComponentFactory.Populate(tex, ClassId.Texture2D, raw, binder);
+
+        Assert.Empty(reported);
+        Assert.Equal(UE.TextureFormat.ARGB4444, tex.format);
+        UE.Color[] pixels = tex.GetPixels();
+        Assert.Equal(2, pixels.Length);
+        Assert.Equal(170f / 255f, pixels[0].r, precision: 5);
+        Assert.Equal(187f / 255f, pixels[0].g, precision: 5);
+        Assert.Equal(204f / 255f, pixels[0].b, precision: 5);
+        Assert.Equal(136f / 255f, pixels[0].a, precision: 5);
+        Assert.Equal(0f, pixels[1].r, precision: 5);
+        Assert.Equal(0f, pixels[1].g, precision: 5);
+        Assert.Equal(1f, pixels[1].b, precision: 5);
+        Assert.Equal(1f, pixels[1].a, precision: 5);
+    }
+
+    [Fact]
     public void Short_data_is_rejected_not_read_past_its_end()
     {
         Assert.Null(TextureCodec.DecodeRgba(TextureCodec.DXT1, 8, 8, new byte[10]));
@@ -485,6 +590,35 @@ public class LoaderGapTests
         Assert.DoesNotContain(loader.Warnings, w => w.Contains("format 10", StringComparison.Ordinal));
     }
 
+    [SkippableFact]
+    public void Real_bundle_argb4444_decodes_non_grey_rb_channel_order()
+    {
+        // PFTM_final_LOGO textless (647x500, format 2) in sharedassets0.assets has warm peach-skin texels
+        // where R != B (swapping R and B turns the characters blue). Pinning texel (512, 125) = word 0xFEA5
+        // (LE bytes A5 FE) -> RGBA (238, 170, 85, 255) verifies R is bits 11..8 and B is bits 3..0.
+        string path = TestBundles.Require("a.dolimg.com__media__en-US__games__phf_spl_adv_themoviegame__phf_spl_adv_themoviegamev3.unity3d");
+
+        using BundleFile bundle = BundleReader.Open(path);
+        BundleEntry entry = Assert.Single(bundle.Entries, e => e.Path == "sharedassets0.assets");
+        SerializedFile sf = SerializedFile.Parse(entry.ReadAllBytes(), entry.Path);
+        ObjectInfo info = Assert.Single(sf.Objects, o => o.ClassId == ClassId.Texture2D && o.PathId == 37);
+        var raw = Assert.IsType<TypeTreeObject>(sf.ReadObject(info));
+
+        Assert.Equal("PFTM_final_LOGO textless", TreeValues.Str(TreeValues.Get(raw, "m_Name")));
+        Assert.Equal(TextureCodec.ARGB4444, TreeValues.Int(TreeValues.Get(raw, "m_TextureFormat")));
+        int width = TreeValues.Int(TreeValues.Get(raw, "m_Width"));
+        int height = TreeValues.Int(TreeValues.Get(raw, "m_Height"));
+        Assert.Equal(647, width);
+        Assert.Equal(500, height);
+
+        byte[] data = TreeValues.Bytes(TreeValues.Get(raw, "image data"));
+        byte[]? rgba = TextureCodec.DecodeRgba(TextureCodec.ARGB4444, width, height, data);
+        Assert.NotNull(rgba);
+
+        int offset = (125 * width + 512) * 4;
+        Assert.Equal(new byte[] { 238, 170, 85, 255 }, rgba![offset..(offset + 4)]);
+    }
+
     [SkippableTheory]
     [InlineData("angry-bots.unity3d")]
     [InlineData("lego-star-wars-yoda-chronicles.unity3d")]
@@ -513,10 +647,7 @@ public class LoaderGapTests
             && !(angryBots && (w.Contains("built-in class 164 ", StringComparison.Ordinal)
                                || w.Contains("built-in class 168 ", StringComparison.Ordinal)
                                || w.Contains("built-in class 170 ", StringComparison.Ordinal))));
-        // Texture2D format 2 (ARGB4444) textures in angry-bots' file level0 have the same story: their size is
-        // known to TextureCodec but no decode path exists yet; also tracked in #104, also angry-bots only.
-        Assert.DoesNotContain(loader.Warnings, w => w.Contains("is not decoded", StringComparison.Ordinal)
-            && !(angryBots && w.Contains("Texture2D format 2 ", StringComparison.Ordinal)));
+        Assert.DoesNotContain(loader.Warnings, w => w.Contains("is not decoded", StringComparison.Ordinal));
         Assert.DoesNotContain(loader.Warnings, w => w.Contains("external '", StringComparison.Ordinal));
         Assert.DoesNotContain(loader.Warnings, w => w.Contains("mesh", StringComparison.Ordinal));
     }

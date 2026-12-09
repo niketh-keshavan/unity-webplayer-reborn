@@ -579,10 +579,9 @@ A Unity 3.5 single-scene build may ship its only scene under the player build na
 `[verify]`: whether other builders use the same naming, and whether the header count always
 includes `mainData`, needs more samples.
 
-Legacy Unity 2.x bundles can carry a `mainData` that the current reader rejects: `shadows.unity3d`
-(2.0.2f2) stores a SerializedFile version 5 (below the supported 6 to 22), and
-`ff__big__beta...main.unity3d` (2.5.5b4) has a layout that fails the type-table parse. The
-loader reports these as unreadable level payloads instead of a bare "no levels" error.
+When a bundle's `mainData` is unreadable (corrupt or outside supported SerializedFile versions 5 to 22),
+the loader reports the parse failure instead of a bare "no levels" error. Legacy Unity 2.x bundles
+(`shadows.unity3d` 2.0.2f2 v5, `ff__big__beta...main.unity3d` 2.5.5b4 v7) are now supported (section 9b).
 
 The directory listing (section 2.5 or 4.3) is the source of truth for a given
 bundle. Do not infer contents from these names alone.
@@ -594,9 +593,8 @@ bundle. Do not infer contents from these names alone.
 Nodes flagged as serialized files (`0x04`, `[verify]`) hold Unity's
 SerializedFile format, read by `src/Uwp.Formats/Serialized/`. The reader
 handles format versions 5 to 22, legacy recursive and blob type trees, object
-tables, and externals. Versions 6, 7, 8 and 9 are checked against real bundles;
-version 5 is checked for metadata and object-table layout only (GameObject
-payloads still fail in #93); newer versions are written from documentation and still need samples.
+tables, and externals. Versions 5, 6, 7, 8 and 9 are checked against real bundles;
+newer versions are written from documentation and still need samples.
 
 All files seen so far carry type trees. If a sample without type trees turns
 up, its layout will need a per-version type database. AssetRipper has the most
@@ -619,10 +617,17 @@ testdata bundles (424,040 packed values in 4.x bundles):
 - Alpha is the top byte (bits 24 to 31). All 169 TextMesh colours in the 4.x bundles have `0xFF` there. The low
   byte is `0xFF` in only 46% of them, so alpha is not the low byte. Translucent values carry their alpha on top too:
   `0x5affffff` is white at about 35% (a ParticleSystem-class colour), `0x5c000000` is black at about 36%.
-- Red and blue order is `[verify]`. The data does not settle it. The shim takes red from the low byte, which is the
-  little-endian order of the memory bytes r, g, b, a. The other reading gives the Colossal Catastrophe menu colour
-  `0xFF31C0FD` as (49, 192, 253) instead of (253, 192, 49). The first is the more usual gold label colour, but that
-  is a judgement, not a measurement. Confirm against a 4.x game that reads the colour back.
+- Red is the low byte (bits 0 to 7), green is bits 8 to 15, and blue is bits 16 to 23 — matching the little-endian
+  memory order `r, g, b, a`. Confirmed on two 4.x little-endian bundles:
+  - *A Dance of Fire and Ice* (`ADanceofFireAndIce.unity3d`, Unity 4.5.2f1, format 9, `mainData`): `PlanetRed`
+    (`TrailRenderer`, class 96, PathId 205) has `m_Colors.m_Color[0] = 0x6D0000FF` (raw LE bytes `FF 00 00 6D`) and
+    `m_Color[1..3] = 0x750000FF` (`FF 00 00 75`) → `(255, 0, 0, 109/117)`; `PlanetBlue` (`TrailRenderer`, class 96,
+    PathId 206) has `m_Colors.m_Color[0] = 0x6DFF0000` (raw LE bytes `00 00 FF 6D`) and `m_Color[1] = 0x75FF0000`
+    (`00 00 FF 75`) → `(0, 0, 255, 109/117)`.
+  - *Colossal Catastrophe* (`Release.unity3d`, Unity 4.5.3f3, `mainData`): `Fire` (`ParticleSystem`, class 198,
+    PathId 1980) `ColorModule.gradient.maxGradient` keys are `0x0074F5FF` `(255, 245, 116, 0)` (pale yellow),
+    `0xFF006FFF` `(255, 111, 0, 255)` (fiery orange), and `0x000000FF` `(255, 0, 0, 0)` (red). This also confirms
+    the Colossal Catastrophe menu label `0xFF31C0FD` decodes to `(253, 192, 49, 255)` (gold).
 - Other unknown colour shapes are reported as loader warnings (`ValueBinder.Set`), not skipped silently.
 
 ---
@@ -676,11 +681,24 @@ with zero slack, otherwise falling back to reading `unityVersion`.
 
 **Targets.** targetPlatform is v8 or later, and bigIdEnabled is v7 to v13 (both unchanged).
 
-**Open, not a format-layout question.** Shadows (v5) parses fully, but 68 of its 80 GameObject payloads
-fail to decode ("Unexpected end of stream while aligning"). Transforms, PlayerSettings and turner
-(v7) decode without errors. Checked and ruled out: removing the post-string pad makes it worse, and skipping the root-node
-alignment changes nothing. The remaining cause is in the v5 GameObject tree or
-its field encodings. Tracked in issue #93.
+**String alignment in v5 vs v6+ (issue #93).** Format 5 (Unity 2.0.2f2) does not use `kAlignBytesFlag`
+(`0x4000`) on any node (0 of all TypeTree nodes in `shadows.unity3d` `mainData` and `sharedassets-1.assets`
+set `0x4000`), and strings are **not** 4-byte padded after their character array:
+
+- `mainData` `GameObject` (classId 1, PathId 82, 53 bytes): `m_Component` (28 bytes) + `UInt8 m_IsActive`
+  (1) + `UInt32 m_Layer` (4) + `UInt16 m_Tag` (2) + `string m_Name` (`00 00 00 0e "UIInstructions"`, 18
+  bytes, `meta=0x0` / `Array meta=0x1`) = 53 bytes (`53 % 4 == 1`), no trailing pad. An unconditional
+  4-byte align after `string` threw `"Unexpected end of stream while aligning."` on the 68 of 80
+  GameObjects whose payload size was not a multiple of 4.
+- `mainData` `PlayerSettings` (classId 129, PathId 1, 78 bytes): `companyName` (`00 00 00 12 "Unity Technologies"`,
+  22 bytes, `22 % 4 == 2`) is followed immediately at offset 22 by `productName` (`00 00 00 0b "Shadow Demo"`,
+  15 bytes, ending at offset 37, `37 % 4 == 1`), followed immediately by `defaultScreenWidth` (`00 00 04 00`).
+- From format 6 onward (confirmed across v6, v7, v8, and v9 samples in `testdata/`, including 2.1.0f5 v6,
+  2.5.1f5 v6, 2.5.5b4 v7, 2.6.1f3 v6, 3.4.1f5 v8, and 4.3.4f1 v9), Unity sets `0x4000` on every `string`'s
+  `Array` child (`meta=0x4001` / `0x4801`).
+  Therefore `TypeTreeDeserializer` must not hardcode a 4-byte align for `string` and instead let the
+  normal `MetaFlag & 0x4000` rule govern alignment. With that fix, all 393 objects in `shadows` `mainData`
+  and all 143 objects in `sharedassets-1.assets` decode with exact byte consumption (0 errors, 0 under-reads).
 
 ### 9d. Legacy ParticleAnimator TypeTree (class 12)
 
@@ -701,7 +719,7 @@ serialized names. Field order after the `m_GameObject` PPtr:
 | `stopSimulation` | bool | not in the shim |
 | `autodestruct` | bool | `autodestruct` |
 
-The packed `rgba` decoding and its red/blue `[verify]` are described in section 9c. Simulation is not implemented.
+The packed `rgba` decoding is described in section 9c. Simulation is not implemented.
 
 ---
 

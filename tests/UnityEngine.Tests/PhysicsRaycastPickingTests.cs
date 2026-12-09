@@ -1,8 +1,50 @@
+using System;
 using System.Collections.Generic;
+using Uwp.Backend.Bepu;
 using Xunit;
 
 namespace UnityEngine.Tests
 {
+    /// <summary>Installs a physics backend for one test and restores the previous one on dispose.
+    /// "kinematic" is the shim's built-in query backend; "bepu" is the BepuPhysics v2 backend.
+    /// The physics tests are parameterized over both, so one set of assertions covers each backend.</summary>
+    internal sealed class PhysicsBackendScope : IDisposable
+    {
+        private readonly IPhysicsBackend _previous;
+
+        private PhysicsBackendScope(IPhysicsBackend previous)
+        {
+            _previous = previous;
+        }
+
+        public static PhysicsBackendScope Use(string name)
+        {
+            IPhysicsBackend previous = PhysicsRuntime.Backend;
+            // Each parameterized run builds its scene at the same coordinates, so drop the colliders and
+            // rigidbodies registered by earlier runs. Otherwise they answer the queries too.
+            PhysicsRegistry.Colliders.Clear();
+            PhysicsRegistry.Rigidbodies.Clear();
+            switch (name)
+            {
+                case "kinematic":
+                    PhysicsRuntime.Backend = new KinematicPhysicsBackend();
+                    break;
+                case "bepu":
+                    BepuPhysicsInstaller.Install();
+                    break;
+                default:
+                    throw new ArgumentException("unknown physics backend: " + name, nameof(name));
+            }
+            return new PhysicsBackendScope(previous);
+        }
+
+        public void Dispose()
+        {
+            (PhysicsRuntime.Backend as IDisposable)?.Dispose();
+            PhysicsRuntime.Backend = _previous;
+        }
+    }
+
     public class PhysicsRaycastPickingTests
     {
         private sealed class MouseRecorder : MonoBehaviour
@@ -18,9 +60,12 @@ namespace UnityEngine.Tests
             private void OnMouseUpAsButton() => Events.Add("UpAsButton");
         }
 
-        [Fact]
-        public void BoxCollider_RotatedAndScaled_RaycastHitsWithTransformedNormal()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void BoxCollider_RotatedAndScaled_RaycastHitsWithTransformedNormal(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             var go = new GameObject("rotBox");
             go.transform.position = new Vector3(20000f, 0f, 0f);
             go.transform.rotation = Quaternion.Euler(0f, 45f, 0f);
@@ -38,9 +83,12 @@ namespace UnityEngine.Tests
             Assert.InRange(System.Math.Abs(hit.normal.z), 0.69f, 0.72f);
         }
 
-        [Fact]
-        public void SphereCollider_Scaled_RaycastHitsAtScaledRadius()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void SphereCollider_Scaled_RaycastHitsAtScaledRadius(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             var go = new GameObject("scaledSphere");
             go.transform.position = new Vector3(20100f, 0f, 0f);
             go.transform.localScale = new Vector3(1f, 3f, 1f);
@@ -53,9 +101,12 @@ namespace UnityEngine.Tests
             Assert.False(Physics.Raycast(new Vector3(20090f, 3.5f, 0f), Vector3.right, ref hit, 50f));
         }
 
-        [Fact]
-        public void MeshCollider_HitsClosestTriangle_AndCullsBackface()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MeshCollider_HitsClosestTriangle_AndCullsBackface(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             var go = new GameObject("meshObj");
             go.transform.position = new Vector3(20200f, 0f, 0f);
             var mc = go.AddComponent<MeshCollider>();
@@ -99,9 +150,12 @@ namespace UnityEngine.Tests
             Assert.False(Physics.Raycast(new Vector3(20190f, 5f, 0f), Vector3.right, ref hit, 50f));
         }
 
-        [Fact]
-        public void Raycast_RespectsActiveInHierarchy_AndQueriesHitTriggers()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void Raycast_RespectsActiveInHierarchy_AndQueriesHitTriggers(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             var go = new GameObject("inactiveBox");
             go.transform.position = new Vector3(20300f, 0f, 0f);
             var box = go.AddComponent<BoxCollider>();
@@ -126,9 +180,12 @@ namespace UnityEngine.Tests
             }
         }
 
-        [Fact]
-        public void MousePicking_DispatchesEnterOverDownDragUpAndExit()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MousePicking_DispatchesEnterOverDownDragUpAndExit(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             MousePicking.Reset();
 
             var camGo = new GameObject("cam");
@@ -179,9 +236,12 @@ namespace UnityEngine.Tests
             return mesh;
         }
 
-        [Fact]
-        public void MeshCollider_NullMesh_IsNeverHitNorOverlapped()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MeshCollider_NullMesh_IsNeverHitNorOverlapped(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             var go = new GameObject("nullMesh");
             go.transform.position = new Vector3(20500f, 0f, 0f);
             go.transform.localScale = new Vector3(4f, 4f, 4f);
@@ -192,9 +252,12 @@ namespace UnityEngine.Tests
             Assert.False(Physics.CheckSphere(new Vector3(20500f, 0f, 0f), 1f));
         }
 
-        [Fact]
-        public void MeshCollider_RotatedAndNonUniformlyScaled_NormalUsesInverseTranspose()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MeshCollider_RotatedAndNonUniformlyScaled_NormalUsesInverseTranspose(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             // Oblique triangle in the local plane x + z = -1. Scale (2,1,1) makes the normal tilt
             // toward -X by inverse-transpose, not the plain rotated geometric normal.
             var go = new GameObject("rotNonUniformMesh");
@@ -227,9 +290,12 @@ namespace UnityEngine.Tests
             Assert.InRange(hit.normal.y, -0.001f, 0.001f);
         }
 
-        [Fact]
-        public void MeshCollider_MirroredScale_HitsWorldFrontFace()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MeshCollider_MirroredScale_HitsWorldFrontFace(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             // Negative X scale mirrors the mesh: the local back face becomes the world front face.
             var go = new GameObject("mirroredMesh");
             go.transform.position = new Vector3(20700f, 0f, 0f);
@@ -244,9 +310,12 @@ namespace UnityEngine.Tests
             Assert.InRange(hit.normal.x, -1.001f, -0.999f); // faces the ray origin
         }
 
-        [Fact]
-        public void MeshCollider_HitsTrianglesInEverySubmesh()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MeshCollider_HitsTrianglesInEverySubmesh(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             var go = new GameObject("submeshObj");
             go.transform.position = new Vector3(20800f, 0f, 0f);
             var mc = go.AddComponent<MeshCollider>();
@@ -262,9 +331,12 @@ namespace UnityEngine.Tests
 
         // ---- filtering ----------------------------------------------------------
 
-        [Fact]
-        public void Raycast_RespectsMaxDistanceAndLayerMask()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void Raycast_RespectsMaxDistanceAndLayerMask(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             var go = new GameObject("filteredBox");
             go.transform.position = new Vector3(20900f, 0f, 0f);
             go.layer = 5;
@@ -280,9 +352,12 @@ namespace UnityEngine.Tests
             Assert.True(Physics.Raycast(origin, Vector3.right, ref hit, 50f, 1 << 5));
         }
 
-        [Fact]
-        public void Raycast_IgnoreRaycastLayer_HitByAllLayersOnly()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void Raycast_IgnoreRaycastLayer_HitByAllLayersOnly(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             var go = new GameObject("ignoreRaycastBox");
             go.transform.position = new Vector3(20950f, 0f, 0f);
             go.layer = 2; // Ignore Raycast
@@ -318,9 +393,12 @@ namespace UnityEngine.Tests
         private static readonly Vector3 CenterScreen = new Vector3(400f, 300f, 0f);
         private static readonly Vector3 MissScreen = new Vector3(0f, 0f, 0f);
 
-        [Fact]
-        public void MousePicking_HoverSwitch_ExitsOldAndEntersNew()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MousePicking_HoverSwitch_ExitsOldAndEntersNew(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             MousePicking.Reset();
             Camera cam = MakePickingCamera(new Vector3(21000f, 0f, -10f));
             GameObject a = MakePickingTarget(new Vector3(21000f, 0f, 0f), new Vector3(4f, 4f, 4f));
@@ -338,9 +416,12 @@ namespace UnityEngine.Tests
             MousePicking.Reset();
         }
 
-        [Fact]
-        public void MousePicking_DragOffRelease_FiresUpWithoutUpAsButton()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MousePicking_DragOffRelease_FiresUpWithoutUpAsButton(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             MousePicking.Reset();
             Camera cam = MakePickingCamera(new Vector3(21100f, 0f, -10f));
             GameObject t = MakePickingTarget(new Vector3(21100f, 0f, 0f), new Vector3(4f, 4f, 4f));
@@ -357,9 +438,12 @@ namespace UnityEngine.Tests
             MousePicking.Reset();
         }
 
-        [Fact]
-        public void MousePicking_NullOrDisabledCamera_PicksNothing()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MousePicking_NullOrDisabledCamera_PicksNothing(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             MousePicking.Reset();
             Camera cam = MakePickingCamera(new Vector3(21200f, 0f, -10f));
             GameObject t = MakePickingTarget(new Vector3(21200f, 0f, 0f), new Vector3(4f, 4f, 4f));
@@ -375,9 +459,12 @@ namespace UnityEngine.Tests
             MousePicking.Reset();
         }
 
-        [Fact]
-        public void MousePicking_IgnoreRaycastLayer_NotPicked()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MousePicking_IgnoreRaycastLayer_NotPicked(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             MousePicking.Reset();
             Camera cam = MakePickingCamera(new Vector3(21300f, 0f, -10f));
             GameObject t = MakePickingTarget(new Vector3(21300f, 0f, 0f), new Vector3(4f, 4f, 4f), layer: 2);
@@ -391,9 +478,12 @@ namespace UnityEngine.Tests
             MousePicking.Reset();
         }
 
-        [Fact]
-        public void MousePicking_CullingMaskExcludesLayer_NotPicked()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MousePicking_CullingMaskExcludesLayer_NotPicked(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             MousePicking.Reset();
             Camera cam = MakePickingCamera(new Vector3(21400f, 0f, -10f));
             cam.cullingMask = ~(1 << 5);
@@ -409,9 +499,12 @@ namespace UnityEngine.Tests
             MousePicking.Reset();
         }
 
-        [Fact]
-        public void MousePicking_DisabledCollider_MidDrag_NoDragOrUp()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MousePicking_DisabledCollider_MidDrag_NoDragOrUp(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             MousePicking.Reset();
             Camera cam = MakePickingCamera(new Vector3(21500f, 0f, -10f));
             GameObject t = MakePickingTarget(new Vector3(21500f, 0f, 0f), new Vector3(4f, 4f, 4f));
@@ -427,9 +520,12 @@ namespace UnityEngine.Tests
             MousePicking.Reset();
         }
 
-        [Fact]
-        public void MousePicking_DestroyedCollider_MidDrag_NoDragOrUp()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void MousePicking_DestroyedCollider_MidDrag_NoDragOrUp(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             MousePicking.Reset();
             Camera cam = MakePickingCamera(new Vector3(21600f, 0f, -10f));
             GameObject t = MakePickingTarget(new Vector3(21600f, 0f, 0f), new Vector3(4f, 4f, 4f));

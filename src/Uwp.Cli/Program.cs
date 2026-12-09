@@ -87,7 +87,8 @@ public static class CliApp
         writer.WriteLine("  uwp api-audit <bundle.unity3d> [--json] [--markdown <path>]");
         writer.WriteLine("  uwp dump-scene <bundle.unity3d> [--json] [--file <entryName>]");
         writer.WriteLine("  uwp shim-check <bundle.unity3d> [--json]");
-        writer.WriteLine("  uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--verbose]");
+        writer.WriteLine("  uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--verbose]");
+        writer.WriteLine("      --physics bepu|kinematic (play, screenshot, run-headless): BepuPhysics v2 is the default; kinematic keeps the shim's built-in queries.");
         writer.WriteLine("  uwp play <bundle.unity3d> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--verbose]");
         writer.WriteLine("  uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--level N] [--width W] [--height H] [--fps N] [--verbose]");
         writer.WriteLine("  uwp --help, -h");

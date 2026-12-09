@@ -31,7 +31,13 @@ namespace UnityEngine
         public float mass
         {
             get { return _mass; }
-            set { _mass = value > 0f ? value : 0.00001f; }
+            set
+            {
+                float m = value > 0f ? value : 0.00001f;
+                if (m == _mass) return;
+                _mass = m;
+                PhysicsRegistry.Touch(); // mirrors update inertia
+            }
         }
 
         public float drag
@@ -55,7 +61,15 @@ namespace UnityEngine
         public bool isKinematic
         {
             get { return _isKinematic; }
-            set { _isKinematic = value; if (value) _velocity = Vector3.zero; }
+            set
+            {
+                if (_isKinematic != value)
+                {
+                    _isKinematic = value;
+                    if (value) _velocity = Vector3.zero;
+                    PhysicsRegistry.Touch(); // mirrors rebuild: body <-> static/kinematic kind changes
+                }
+            }
         }
 
         public bool freezeRotation
@@ -63,15 +77,24 @@ namespace UnityEngine
             get { return (_constraints & RigidbodyConstraints.FreezeRotation) == RigidbodyConstraints.FreezeRotation; }
             set
             {
-                if (value) _constraints |= RigidbodyConstraints.FreezeRotation;
-                else _constraints &= ~RigidbodyConstraints.FreezeRotation;
+                RigidbodyConstraints updated = value
+                    ? _constraints | RigidbodyConstraints.FreezeRotation
+                    : _constraints & ~RigidbodyConstraints.FreezeRotation;
+                if (_constraints == updated) return;
+                _constraints = updated;
+                PhysicsRegistry.Touch();
             }
         }
 
         public RigidbodyConstraints constraints
         {
             get { return _constraints; }
-            set { _constraints = value; }
+            set
+            {
+                if (_constraints == value) return;
+                _constraints = value;
+                PhysicsRegistry.Touch(); // mirrors update frozen axes
+            }
         }
 
         public Vector3 velocity
@@ -248,6 +271,41 @@ namespace UnityEngine
                 transform.position = position + _velocity * dt;
             }
             ClearPending();
+        }
+
+        /// <summary>Bepu backend, dynamic bodies: applies gravity, queued forces/accelerations, drag and
+        /// constraints to the rigidbody's velocity before the solver runs, then clears the queue. Same
+        /// arithmetic as Integrate, minus the position update (the solver moves the body).
+        /// Drag uses Unity's v *= 1/(1+drag*dt) form, applied after the gravity/force impulse.</summary>
+        internal void PrepareSimulatedVelocity(float dt, Vector3 gravity)
+        {
+            if (_isKinematic || _sleeping) { ClearPending(); return; }
+
+            Vector3 g = _useGravity ? gravity : Vector3.zero;
+            Vector3 accel = g + _pendingAcceleration + _pendingForce / _mass;
+            Vector3 v = _velocity + accel * dt;
+            v = v / (1f + _drag * dt);
+            _velocity = ApplyPositionConstraints(v);
+
+            Vector3 w = _angularVelocity + (_pendingTorque / _mass) * dt;
+            w = w / (1f + _angularDrag * dt);
+            _angularVelocity = ApplyRotationConstraints(w);
+            ClearPending();
+        }
+
+        /// <summary>Bepu backend: writes the solver's result back without waking or otherwise touching the body.</summary>
+        internal void SetSimulatedVelocity(Vector3 linear, Vector3 angular)
+        {
+            _velocity = ApplyPositionConstraints(linear);
+            _angularVelocity = ApplyRotationConstraints(angular);
+        }
+
+        private Vector3 ApplyRotationConstraints(Vector3 w)
+        {
+            if ((_constraints & RigidbodyConstraints.FreezeRotationX) != 0) w.x = 0f;
+            if ((_constraints & RigidbodyConstraints.FreezeRotationY) != 0) w.y = 0f;
+            if ((_constraints & RigidbodyConstraints.FreezeRotationZ) != 0) w.z = 0f;
+            return w;
         }
 
         private void ClearPending()

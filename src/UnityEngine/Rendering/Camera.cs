@@ -37,9 +37,24 @@ namespace UnityEngine
             lock (Registry) Registry.Add(this);
         }
 
+        /// <summary>
+        /// Instantiate copies a camera with MemberwiseClone, which skips the constructor. The copy joins the
+        /// registry here so Camera.main and Camera.allCameras see it.
+        /// </summary>
+        internal override Object CreateClone()
+        {
+            var copy = (Camera)base.CreateClone();
+            lock (Registry) Registry.Add(copy);
+            return copy;
+        }
+
         // ---- static accessors ----
 
-        /// <summary>The first active, enabled camera tagged "MainCamera", else the first active, enabled camera.</summary>
+        /// <summary>
+        /// The first active, enabled camera tagged "MainCamera", else the first active, enabled camera.
+        /// Unity's documented result is null when no enabled camera carries the tag. The fallback is kept
+        /// because the loop tests depend on it; it has not been checked against the engine.
+        /// </summary>
         public static Camera main
         {
             get
@@ -49,7 +64,8 @@ namespace UnityEngine
                 {
                     foreach (Camera c in Registry)
                     {
-                        // Destroyed cameras stay in Registry (nothing unregisters them), so skip them here.
+                        // ObjectLifetime removes a camera from Registry when it is destroyed, so the registry holds
+                        // only live cameras. The check stays as a cheap backstop.
                         if (c.m_IsDestroyed || !c.isActiveAndEnabled) continue;
                         if (c.gameObject != null && c.gameObject.tag == "MainCamera") return c;
                         if (fallback == null) fallback = c;
@@ -414,9 +430,19 @@ namespace UnityEngine
             return m;
         }
 
+        /// <summary>
+        /// Called when the camera is destroyed. Matches by reference: Object.Equals treats a destroyed object as
+        /// null, so List.Remove would not find the camera once m_IsDestroyed is set. Idempotent.
+        /// </summary>
         internal static void Unregister(Camera camera)
         {
-            lock (Registry) Registry.Remove(camera);
+            lock (Registry) Registry.RemoveAll(c => ReferenceEquals(c, camera));
+        }
+
+        /// <summary>Number of cameras held by the registry (live ones only; destroyed cameras are removed). For tests.</summary>
+        internal static int RegistryCount
+        {
+            get { lock (Registry) return Registry.Count; }
         }
     }
 

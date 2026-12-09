@@ -19,13 +19,13 @@ namespace UnityEngine
         public bool enabled
         {
             get { return _enabled; }
-            set { _enabled = value; }
+            set { if (_enabled != value) { _enabled = value; PhysicsRegistry.Touch(); } }
         }
 
         public bool isTrigger
         {
             get { return _isTrigger; }
-            set { _isTrigger = value; }
+            set { if (_isTrigger != value) { _isTrigger = value; PhysicsRegistry.Touch(); } }
         }
 
         public PhysicMaterial material
@@ -40,9 +40,20 @@ namespace UnityEngine
             set { _sharedMaterial = value; }
         }
 
+        /// <summary>The Rigidbody on this collider's GameObject, or the nearest one on an ancestor.
+        /// [verify] whether Unity skips a disabled/inactive Rigidbody on the way up; this shim has no
+        /// Rigidbody enabled state, so it returns the nearest one regardless.</summary>
         public Rigidbody attachedRigidbody
         {
-            get { return GetComponent<Rigidbody>(); }
+            get
+            {
+                for (Transform t = transform; (object)t != null; t = t.parent)
+                {
+                    Rigidbody rb = t.GetComponent<Rigidbody>();
+                    if (rb != null) return rb;
+                }
+                return null;
+            }
         }
 
         /// <summary>World-space axis-aligned bounds of the shape.</summary>
@@ -142,13 +153,13 @@ namespace UnityEngine
         public Vector3 center
         {
             get { return _center; }
-            set { _center = value; }
+            set { if (_center != value) { _center = value; PhysicsRegistry.Touch(); } }
         }
 
         public Vector3 size
         {
             get { return _size; }
-            set { _size = value; }
+            set { if (_size != value) { _size = value; PhysicsRegistry.Touch(); } }
         }
 
         internal override WorldShape GetWorldShape()
@@ -172,13 +183,13 @@ namespace UnityEngine
         public Vector3 center
         {
             get { return _center; }
-            set { _center = value; }
+            set { if (_center != value) { _center = value; PhysicsRegistry.Touch(); } }
         }
 
         public float radius
         {
             get { return _radius; }
-            set { _radius = value; }
+            set { if (_radius != value) { _radius = value; PhysicsRegistry.Touch(); } }
         }
 
         internal override WorldShape GetWorldShape()
@@ -208,19 +219,19 @@ namespace UnityEngine
         public float radius
         {
             get { return _radius; }
-            set { _radius = value; }
+            set { if (_radius != value) { _radius = value; PhysicsRegistry.Touch(); } }
         }
 
         public float height
         {
             get { return _height; }
-            set { _height = value; }
+            set { if (_height != value) { _height = value; PhysicsRegistry.Touch(); } }
         }
 
         public int direction
         {
             get { return _direction; }
-            set { _direction = value; }
+            set { if (_direction != value) { _direction = value; PhysicsRegistry.Touch(); } }
         }
 
         internal override WorldShape GetWorldShape()
@@ -258,13 +269,13 @@ namespace UnityEngine
         public Mesh sharedMesh
         {
             get { return _sharedMesh; }
-            set { _sharedMesh = value; }
+            set { if (_sharedMesh != value) { _sharedMesh = value; PhysicsRegistry.Touch(); } }
         }
 
         public bool convex
         {
             get { return _convex; }
-            set { _convex = value; }
+            set { if (_convex != value) { _convex = value; PhysicsRegistry.Touch(); } }
         }
     }
 }

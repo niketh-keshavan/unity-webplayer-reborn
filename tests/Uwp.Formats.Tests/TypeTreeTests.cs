@@ -144,18 +144,95 @@ public class TypeTreeTests
         {
             N("S", "root", 0),
             N("string", "s", 1),
-            N("Array", "Array", 2, typeFlags: 1),
+            N("Array", "Array", 2, typeFlags: 1, meta: AlignFlag),
             N("int", "size", 3),
             N("char", "data", 3),
             N("int", "n", 1),
         });
-        // length 2 ("hi"), two pad bytes to reach a 4-byte boundary, then the int.
+        // length 2 ("hi"), two pad bytes to reach a 4-byte boundary (Array has AlignFlag 0x4000), then the int.
         using var r = Reader(I32(2), Encoding.ASCII.GetBytes("hi"), Pad(2), I32(0x12345678));
 
         var obj = Assert.IsType<TypeTreeObject>(TypeTreeDeserializer.Read(tree, r));
 
         Assert.Equal("hi", obj["s"]);
         Assert.Equal(0x12345678, obj["n"]);
+    }
+
+    [Fact]
+    public void String_WithoutAlignFlag_DoesNotPad()
+    {
+        // SerializedFile v5 (Unity 2.0) omits AlignFlag (0x4000) and stores strings without 4-byte padding.
+        var tree = new TypeTree(new[]
+        {
+            N("PlayerSettings", "Base", 0),
+            N("string", "companyName", 1, meta: 0x800),
+            N("Array", "Array", 2, typeFlags: 1, meta: 0x801),
+            N("SInt32", "size", 3, meta: 0x801),
+            N("char", "data", 3, meta: 0x801),
+            N("string", "productName", 1, meta: 0x800),
+            N("Array", "Array", 2, typeFlags: 1, meta: 0x801),
+            N("SInt32", "size", 3, meta: 0x801),
+            N("char", "data", 3, meta: 0x801),
+            N("int", "defaultScreenWidth", 1, meta: 0x800),
+        });
+        // 4 + 18 = 22 (mod 4 = 2), followed immediately by 4 + 11 = 15 -> 37 (mod 4 = 1), followed by int32 = 41 bytes.
+        using var r = Reader(
+            I32(18), Encoding.ASCII.GetBytes("Unity Technologies"),
+            I32(11), Encoding.ASCII.GetBytes("Shadow Demo"),
+            I32(1024));
+
+        var obj = Assert.IsType<TypeTreeObject>(TypeTreeDeserializer.Read(tree, r));
+
+        Assert.Equal("Unity Technologies", obj["companyName"]);
+        Assert.Equal("Shadow Demo", obj["productName"]);
+        Assert.Equal(1024, obj["defaultScreenWidth"]);
+        Assert.Equal(r.Length, r.Position);
+    }
+
+    [Fact]
+    public void GameObject_V5Layout_UnalignedTrailingName_ReadsExactBytes()
+    {
+        // Exact Unity 2.0.2f2 (SerializedFile v5) GameObject TypeTree (issue #93):
+        // m_Name is the final field and neither string nor Array sets AlignFlag (0x4000).
+        var tree = new TypeTree(new[]
+        {
+            N("GameObject", "Base", 0, meta: 0x0, size: -1),
+            N("vector", "m_Component", 1, meta: 0x61, size: -1),
+            N("Array", "Array", 2, typeFlags: 1, meta: 0x61, size: -1),
+            N("SInt32", "size", 3, meta: 0x61, size: 4),
+            N("pair", "data", 3, meta: 0x61, size: 12),
+            N("SInt32", "first", 4, meta: 0x61, size: 4),
+            N("PPtr<Component>", "second", 4, meta: 0x61, size: 8),
+            N("SInt32", "m_FileID", 5, meta: 0x61, size: 4),
+            N("SInt32", "m_PathID", 5, meta: 0x61, size: 4),
+            N("UInt8", "m_IsActive", 1, meta: 0x1, size: 1),
+            N("UInt32", "m_Layer", 1, meta: 0x0, size: 4),
+            N("UInt16", "m_Tag", 1, meta: 0x0, size: 2),
+            N("string", "m_Name", 1, meta: 0x0, size: -1),
+            N("Array", "Array", 2, typeFlags: 1, meta: 0x1, size: -1),
+            N("SInt32", "size", 3, meta: 0x1, size: 4),
+            N("char", "data", 3, meta: 0x1, size: 1),
+        });
+        // 4 + 2*12 + 1 + 4 + 2 + 4 + 14 = 53 bytes (53 % 4 == 1); no trailing padding.
+        using var r = Reader(
+            I32(2),
+            I32(4), I32(0), I32(0x53),
+            I32(0x84), I32(0), I32(0x1a),
+            new byte[] { 1 },
+            U32(0),
+            U16(0),
+            I32(14), Encoding.ASCII.GetBytes("UIInstructions"));
+
+        var obj = Assert.IsType<TypeTreeObject>(TypeTreeDeserializer.Read(tree, r));
+
+        Assert.Equal("UIInstructions", obj["m_Name"]);
+        Assert.Equal((byte)1, obj["m_IsActive"]);
+        Assert.Equal(0u, obj["m_Layer"]);
+        Assert.Equal((ushort)0, obj["m_Tag"]);
+        var components = Assert.IsType<List<object?>>(obj["m_Component"]);
+        Assert.Equal(2, components.Count);
+        Assert.Equal(53, r.Position);
+        Assert.Equal(r.Length, r.Position);
     }
 
     [Fact]

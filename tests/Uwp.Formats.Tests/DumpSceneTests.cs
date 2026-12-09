@@ -277,7 +277,9 @@ internal static class SceneFileFixture
     private const uint Version = 17;
     private const int ClassMonoBehaviour = 114;
 
-    private sealed record TreeNode(string Type, string Name, int Level, int ByteSize = -1, int TypeFlags = 0);
+    private const int AlignFlag = 0x4000;
+
+    private sealed record TreeNode(string Type, string Name, int Level, int ByteSize = -1, int TypeFlags = 0, int MetaFlag = 0);
 
     private sealed record TypeDef(int ClassId, IReadOnlyList<TreeNode>? Tree);
 
@@ -296,7 +298,7 @@ internal static class SceneFileFixture
         new("SInt64", "m_PathID", 5, 8),
         new("int", "m_Layer", 1, 4),
         new("string", "m_Name", 1),
-        new("Array", "Array", 2, -1, 1),
+        new("Array", "Array", 2, -1, 1, AlignFlag),
         new("int", "size", 3, 4),
         new("char", "data", 3, 1),
         new("int", "m_Tag", 1, 4),
@@ -535,7 +537,7 @@ internal static class SceneFileFixture
             m.U32(nameOff);
             m.I32(node.ByteSize);
             m.I32(i);                 // index
-            m.I32(0);                 // meta flag
+            m.I32(node.MetaFlag);     // meta flag
         }
 
         m.Bytes(buffer.ToArray());

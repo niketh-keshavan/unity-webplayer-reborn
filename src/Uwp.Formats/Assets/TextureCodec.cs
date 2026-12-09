@@ -21,7 +21,7 @@ public static class TextureCodec
     public const int BGRA32 = 14;
 
     /// <summary>True when <see cref="DecodeRgba"/> understands the format.</summary>
-    public static bool IsSupported(int format) => format is Alpha8 or RGB24 or RGBA32 or ARGB32 or RGB565 or DXT1 or DXT5 or BGRA32;
+    public static bool IsSupported(int format) => format is Alpha8 or ARGB4444 or RGB24 or RGBA32 or ARGB32 or RGB565 or DXT1 or DXT5 or BGRA32;
 
     /// <summary>True for the block-compressed formats the renderer can upload directly.</summary>
     public static bool IsBlockCompressed(int format) => format is DXT1 or DXT5;
@@ -53,6 +53,7 @@ public static class TextureCodec
     {
         int need = LevelByteSize(format, width, height);
         long rgbaLen = (long)width * height * 4;
+        // Bounding rgbaLen by Array.MaxLength ensures width * height * 4 fits in int, so i * 4 indexing below cannot overflow.
         if (need <= 0 || rgbaLen <= 0 || rgbaLen > Array.MaxLength || !IsSupported(format) || data.Length < need)
         {
             return null;
@@ -68,6 +69,17 @@ public static class TextureCodec
                     rgba[i * 4 + 1] = 255;
                     rgba[i * 4 + 2] = 255;
                     rgba[i * 4 + 3] = data[i];
+                }
+
+                break;
+            case ARGB4444:
+                for (int i = 0; i < width * height; i++)
+                {
+                    int v = data[i * 2] | (data[i * 2 + 1] << 8);
+                    rgba[i * 4] = (byte)(((v >> 8) & 15) * 17);
+                    rgba[i * 4 + 1] = (byte)(((v >> 4) & 15) * 17);
+                    rgba[i * 4 + 2] = (byte)((v & 15) * 17);
+                    rgba[i * 4 + 3] = (byte)(((v >> 12) & 15) * 17);
                 }
 
                 break;
