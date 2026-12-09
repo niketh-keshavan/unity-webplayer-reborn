@@ -273,10 +273,10 @@ internal sealed class ValueBinder
     }
 
     /// <summary>
-    /// Decodes a packed ColorRGBA (4.x). Alpha is the top byte: all 169 TextMesh colours in the 4.x testdata bundles
-    /// have 0xFF there, and translucent values in other classes carry the alpha there (0x5affffff is white at 35%).
-    /// [verify] The red/blue order is not settled by the data. Red is taken from the low byte, which is the
-    /// little-endian order of the memory bytes r, g, b, a. docs/format-notes.md section 9c has the evidence.
+    /// Decodes a packed ColorRGBA (4.x). In little-endian serialized files the four bytes are stored in memory order
+    /// r, g, b, a (red in bits 0..7, green in 8..15, blue in 16..23, alpha in 24..31). Confirmed against 4.x testdata
+    /// bundles (e.g. A Dance of Fire and Ice PlanetRed/PlanetBlue trails and Colossal Catastrophe Fire particles);
+    /// see docs/format-notes.md section 9c.
     /// </summary>
     private static UE.Color PackedColor(uint bits) => new(
         (bits & 0xFF) / 255f,

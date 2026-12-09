@@ -43,27 +43,16 @@ namespace Uwp.Formats.Tests
             Assert.Contains("'BuildPlayer-village' of 1", output);
         }
 
-        [SkippableFact]
-        public void Unity2BundleWithUnreadableMainData_ReportsTheFormatProblem()
+        [SkippableTheory]
+        // Legacy Unity 2.x bundles (v5 and v7) that used to fail mainData parsing before issues #86 and #93.
+        [InlineData("unity3d.com__gallery__live-demos__players__shadows.unity3d")]
+        [InlineData("ht.cdn.turner.com__ff__big__beta-20111013__main.unity3d")]
+        public void LegacyUnity2Bundles_BootMainData(string bundle)
         {
-            (int exit, string output, string error) = Run(
-                "unity3d.com__gallery__live-demos__players__shadows.unity3d", frames: 1);
+            (int exit, string output, string error) = Run(bundle, frames: 1);
 
-            Assert.Equal(1, exit);
-            Assert.Contains("bundle has no levels", error);
-            Assert.Contains("mainData is present but is not a readable SerializedFile", error);
-            Assert.Contains("version 5", error);
-        }
-
-        [SkippableFact]
-        public void BundleWithCorruptMainData_ReportsTheParseFailure()
-        {
-            (int exit, string output, string error) = Run(
-                "ht.cdn.turner.com__ff__big__beta-20111013__main.unity3d", frames: 1);
-
-            Assert.Equal(1, exit);
-            Assert.Contains("bundle has no levels", error);
-            Assert.Contains("mainData is present but is not a readable SerializedFile", error);
+            Assert.True(exit == 0, "stderr: " + error);
+            Assert.Contains("1/1 completed", output);
         }
     }
 }

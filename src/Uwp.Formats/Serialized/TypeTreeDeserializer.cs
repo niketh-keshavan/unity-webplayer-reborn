@@ -95,10 +95,11 @@ public static class TypeTreeDeserializer
 
             if (n.Type == "string")
             {
+                // Alignment after the character array is governed by MetaFlag (0x4000) on the
+                // Array child (set in Unity v6+) or on the string node itself. SerializedFile v5
+                // (Unity 2.0) does not set 0x4000 and does not pad strings to 4 bytes.
                 object? payload = ReadNode(children[0]);
-                string text = payload is byte[] bytes ? Encoding.UTF8.GetString(bytes) : string.Empty;
-                _r.Align(4);
-                return text;
+                return payload is byte[] bytes ? Encoding.UTF8.GetString(bytes) : string.Empty;
             }
 
             if (n.Type == "map" && children.Count == 1)

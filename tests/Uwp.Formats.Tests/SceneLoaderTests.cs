@@ -371,7 +371,9 @@ internal static class ResourcesFixture
     private static readonly ImmutableArray<byte> MscorlibPublicKeyToken =
         ImmutableArray.Create<byte>(0xB7, 0x7A, 0x5C, 0x56, 0x19, 0x34, 0xE0, 0x89);
 
-    private sealed record TreeNode(string Type, string Name, int Level, int ByteSize = -1, int TypeFlags = 0);
+    private const int AlignFlag = 0x4000;
+
+    private sealed record TreeNode(string Type, string Name, int Level, int ByteSize = -1, int TypeFlags = 0, int MetaFlag = 0);
     private sealed record TypeDef(int ClassId, IReadOnlyList<TreeNode> Tree);
     private sealed record ObjDef(long PathId, int TypeIndex, byte[] Data);
 
@@ -387,7 +389,7 @@ internal static class ResourcesFixture
         new("SInt64", "m_PathID", 5, 8),
         new("int", "m_Layer", 1, 4),
         new("string", "m_Name", 1),
-        new("Array", "Array", 2, -1, 1),
+        new("Array", "Array", 2, -1, 1, AlignFlag),
         new("int", "size", 3, 4),
         new("char", "data", 3, 1),
         new("int", "m_Tag", 1, 4),
@@ -426,7 +428,7 @@ internal static class ResourcesFixture
     {
         new("Mesh", "Base", 0),
         new("string", "m_Name", 1),
-        new("Array", "Array", 2, -1, 1),
+        new("Array", "Array", 2, -1, 1, AlignFlag),
         new("int", "size", 3, 4),
         new("char", "data", 3, 1),
     };
@@ -442,7 +444,7 @@ internal static class ResourcesFixture
         new("int", "m_FileID", 2, 4),
         new("SInt64", "m_PathID", 2, 8),
         new("string", "m_Name", 1),
-        new("Array", "Array", 2, -1, 1),
+        new("Array", "Array", 2, -1, 1, AlignFlag),
         new("int", "size", 3, 4),
         new("char", "data", 3, 1),
     };
@@ -451,19 +453,19 @@ internal static class ResourcesFixture
     {
         new("MonoScript", "Base", 0),
         new("string", "m_Name", 1),
-        new("Array", "Array", 2, -1, 1),
+        new("Array", "Array", 2, -1, 1, AlignFlag),
         new("int", "size", 3, 4),
         new("char", "data", 3, 1),
         new("string", "m_ClassName", 1),
-        new("Array", "Array", 2, -1, 1),
+        new("Array", "Array", 2, -1, 1, AlignFlag),
         new("int", "size", 3, 4),
         new("char", "data", 3, 1),
         new("string", "m_Namespace", 1),
-        new("Array", "Array", 2, -1, 1),
+        new("Array", "Array", 2, -1, 1, AlignFlag),
         new("int", "size", 3, 4),
         new("char", "data", 3, 1),
         new("string", "m_AssemblyName", 1),
-        new("Array", "Array", 2, -1, 1),
+        new("Array", "Array", 2, -1, 1, AlignFlag),
         new("int", "size", 3, 4),
         new("char", "data", 3, 1),
     };
@@ -476,7 +478,7 @@ internal static class ResourcesFixture
         new("int", "size", 3, 4),
         new("pair", "data", 3),
         new("string", "first", 4),
-        new("Array", "Array", 5, -1, 1),
+        new("Array", "Array", 5, -1, 1, AlignFlag),
         new("int", "size", 6, 4),
         new("char", "data", 6, 1),
         new("PPtr<Object>", "second", 4),
@@ -761,7 +763,7 @@ internal static class ResourcesFixture
             s.U32(nameOff);
             s.I32(n.ByteSize);
             s.I32(i);
-            s.I32(0);
+            s.I32(n.MetaFlag);
         }
         s.Bytes(strings.ToArray());
     }

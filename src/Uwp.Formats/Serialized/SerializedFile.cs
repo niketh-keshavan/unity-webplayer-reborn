@@ -140,7 +140,7 @@ public sealed class SerializedFile
     /// </summary>
     /// <param name="data">Complete file bytes.</param>
     /// <param name="name">Name used for diagnostics.</param>
-    /// <exception cref="NotSupportedException">The format version is outside 6..22.</exception>
+    /// <exception cref="NotSupportedException">The format version is outside 5..22.</exception>
     /// <exception cref="InvalidDataException">The header or a table is malformed.</exception>
     public static SerializedFile Parse(byte[] data, string name)
     {

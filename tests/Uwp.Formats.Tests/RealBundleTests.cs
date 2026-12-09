@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using Uwp.Cli;
 using Uwp.Formats.Bundle;
+using Uwp.Formats.IO;
 using Uwp.Formats.Serialized;
 
 namespace Uwp.Formats.Tests;
@@ -21,6 +22,7 @@ public class RealBundleTests
     [InlineData("lego-star-wars-yoda-chronicles.unity3d")] // 4.1.2f1, v9
     [InlineData("slender-eight-pages.unity3d")]       // 4.3.4f1, v9
     [InlineData("ht.cdn.turner.com__ff__big__beta-20111013__main.unity3d")]    // 2.5.5b4, v7, no unityVersion (issue #86)
+    [InlineData("unity3d.com__gallery__live-demos__players__shadows.unity3d")] // 2.0.2f2, v5, unaligned strings (issue #93)
     public void DumpScene_DecodesEveryObjectWithoutErrors(string bundle)
     {
         string path = TestBundles.Require(bundle);
@@ -48,8 +50,8 @@ public class RealBundleTests
         }
     }
 
-    // Issue #86: Unity 2.0.2f2 bundle whose mainData is SerializedFile v5. The metadata, type table and
-    // object table parse exactly (no slack); GameObject payloads still fail to decode (tracked separately).
+    // Issues #86 & #93: Unity 2.0.2f2 bundle whose mainData and sharedassets-1.assets are SerializedFile v5.
+    // Metadata, type table, object table, and all 536 object payloads decode with exact byte consumption.
     [SkippableFact]
     public void ShadowsDemo_V5MainDataParsesMetadataAndObjectTable()
     {
@@ -57,15 +59,58 @@ public class RealBundleTests
 
         using FileStream stream = File.OpenRead(path);
         using BundleFile bundle = BundleReader.Read(stream);
-        BundleEntry main = bundle.FindEntry("mainData")
-            ?? throw new InvalidOperationException("mainData is missing from the directory.");
 
-        SerializedFile file = SerializedFile.Parse(main.ReadAllBytes(), "mainData");
+        int gameObjectCount = AssertExactV5Decode(bundle, "mainData", expectedTypes: 45, expectedObjects: 393, expectedExternals: 23);
+        Assert.Equal(80, gameObjectCount);
+
+        _ = AssertExactV5Decode(bundle, "sharedassets-1.assets", expectedTypes: null, expectedObjects: 143, expectedExternals: null);
+    }
+
+    private static int AssertExactV5Decode(
+        BundleFile bundle,
+        string entryName,
+        int? expectedTypes,
+        int expectedObjects,
+        int? expectedExternals)
+    {
+        BundleEntry entry = bundle.FindEntry(entryName)
+            ?? throw new InvalidOperationException($"{entryName} is missing from the directory.");
+
+        SerializedFile file = SerializedFile.Parse(entry.ReadAllBytes(), entryName);
         Assert.Equal(5, file.FormatVersion);
         Assert.Equal(string.Empty, file.UnityVersion);
-        Assert.Equal(45, file.Types.Count);
-        Assert.Equal(393, file.Objects.Count);
-        Assert.Equal(23, file.Externals.Count);
+        if (expectedTypes is not null)
+        {
+            Assert.Equal(expectedTypes.Value, file.Types.Count);
+        }
+
+        Assert.Equal(expectedObjects, file.Objects.Count);
+        if (expectedExternals is not null)
+        {
+            Assert.Equal(expectedExternals.Value, file.Externals.Count);
+        }
+
+        int gameObjectCount = 0;
+        foreach (ObjectInfo obj in file.Objects)
+        {
+            TypeTree tree = obj.Type?.Tree
+                ?? throw new InvalidOperationException($"{entryName} object {obj.PathId} (class {obj.ClassId}) has no TypeTree.");
+            byte[] raw = file.GetObjectBytes(obj).ToArray();
+            using var ms = new MemoryStream(raw, writable: false);
+            using var reader = new EndianBinaryReader(ms, file.IsBigEndian, leaveOpen: true);
+            object? decoded = TypeTreeDeserializer.Read(tree, reader);
+            Assert.NotNull(decoded);
+            Assert.Equal(raw.Length, reader.Position);
+
+            if (obj.ClassId == 1)
+            {
+                gameObjectCount++;
+                var go = Assert.IsType<TypeTreeObject>(decoded);
+                Assert.IsType<string>(go["m_Name"]);
+            }
+        }
+
+        return gameObjectCount;
     }
 
     // Issue #69: a UnityWeb v6 bundle (LZ4HC blocksInfo after a one-byte header pad, LZMA storage block).
