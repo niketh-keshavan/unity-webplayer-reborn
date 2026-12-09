@@ -96,7 +96,9 @@ namespace UnityEngine
         private static readonly bool[] _down = new bool[KeyArraySize];
         private static readonly bool[] _up = new bool[KeyArraySize];
         private static readonly int[] _keyList = BuildKeyList();
-        private static readonly Dictionary<string, AxisState> _axes = new Dictionary<string, AxisState>(StringComparer.Ordinal);
+        // Unity allows several InputManager entries with the same name (e.g. a key axis and a joystick axis both
+        // called "Horizontal"); every entry is kept, in definition order.
+        private static readonly Dictionary<string, List<AxisState>> _axes = new Dictionary<string, List<AxisState>>(StringComparer.Ordinal);
         private static readonly HashSet<string> _warnedAxes = new HashSet<string>(StringComparer.Ordinal);
 
         private static IInputSource _source = new NullInputSource();
@@ -249,12 +251,19 @@ namespace UnityEngine
 
         // ---- Axes ----
 
+        // Like Unity, an axis name with several entries returns the entry with the largest absolute value.
         public static float GetAxis(string axisName)
         {
             lock (_sync)
             {
-                AxisState a;
-                return TryGetAxis(axisName, out a) ? a.Smooth : 0f;
+                List<AxisState> entries;
+                if (!TryGetAxis(axisName, out entries)) return 0f;
+                float best = 0f;
+                foreach (AxisState a in entries)
+                {
+                    if (Math.Abs(a.Smooth) > Math.Abs(best)) best = a.Smooth;
+                }
+                return best;
             }
         }
 
@@ -262,8 +271,14 @@ namespace UnityEngine
         {
             lock (_sync)
             {
-                AxisState a;
-                return TryGetAxis(axisName, out a) ? a.Raw : 0f;
+                List<AxisState> entries;
+                if (!TryGetAxis(axisName, out entries)) return 0f;
+                float best = 0f;
+                foreach (AxisState a in entries)
+                {
+                    if (Math.Abs(a.Raw) > Math.Abs(best)) best = a.Raw;
+                }
+                return best;
             }
         }
 
@@ -311,10 +326,13 @@ namespace UnityEngine
                 _mouseDeltaX = 0f;
                 _mouseDeltaY = 0f;
                 _scroll = 0f;
-                foreach (AxisState a in _axes.Values)
+                foreach (List<AxisState> entries in _axes.Values)
                 {
-                    a.Raw = 0f;
-                    a.Smooth = 0f;
+                    foreach (AxisState a in entries)
+                    {
+                        a.Raw = 0f;
+                        a.Smooth = 0f;
+                    }
                 }
             }
         }
@@ -346,7 +364,13 @@ namespace UnityEngine
                     s.Neg = ParseOrNone(def.negativeButton);
                     s.AltPos = ParseOrNone(def.altPositiveButton);
                     s.AltNeg = ParseOrNone(def.altNegativeButton);
-                    _axes[def.name] = s;
+                    List<AxisState> entries;
+                    if (!_axes.TryGetValue(def.name, out entries))
+                    {
+                        entries = new List<AxisState>(2);
+                        _axes[def.name] = entries;
+                    }
+                    entries.Add(s);
                 }
             }
         }
@@ -385,8 +409,9 @@ namespace UnityEngine
                 _scroll = src.ScrollDelta;
 
                 float dt = Time.unscaledDeltaTime;
-                foreach (AxisState a in _axes.Values)
-                    SampleAxis(a, src, dt);
+                foreach (List<AxisState> entries in _axes.Values)
+                    foreach (AxisState a in entries)
+                        SampleAxis(a, src, dt);
             }
         }
 
@@ -410,32 +435,35 @@ namespace UnityEngine
         }
 
         // Caller holds _sync.
-        private static bool TryGetAxis(string name, out AxisState a)
+        private static bool TryGetAxis(string name, out List<AxisState> entries)
         {
-            if (name != null && _axes.TryGetValue(name, out a)) return true;
-            a = null;
+            if (name != null && _axes.TryGetValue(name, out entries) && entries.Count > 0) return true;
+            entries = null;
             if (name != null && _warnedAxes.Add(name))
                 Debug.LogError("Input: axis '" + name + "' is not set up. Add it to the InputManager.");
             return false;
         }
 
         // Caller holds _sync (for axes) or not (for buttons, which only read held state).
+        // A button is true when any entry with that name matches (key/mouse/joystick duplicates).
         private static bool ButtonState(string name, int mode)
         {
-            AxisState a;
-            bool pos, alt;
+            List<AxisState> entries;
             lock (_sync)
             {
-                if (!TryGetAxis(name, out a)) return false;
-                if (mode == 0)
+                if (!TryGetAxis(name, out entries)) return false;
+                foreach (AxisState a in entries)
                 {
-                    return IsHeldLocked(a.Pos) || IsHeldLocked(a.AltPos);
+                    if (mode == 0)
+                    {
+                        if (IsHeldLocked(a.Pos) || IsHeldLocked(a.AltPos)) return true;
+                        continue;
+                    }
+                    bool[] table = mode == 1 ? _down : _up;
+                    if (IsEdgeLocked(a.Pos, table) || IsEdgeLocked(a.AltPos, table)) return true;
                 }
-                KeyCode p = a.Pos, ap = a.AltPos;
-                pos = mode == 1 ? IsEdgeLocked(p, _down) : IsEdgeLocked(p, _up);
-                alt = mode == 1 ? IsEdgeLocked(ap, _down) : IsEdgeLocked(ap, _up);
             }
-            return pos || alt;
+            return false;
         }
 
         private static bool IsHeldLocked(KeyCode key)
@@ -521,6 +549,9 @@ namespace UnityEngine
         {
             yield return Axis("Horizontal", "right", "left", "d", "a", 0, 1, 3f, 3f);
             yield return Axis("Vertical", "up", "down", "w", "s", 0, 1, 3f, 3f);
+            // Unity's stock InputManager repeats Horizontal and Vertical as joystick axes (same name, see LoadAxes).
+            yield return JoystickAxisDefault("Horizontal", 1);
+            yield return JoystickAxisDefault("Vertical", 2);
             yield return Axis("Fire1", "left ctrl", string.Empty, "mouse 0", string.Empty, 0, 1, 1000f, 1000f);
             yield return Axis("Fire2", "left alt", string.Empty, "mouse 1", string.Empty, 0, 1, 1000f, 1000f);
             yield return Axis("Fire3", "left shift", string.Empty, "mouse 2", string.Empty, 0, 1, 1000f, 1000f);
@@ -543,6 +574,16 @@ namespace UnityEngine
                 type = InputAxisType.KeyOrMouseButton,
                 axis = axis, joyNum = joy,
                 sensitivity = sensitivity, gravity = gravity, dead = 0.001f
+            };
+        }
+
+        private static InputAxisDefinition JoystickAxisDefault(string name, int axis)
+        {
+            return new InputAxisDefinition
+            {
+                name = name, descriptiveName = name,
+                type = InputAxisType.JoystickAxis,
+                axis = axis, joyNum = 0, sensitivity = 1f, gravity = 0f, dead = 0.19f
             };
         }
 

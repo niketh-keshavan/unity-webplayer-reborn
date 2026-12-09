@@ -230,4 +230,71 @@ public class BoxgameSmokeTests
             Input.ClearState();
         }
     }
+
+    /// <summary>Frames each arrow key is held for in the movement check.</summary>
+    private const int MoveFrames = 60;
+
+    private static float Dot(UE.Vector3 a, UE.Vector3 b) => a.x * b.x + a.y * b.y + a.z * b.z;
+
+    /// <summary>
+    /// Issue #167: with two InputManager entries named "Horizontal" (key axis plus joystick axis), the key must still
+    /// drive <c>Input.GetAxis("Horizontal")</c>, and the Player must move. PlayerScript.FixedUpdate moves the player
+    /// along <c>TransformDirection(moveDirection)</c> with <c>moveDirection.x = GetAxis("Horizontal") * speed</c>, so the
+    /// displacement is checked along the player's own right vector.
+    /// </summary>
+    [SkippableFact]
+    public void Boxgame_RightArrowMovesPlayerRightAndLeftArrowMovesItBack()
+    {
+        string path = TestBundles.Require(Bundle);
+        var loop = new PlayerLoop(new PlayerOptions());
+        var keys = new ScriptedKeys();
+        var driver = new Driver(loop, keys);
+        try
+        {
+            loop.Boot(TestBundles.NewLoader(path, new MonoBehaviourHydrator(), log: null), 0);
+            Input.SetSource(keys);
+
+            // Same flow as the smoke test: splash, title (Enter), level select (Enter), then play.
+            bool onTitle = driver.StepUntil(() => loop.CurrentLevel == 1, MaxSplashFrames);
+            Assert.True(onTitle, $"splash never loaded scene_Main within {MaxSplashFrames} frames: {State(loop)}");
+            driver.Idle(2);
+            driver.Press(KeyCode.Return, PressFrames);
+            driver.Press(KeyCode.Return, PressFrames);
+            Assert.True(Flag(Master(), "playing"), $"Enter at level select did not start the level: {State(loop)}");
+
+            // Let the player settle onto the ground before measuring.
+            driver.Idle(GameplayFrames / 3);
+
+            UE.GameObject? player = UE.GameObject.Find("Player");
+            Assert.True(player is not null, $"no GameObject named 'Player' in the level: {State(loop)}");
+            UE.Vector3 start = player!.transform.position;
+            UE.Vector3 right = player.transform.TransformDirection(UE.Vector3.right);
+
+            // RightArrow: sample the axis every frame while the key is held.
+            float peakAxis = 0f;
+            driver.HoldUntil(KeyCode.RightArrow, () => { peakAxis = Math.Max(peakAxis, Input.GetAxis("Horizontal")); return false; }, MoveFrames);
+            UE.Vector3 afterRight = player.transform.position;
+            float movedRight = Dot(afterRight - start, right);
+            Assert.True(peakAxis > 0f, $"GetAxis(\"Horizontal\") never went positive with RightArrow held (peak {peakAxis}): {State(loop)}");
+            Assert.True(movedRight > 0.05f,
+                $"Player did not move along its right vector with RightArrow: start={start} end={afterRight} along-right={movedRight}");
+
+            // LeftArrow: the player moves back.
+            float troughAxis = 0f;
+            driver.HoldUntil(KeyCode.LeftArrow, () => { troughAxis = Math.Min(troughAxis, Input.GetAxis("Horizontal")); return false; }, MoveFrames);
+            UE.Vector3 afterLeft = player.transform.position;
+            float movedBack = Dot(afterLeft - afterRight, right);
+            Assert.True(troughAxis < 0f, $"GetAxis(\"Horizontal\") never went negative with LeftArrow held (trough {troughAxis}): {State(loop)}");
+            Assert.True(movedBack < -0.05f,
+                $"Player did not move back with LeftArrow: afterRight={afterRight} afterLeft={afterLeft} along-right={movedBack}");
+
+            PlayerReport report = loop.Report();
+            Assert.Equal(0, report.ExceptionTotal);
+        }
+        finally
+        {
+            Input.SetSource(null);
+            Input.ClearState();
+        }
+    }
 }
