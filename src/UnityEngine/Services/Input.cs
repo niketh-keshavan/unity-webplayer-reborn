@@ -35,7 +35,7 @@ namespace UnityEngine
         /// <summary>Touch state for this frame.</summary>
         Touch[] Touches { get; }
         Vector3 Acceleration { get; }
-        /// <summary>Joystick axis value in [-1,1]. joystick 0 = any; axis is 1-based Unity axis index (1 = X).</summary>
+        /// <summary>Joystick axis value in [-1,1]. joystick 0 = any; axis is the 0-based InputManager axis index (0 = X, 1 = Y, 3 = 4th).</summary>
         float JoystickAxis(int joystick, int axis);
     }
 
@@ -75,7 +75,7 @@ namespace UnityEngine
         public bool snap;
         public bool invert;
         public InputAxisType type = InputAxisType.KeyOrMouseButton;
-        public int axis = 1;
+        public int axis = 0;
         public int joyNum;
     }
 
@@ -114,7 +114,7 @@ namespace UnityEngine
 
         static Input()
         {
-            LoadAxes(DefaultAxes());
+            LoadAxes(StockAxes());
         }
 
         // ---- Public properties ----
@@ -344,7 +344,7 @@ namespace UnityEngine
         /// </summary>
         internal static void ResetAxesToDefaults()
         {
-            LoadAxes(DefaultAxes());
+            LoadAxes(StockAxes());
         }
 
         /// <summary>Runtime hook: replace the virtual axes with the game's InputManager definitions.</summary>
@@ -445,31 +445,47 @@ namespace UnityEngine
         }
 
         // Caller holds _sync (for axes) or not (for buttons, which only read held state).
-        // A button is true when any entry with that name matches (key/mouse/joystick duplicates).
+        // Buttons are evaluated across every entry with the name (key/mouse/joystick duplicates), as one button:
+        //   GetButton     - some key bound to any entry is held this frame.
+        //   GetButtonDown - the button as a whole goes from not held to held this frame. A second binding pressed
+        //                   while the first is still held is not a new press, so it reports no Down.
+        //   GetButtonUp   - the button as a whole goes from held to not held this frame (symmetric to Down).
         private static bool ButtonState(string name, int mode)
         {
             List<AxisState> entries;
             lock (_sync)
             {
                 if (!TryGetAxis(name, out entries)) return false;
+                bool nowHeld = false, wasHeld = false;
                 foreach (AxisState a in entries)
                 {
-                    if (mode == 0)
+                    foreach (KeyCode key in new[] { a.Pos, a.AltPos })
                     {
-                        if (IsHeldLocked(a.Pos) || IsHeldLocked(a.AltPos)) return true;
-                        continue;
+                        int k = (int)key;
+                        if (k <= 0 || k >= KeyArraySize) continue;
+                        if (_held[k]) nowHeld = true;
+                        if (WasHeldLocked(k)) wasHeld = true;
                     }
-                    bool[] table = mode == 1 ? _down : _up;
-                    if (IsEdgeLocked(a.Pos, table) || IsEdgeLocked(a.AltPos, table)) return true;
+                }
+                switch (mode)
+                {
+                    case 0: return nowHeld;
+                    case 1: return nowHeld && !wasHeld;
+                    default: return !nowHeld && wasHeld;
                 }
             }
-            return false;
         }
 
         private static bool IsHeldLocked(KeyCode key)
         {
             int k = (int)key;
             return k > 0 && k < KeyArraySize && _held[k];
+        }
+
+        // Held state of key k on the previous frame, recovered from this frame's edge tables.
+        private static bool WasHeldLocked(int k)
+        {
+            return (_held[k] && !_down[k]) || _up[k];
         }
 
         private static bool IsEdgeLocked(KeyCode key, bool[] table)
@@ -490,7 +506,7 @@ namespace UnityEngine
                 case InputAxisType.MouseMovement:
                     {
                         // IInputSource reports top-left-origin deltas (Y+ = down); Unity's Mouse Y axis is Y+ = up.
-                        float delta = d.axis == 2 ? -_mouseDeltaY : d.axis == 3 ? _scroll : _mouseDeltaX;
+                        float delta = d.axis == 1 ? -_mouseDeltaY : d.axis == 2 ? _scroll : _mouseDeltaX;
                         if (d.invert) delta = -delta;
                         raw = delta;
                         smooth = delta * d.sensitivity;
@@ -545,22 +561,24 @@ namespace UnityEngine
             return list.ToArray();
         }
 
-        private static IEnumerable<InputAxisDefinition> DefaultAxes()
+        // Stock InputManager axes, matching the InputManager Unity ships (verified against the class 13 data in the
+        // angry-bots and paper-moon bundles and BOXGAME). Axis indices use the bundle convention: 0-based, 0 = X.
+        internal static IEnumerable<InputAxisDefinition> StockAxes()
         {
-            yield return Axis("Horizontal", "right", "left", "d", "a", 0, 1, 3f, 3f);
-            yield return Axis("Vertical", "up", "down", "w", "s", 0, 1, 3f, 3f);
+            yield return Snapped(Axis("Horizontal", "right", "left", "d", "a", 0, 0, 3f, 3f));
+            yield return Snapped(Axis("Vertical", "up", "down", "w", "s", 0, 0, 3f, 3f));
             // Unity's stock InputManager repeats Horizontal and Vertical as joystick axes (same name, see LoadAxes).
-            yield return JoystickAxisDefault("Horizontal", 1);
-            yield return JoystickAxisDefault("Vertical", 2);
-            yield return Axis("Fire1", "left ctrl", string.Empty, "mouse 0", string.Empty, 0, 1, 1000f, 1000f);
-            yield return Axis("Fire2", "left alt", string.Empty, "mouse 1", string.Empty, 0, 1, 1000f, 1000f);
-            yield return Axis("Fire3", "left shift", string.Empty, "mouse 2", string.Empty, 0, 1, 1000f, 1000f);
-            yield return Axis("Jump", "space", string.Empty, string.Empty, string.Empty, 0, 1, 1000f, 1000f);
-            yield return Axis("Submit", "return", string.Empty, "enter", string.Empty, 0, 1, 1000f, 1000f);
-            yield return Axis("Cancel", "escape", string.Empty, string.Empty, string.Empty, 0, 1, 1000f, 1000f);
-            yield return MouseAxis("Mouse X", 1);
-            yield return MouseAxis("Mouse Y", 2);
-            yield return MouseAxis("Mouse ScrollWheel", 3);
+            yield return JoystickAxisDefault("Horizontal", 0, invert: false);
+            yield return JoystickAxisDefault("Vertical", 1, invert: true);
+            yield return Axis("Fire1", "left ctrl", string.Empty, "mouse 0", string.Empty, 0, 0, 1000f, 1000f);
+            yield return Axis("Fire2", "left alt", string.Empty, "mouse 1", string.Empty, 0, 0, 1000f, 1000f);
+            yield return Axis("Fire3", "left shift", string.Empty, "mouse 2", string.Empty, 0, 0, 1000f, 1000f);
+            yield return Axis("Jump", "space", string.Empty, string.Empty, string.Empty, 0, 0, 1000f, 1000f);
+            yield return Axis("Submit", "return", string.Empty, "enter", string.Empty, 0, 0, 1000f, 1000f);
+            yield return Axis("Cancel", "escape", string.Empty, string.Empty, string.Empty, 0, 0, 1000f, 1000f);
+            yield return MouseAxis("Mouse X", 0);
+            yield return MouseAxis("Mouse Y", 1);
+            yield return MouseAxis("Mouse ScrollWheel", 2);
         }
 
         private static InputAxisDefinition Axis(string name, string pos, string neg, string altPos, string altNeg,
@@ -577,13 +595,20 @@ namespace UnityEngine
             };
         }
 
-        private static InputAxisDefinition JoystickAxisDefault(string name, int axis)
+        private static InputAxisDefinition Snapped(InputAxisDefinition def)
+        {
+            def.snap = true;
+            return def;
+        }
+
+        private static InputAxisDefinition JoystickAxisDefault(string name, int axis, bool invert)
         {
             return new InputAxisDefinition
             {
                 name = name, descriptiveName = name,
                 type = InputAxisType.JoystickAxis,
-                axis = axis, joyNum = 0, sensitivity = 1f, gravity = 0f, dead = 0.19f
+                axis = axis, joyNum = 0, invert = invert,
+                sensitivity = 1f, gravity = 0f, dead = 0.19f
             };
         }
 

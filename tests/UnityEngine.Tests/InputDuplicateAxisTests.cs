@@ -53,7 +53,7 @@ namespace UnityEngine.Tests
         {
             return new InputAxisDefinition
             {
-                name = "Horizontal", type = InputAxisType.JoystickAxis, axis = 1, joyNum = 0,
+                name = "Horizontal", type = InputAxisType.JoystickAxis, axis = 0, joyNum = 0,
                 sensitivity = 1f, gravity = 0f, dead = 0.001f
             };
         }
@@ -242,6 +242,145 @@ namespace UnityEngine.Tests
             Step(src);
 
             Assert.Equal(1f, Input.GetAxisRaw("Horizontal"));
+        }
+
+        // BOXGAME's third Vertical: up/down with axis 4 and no snap, next to the key and joystick entries.
+        private static InputAxisDefinition ThirdVertical()
+        {
+            return new InputAxisDefinition
+            {
+                name = "Vertical", positiveButton = "up", negativeButton = "down",
+                type = InputAxisType.KeyOrMouseButton, axis = 4, sensitivity = 3f, gravity = 3f, dead = 0.001f
+            };
+        }
+
+        private static InputAxisDefinition KeyVertical()
+        {
+            return new InputAxisDefinition
+            {
+                name = "Vertical", positiveButton = "up", negativeButton = "down",
+                altPositiveButton = "w", altNegativeButton = "s",
+                type = InputAxisType.KeyOrMouseButton, axis = 0, snap = true, sensitivity = 3f, gravity = 3f, dead = 0.001f
+            };
+        }
+
+        private static InputAxisDefinition JoystickVertical()
+        {
+            return new InputAxisDefinition
+            {
+                name = "Vertical", type = InputAxisType.JoystickAxis, axis = 1, invert = true, joyNum = 0,
+                sensitivity = 1f, gravity = 0f, dead = 0.19f
+            };
+        }
+
+        // All six orders of the three Vertical entries (key, third key entry, joystick).
+        public static IEnumerable<object[]> ThreeEntryOrders()
+        {
+            int[][] perms = { new[] { 0, 1, 2 }, new[] { 0, 2, 1 }, new[] { 1, 0, 2 }, new[] { 1, 2, 0 }, new[] { 2, 0, 1 }, new[] { 2, 1, 0 } };
+            foreach (int[] p in perms) yield return new object[] { p[0], p[1], p[2] };
+        }
+
+        [Theory]
+        [MemberData(nameof(ThreeEntryOrders))]
+        public void ThreeVerticalEntries_UpHeld_IsPositiveInEveryOrder(int first, int second, int third)
+        {
+            InputAxisDefinition[] all = { KeyVertical(), ThirdVertical(), JoystickVertical() };
+            Input.LoadAxes(new[] { all[first], all[second], all[third] });
+
+            var src = new FakeSource();
+            src.Held.Add(KeyCode.UpArrow);
+            Step(src);
+            Assert.Equal(1f, Input.GetAxisRaw("Vertical"));
+        }
+
+        [Fact]
+        public void ThreeVerticalEntries_KeyWsHeld_UsesKeyEntry()
+        {
+            Input.LoadAxes(new[] { KeyVertical(), ThirdVertical(), JoystickVertical() });
+            var src = new FakeSource();
+            src.Held.Add(KeyCode.S);
+            Step(src);
+
+            Assert.Equal(-1f, Input.GetAxisRaw("Vertical"));
+        }
+
+        [Fact]
+        public void ThreeVerticalEntries_JoystickWinsOnlyWhenLargerThanKeys()
+        {
+            Input.LoadAxes(new[] { ThirdVertical(), JoystickVertical(), KeyVertical() });
+            // Joystick Y is inverted: a pushed-up stick (raw -0.8 on axis 1) reads +0.8 on Vertical.
+            var src = new FakeSource { Joy = -0.8f };
+            Step(src);
+
+            Assert.Equal(0.8f, Input.GetAxisRaw("Vertical"));
+        }
+
+        [Fact]
+        public void ThreeVerticalEntries_SnapIsPerEntry()
+        {
+            // Up for one frame (dt 0.1, sensitivity 3): both key-type entries reach +0.3 smoothed.
+            // Then Down: the snap entry (KeyVertical) resets to 0 and steps to -0.3; the no-snap third entry
+            // steps from +0.3 toward -1 and reaches 0.0. The largest magnitude is the snapped -0.3.
+            Input.LoadAxes(new[] { KeyVertical(), ThirdVertical(), JoystickVertical() });
+            var up = new FakeSource();
+            up.Held.Add(KeyCode.UpArrow);
+            Step(up);
+            Assert.True(Math.Abs(Input.GetAxis("Vertical") - 0.3f) < 1e-5f);
+
+            var down = new FakeSource();
+            down.Held.Add(KeyCode.DownArrow);
+            Step(down);
+            Assert.True(Math.Abs(Input.GetAxis("Vertical") - (-0.3f)) < 1e-5f);
+            Assert.Equal(-1f, Input.GetAxisRaw("Vertical"));
+        }
+
+        [Fact]
+        public void DuplicateButton_ASeHeldThenBPressed_GetButtonDownIsFalse()
+        {
+            // Jump bound to Space (entry A) and to joystick button 0 (entry B). A is held; B goes down.
+            Load(false, KeyJump(), JoystickJump());
+            var frame1 = new FakeSource();
+            frame1.Held.Add(KeyCode.Space);
+            Step(frame1);
+            Assert.True(Input.GetButtonDown("Jump"));
+
+            var frame2 = new FakeSource();
+            frame2.Held.Add(KeyCode.Space);
+            frame2.Held.Add(KeyCode.JoystickButton0);
+            Step(frame2);
+            Assert.True(Input.GetButton("Jump"));
+            Assert.False(Input.GetButtonDown("Jump")); // the button was already held: no new press
+            Assert.False(Input.GetButtonUp("Jump"));
+
+            var frame3 = new FakeSource();
+            frame3.Held.Add(KeyCode.JoystickButton0);
+            Step(frame3);
+            Assert.True(Input.GetButton("Jump")); // B still holds the button
+            Assert.False(Input.GetButtonUp("Jump"));
+            Assert.False(Input.GetButtonDown("Jump"));
+
+            Step(new FakeSource());
+            Assert.False(Input.GetButton("Jump"));
+            Assert.True(Input.GetButtonUp("Jump"));
+        }
+
+        [Fact]
+        public void DuplicateButton_BothBindingsReleasedThenOneRepressed_GetButtonDownIsTrue()
+        {
+            Load(false, KeyJump(), JoystickJump());
+            var press = new FakeSource();
+            press.Held.Add(KeyCode.Space);
+            press.Held.Add(KeyCode.JoystickButton0);
+            Step(press);
+            Assert.True(Input.GetButtonDown("Jump"));
+
+            Step(new FakeSource());
+            Assert.True(Input.GetButtonUp("Jump"));
+
+            var again = new FakeSource();
+            again.Held.Add(KeyCode.JoystickButton0);
+            Step(again);
+            Assert.True(Input.GetButtonDown("Jump"));
         }
 
         [Fact]

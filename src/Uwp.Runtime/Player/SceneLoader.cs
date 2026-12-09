@@ -1523,7 +1523,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
             sensitivity = TreeValues.Float(TreeValues.Get(axis, "sensitivity"), 3f),
             snap = TreeValues.Bool(TreeValues.Get(axis, "snap")),
             invert = TreeValues.Bool(TreeValues.Get(axis, "invert")),
-            axis = TreeValues.Int(TreeValues.Get(axis, "axis"), 1),
+            axis = TreeValues.Int(TreeValues.Get(axis, "axis"), 0),
             joyNum = TreeValues.Int(TreeValues.Get(axis, "joyNum")),
         };
         int type = TreeValues.Int(TreeValues.Get(axis, "type"));

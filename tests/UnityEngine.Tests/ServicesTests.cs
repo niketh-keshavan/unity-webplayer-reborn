@@ -38,7 +38,7 @@ namespace UnityEngine.Tests
         {
             yield return new InputAxisDefinition { name = "Horizontal", positiveButton = "right", negativeButton = "left", altPositiveButton = "d", altNegativeButton = "a", sensitivity = 3f, gravity = 3f, dead = 0.001f, type = InputAxisType.KeyOrMouseButton, axis = 1 };
             yield return new InputAxisDefinition { name = "Fire1", positiveButton = "left ctrl", altPositiveButton = "mouse 0", sensitivity = 1000f, gravity = 1000f, type = InputAxisType.KeyOrMouseButton };
-            yield return new InputAxisDefinition { name = "Mouse X", type = InputAxisType.MouseMovement, axis = 1, sensitivity = 0.1f };
+            yield return new InputAxisDefinition { name = "Mouse X", type = InputAxisType.MouseMovement, axis = 0, sensitivity = 0.1f };
         }
 
         private sealed class FakeSource : IInputSource
