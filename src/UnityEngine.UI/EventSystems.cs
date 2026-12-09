@@ -57,6 +57,26 @@ namespace UnityEngine.EventSystems
         }
     }
 
+    /// <summary>Base of the event-system input modules. Input is not dispatched yet.</summary>
+    public abstract partial class BaseInputModule : UIBehaviour
+    {
+    }
+
+    /// <summary>Pointer-driven input module base.</summary>
+    public abstract partial class PointerInputModule : BaseInputModule
+    {
+    }
+
+    /// <summary>Mouse, keyboard and joystick input module. Stored only.</summary>
+    public partial class StandaloneInputModule : PointerInputModule
+    {
+    }
+
+    /// <summary>Touch input module. Stored only.</summary>
+    public partial class TouchInputModule : PointerInputModule
+    {
+    }
+
     /// <summary>Common payload for event-system callbacks.</summary>
     public partial class BaseEventData
     {

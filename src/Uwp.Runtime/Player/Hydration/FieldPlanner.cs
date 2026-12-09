@@ -23,14 +23,20 @@ internal sealed record FieldPlan(FieldInfo Field, string DataName);
 internal static class FieldPlanner
 {
     private static readonly System.Reflection.Assembly ShimAssembly = typeof(UnityEngine.Object).Assembly;
+    private static readonly System.Reflection.Assembly UiShimAssembly = typeof(UnityEngine.UI.Graphic).Assembly;
     private static readonly ConcurrentDictionary<Type, FieldPlan[]> Cache = new();
 
     public static FieldPlan[] PlanFor(Type type) => Cache.GetOrAdd(type, Build);
 
-    public static bool IsShimType(Type t) => t.Assembly == ShimAssembly;
+    /// <summary>True for types of the UnityEngine shim and of the UnityEngine.UI shim (uGUI, EventSystems).</summary>
+    public static bool IsShimType(Type t) => t.Assembly == ShimAssembly || t.Assembly == UiShimAssembly;
 
-    /// <summary>True for shim classes that derive from UnityEngine.Object (MonoBehaviour, Component, ...).</summary>
-    public static bool IsShimObject(Type t) => IsShimType(t) && typeof(UnityEngine.Object).IsAssignableFrom(t);
+
+    /// <summary>
+    /// True for the engine's own root classes (MonoBehaviour, Component, ScriptableObject, ...). The field walk stops
+    /// here. uGUI classes are not roots: a uGUI component's own and inherited fields are serialized data.
+    /// </summary>
+    private static bool IsEngineRoot(Type t) => t.Assembly == ShimAssembly && typeof(UnityEngine.Object).IsAssignableFrom(t);
 
     /// <summary>True when the type can be serialized as a struct/class (shim types, or [Serializable] user types).</summary>
     public static bool IsStructuredType(Type t) =>
@@ -43,7 +49,7 @@ internal static class FieldPlanner
     private static FieldPlan[] Build(Type type)
     {
         var chain = new List<Type>();
-        for (Type? t = type; t != null && t != typeof(object) && t != typeof(ValueType) && !IsShimObject(t); t = t.BaseType)
+        for (Type? t = type; t != null && t != typeof(object) && t != typeof(ValueType) && !IsEngineRoot(t); t = t.BaseType)
         {
             chain.Add(t);
         }
@@ -80,7 +86,8 @@ internal static class FieldPlanner
 
         if (IsShimType(f.DeclaringType!))
         {
-            return true;
+            // Unity's serialized private shim fields use m_ names; other private implementation fields are not serialized.
+            return f.IsPublic || f.Name.StartsWith("m_", StringComparison.Ordinal);
         }
 
         if (f.IsInitOnly)

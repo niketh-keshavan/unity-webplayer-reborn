@@ -30,7 +30,15 @@ namespace UnityEngine.UI
     /// <summary>Base of interactive controls (buttons, toggles, sliders). Stores interactability and visuals.</summary>
     public partial class Selectable : UIBehaviour
     {
-        public bool interactable { get; set; } = true;
+        // Serialized under Unity's name so scene data hydrates into it (SceneLoader, #96).
+        [SerializeField]
+        private bool m_Interactable = true;
+
+        public bool interactable
+        {
+            get { return m_Interactable; }
+            set { m_Interactable = value; }
+        }
         public Image image { get; set; }
         public ColorBlock colors { get; set; }
         public SpriteState spriteState { get; set; }
