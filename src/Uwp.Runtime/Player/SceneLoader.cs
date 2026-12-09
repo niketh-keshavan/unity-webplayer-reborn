@@ -50,6 +50,9 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
     private readonly IFieldHydrator _hydrator;
     private readonly Action<string>? _log;
     private readonly GameAssemblyLoadContext _alc;
+
+    /// <summary>The load context this loader binds game scripts from.</summary>
+    internal GameAssemblyLoadContext GameLoadContext => _alc;
     private readonly List<SerializedFile> _files = new();
     private readonly Dictionary<string, SerializedFile> _filesByKey = new(StringComparer.Ordinal);
     private readonly Dictionary<string, SerializedFile> _filesByBase = new(StringComparer.Ordinal);

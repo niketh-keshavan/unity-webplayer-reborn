@@ -113,6 +113,7 @@ public sealed class PlayerLoop
     private static readonly HashSet<int> s_RunInstanceIds = new();
 
     private readonly PlayerOptions _options;
+
     private DiagnosticsRecorder _diag;
     private readonly List<LevelChange> _levelChanges = new();
     private readonly Dictionary<string, long> _calls = new(StringComparer.Ordinal);
@@ -443,7 +444,7 @@ public sealed class PlayerLoop
 
         foreach (MonoBehaviour mb in ObjectRegistry.OfType<MonoBehaviour>())
         {
-            if (!IsLive(mb)) continue;
+            if (!IsLive(mb) || IsOtherGames(mb)) continue;
             int invoked = Messaging.CallByName(mb, "OnLevelWasLoaded", true, index, false, out _);
             if (invoked > 0) Count("OnLevelWasLoaded", invoked);
         }
@@ -647,6 +648,22 @@ public sealed class PlayerLoop
     {
         _calls.TryGetValue(name, out long current);
         _calls[name] = current + n;
+    }
+
+    /// <summary>
+    /// True when <paramref name="mb"/>'s script lives in another game's assembly load context than the one this loop's
+    /// loader binds. The shim is process-wide, so behaviours left by an earlier loader (another bundle in the same
+    /// test process) stay registered; a player never runs one game's scripts from another game's boot. Calling into
+    /// them crashed the test host with an access violation on Windows (#149).
+    /// </summary>
+    private bool IsOtherGames(MonoBehaviour mb)
+    {
+        if (System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(mb.GetType().Assembly) is not Uwp.Runtime.Hosting.GameAssemblyLoadContext owner)
+        {
+            return false;
+        }
+
+        return _loader is SceneLoader loader && !ReferenceEquals(owner, loader.GameLoadContext);
     }
 
     private static bool IsLive(MonoBehaviour mb) =>
