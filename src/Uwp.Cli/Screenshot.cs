@@ -26,12 +26,14 @@ public static class ScreenshotCommand
         ArgumentNullException.ThrowIfNull(stdout);
         ArgumentNullException.ThrowIfNull(stderr);
 
-        if (!PlayerArgs.TryParse(args, Usage, allowOutput: true, allowPress: true, out PlayerArgs parsed, stderr))
+        const PlayerArgOptions options = PlayerArgOptions.Display | PlayerArgOptions.Output | PlayerArgOptions.Press;
+        if (!PlayerArgs.TryParse(args, Usage, options, out PlayerArgs parsed, stderr))
         {
             return 1;
         }
 
         parsed.Frames ??= DefaultFrames;
+        PlayerArgs.WarnPressesPastFrames(parsed.KeyPresses, parsed.Frames.Value, stderr);
         string output = parsed.Output ?? Path.GetFileNameWithoutExtension(parsed.BundlePath) + "-screenshot.png";
         string fullOutput = Path.GetFullPath(output);
         string? dir = Path.GetDirectoryName(fullOutput);

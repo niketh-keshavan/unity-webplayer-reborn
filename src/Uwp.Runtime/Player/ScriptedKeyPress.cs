@@ -45,7 +45,9 @@ public sealed record ScriptedKeyPress(KeyCode Key, int Frame, int HoldFrames = 1
 
         if (!TryResolveKey(keyName, out KeyCode key))
         {
-            error = $"unknown key '{keyName}'.";
+            error = string.Equals(keyName, nameof(KeyCode.None), StringComparison.OrdinalIgnoreCase)
+                ? "key 'None' is not a pressable key (KeyCode.None means no key)."
+                : $"unknown key '{keyName}'.";
             return false;
         }
 
@@ -66,7 +68,10 @@ public sealed record ScriptedKeyPress(KeyCode Key, int Frame, int HoldFrames = 1
         return true;
     }
 
-    /// <summary>Resolves a key name: a <see cref="KeyCode"/> name (case-insensitive), or <c>Enter</c> for Return.</summary>
+    /// <summary>
+    /// Resolves a key name: a <see cref="KeyCode"/> name (case-insensitive), or <c>Enter</c> for Return.
+    /// <c>None</c> (KeyCode 0) is rejected: Input never samples it, so a press of it would silently do nothing.
+    /// </summary>
     public static bool TryResolveKey(string name, out KeyCode key)
     {
         key = default;
@@ -80,6 +85,7 @@ public sealed record ScriptedKeyPress(KeyCode Key, int Frame, int HoldFrames = 1
         return name.Length > 0
             && !char.IsDigit(name[0])
             && Enum.TryParse(name, ignoreCase: true, out key)
+            && key != KeyCode.None
             && Enum.IsDefined(key);
     }
 

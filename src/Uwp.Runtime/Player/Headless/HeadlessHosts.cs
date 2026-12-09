@@ -32,13 +32,20 @@ internal sealed class HeadlessInputSource : IInputSource
 {
     private readonly HashSet<KeyCode> _held;
     private readonly IReadOnlyList<ScriptedKeyPress> _presses;
-    private readonly Func<int> _frame;
+    private readonly Func<int>? _frame;
 
+    /// <param name="frame">Current 1-based step. Required when <paramref name="presses"/> is non-empty: without it a press
+    /// could never be matched to a step, so it would silently do nothing.</param>
     public HeadlessInputSource(IEnumerable<KeyCode> heldKeys, IReadOnlyList<ScriptedKeyPress>? presses = null, Func<int>? frame = null)
     {
         _held = new HashSet<KeyCode>(heldKeys);
         _presses = presses ?? Array.Empty<ScriptedKeyPress>();
-        _frame = frame ?? (() => 0);
+        if (_presses.Count > 0 && frame is null)
+        {
+            throw new ArgumentException("A frame provider is required when scripted key presses are given.", nameof(frame));
+        }
+
+        _frame = frame;
     }
 
     public bool IsKeyHeld(KeyCode key) => _held.Contains(key) || IsScriptedHeld(key);
@@ -46,7 +53,7 @@ internal sealed class HeadlessInputSource : IInputSource
     private bool IsScriptedHeld(KeyCode key)
     {
         if (_presses.Count == 0) return false;
-        int frame = _frame();
+        int frame = _frame!();
         foreach (ScriptedKeyPress press in _presses)
         {
             if (press.Key == key && frame >= press.Frame && frame - press.Frame < press.HoldFrames) return true;

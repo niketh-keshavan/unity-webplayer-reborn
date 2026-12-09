@@ -5,6 +5,7 @@ using System.IO;
 using UnityEngine;
 using Uwp.Cli;
 using Uwp.Runtime.Player;
+using Uwp.Runtime.Player.Headless;
 
 namespace Uwp.Formats.Tests;
 
@@ -50,6 +51,8 @@ public class ScriptedKeyPressTests
     [InlineData("@400")]
     [InlineData("Bogus@3")]
     [InlineData("13@4")]
+    [InlineData("None@3")]
+    [InlineData("none@3")]
     [InlineData("-1@4")]
     [InlineData("Return@")]
     [InlineData("Return@0")]
@@ -75,6 +78,68 @@ public class ScriptedKeyPressTests
         Assert.Equal(1, code);
         Assert.Contains("--press unknown key 'Bogus'", stderr);
         Assert.Contains("Usage: uwp screenshot", stderr);
+    }
+
+    [Fact]
+    public void TryParse_NoneKey_IsRejectedWithItsOwnMessage()
+    {
+        bool ok = ScriptedKeyPress.TryParse("None@3", out ScriptedKeyPress? press, out string? error);
+
+        Assert.False(ok);
+        Assert.Null(press);
+        Assert.Contains("not a pressable key", error);
+        Assert.False(ScriptedKeyPress.TryResolveKey("None", out _));
+    }
+
+    [Fact]
+    public void Screenshot_PressBeyondFrames_WarnsOnStderr()
+    {
+        var (code, stderr) = Invoke(ScreenshotCommand.Run, "screenshot", "missing.unity3d", "--frames", "10", "--press", "Return@11");
+
+        Assert.Equal(1, code); // bundle is missing, so the run never starts; the warning is about the arguments
+        Assert.Contains("Warning: 1 --press frame(s) are past --frames 10 and will never fire; first is Return@11.", stderr);
+    }
+
+    [Fact]
+    public void Screenshot_PressOnLastFrame_DoesNotWarn()
+    {
+        var (_, stderr) = Invoke(ScreenshotCommand.Run, "screenshot", "missing.unity3d", "--frames", "10", "--press", "Return@10");
+
+        Assert.DoesNotContain("Warning", stderr);
+    }
+
+    [Fact]
+    public void RunHeadless_PressBeyondFrames_WarnsOnStderr()
+    {
+        var (code, stderr) = Invoke(RunHeadlessCommand.Run, "run-headless", "missing.unity3d", "--press", "Return@61", "--frames", "60");
+
+        Assert.Equal(1, code);
+        Assert.Contains("Warning: 1 --press frame(s) are past --frames 60 and will never fire; first is Return@61.", stderr);
+    }
+
+    [Fact]
+    public void RunHeadless_DefaultFrames_WarnsForPressPastSixtySteps()
+    {
+        var (_, stderr) = Invoke(RunHeadlessCommand.Run, "run-headless", "missing.unity3d", "--press", "Return@61");
+
+        Assert.Contains("--frames 60", stderr);
+    }
+
+    [Fact]
+    public void RunHeadless_DisplayOption_IsRejectedBecauseItHasNoWindow()
+    {
+        var (code, stderr) = Invoke(RunHeadlessCommand.Run, "run-headless", "missing.unity3d", "--fps", "30");
+
+        Assert.Equal(1, code);
+        Assert.Contains("unknown option '--fps'", stderr);
+    }
+
+    [Fact]
+    public void HeadlessInputSource_PressesWithoutFrameProvider_Throw()
+    {
+        var presses = new[] { new ScriptedKeyPress(KeyCode.Return, 3) };
+
+        Assert.Throws<ArgumentException>(() => new HeadlessInputSource(Array.Empty<KeyCode>(), presses, frame: null));
     }
 
     [Fact]

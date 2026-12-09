@@ -33,82 +33,19 @@ public static class RunHeadlessCommand
         ArgumentNullException.ThrowIfNull(stdout);
         ArgumentNullException.ThrowIfNull(stderr);
 
-        string? bundlePath = null;
-        int frames = DefaultFrames;
-        int level = 0;
-        bool json = false;
-        bool verbose = false;
-        string physics = "bepu";
-        var presses = new List<ScriptedKeyPress>();
-
-        for (int i = 1; i < args.Length; i++)
+        if (!PlayerArgs.TryParse(args, Usage, PlayerArgOptions.Press | PlayerArgOptions.Json, out PlayerArgs parsed, stderr))
         {
-            string arg = args[i];
-            switch (arg)
-            {
-                case "--json":
-                    json = true;
-                    break;
-                case "--verbose":
-                    verbose = true;
-                    break;
-                case "--physics" when i + 1 < args.Length && args[i + 1] is "bepu" or "kinematic":
-                    physics = args[++i];
-                    break;
-                case "--physics":
-                    stderr.WriteLine("Error: --physics needs a value: bepu or kinematic.");
-                    stderr.WriteLine($"Usage: {Usage}");
-                    return 1;
-                case "--press" when i + 1 < args.Length:
-                    if (!ScriptedKeyPress.TryParse(args[++i], out ScriptedKeyPress? keyPress, out string? pressError))
-                    {
-                        stderr.WriteLine($"Error: --press {pressError}");
-                        stderr.WriteLine($"Usage: {Usage}");
-                        return 1;
-                    }
-
-                    presses.Add(keyPress!);
-                    break;
-                case "--press":
-                    stderr.WriteLine("Error: --press needs a value, for example Return@400:6.");
-                    stderr.WriteLine($"Usage: {Usage}");
-                    return 1;
-                case "--frames" when i + 1 < args.Length && int.TryParse(args[i + 1], out frames) && frames >= 0:
-                    i++;
-                    break;
-                case "--level" when i + 1 < args.Length && int.TryParse(args[i + 1], out level) && level >= 0:
-                    i++;
-                    break;
-                case "--frames" or "--level":
-                    stderr.WriteLine($"Error: {arg} needs a non-negative integer value.");
-                    stderr.WriteLine($"Usage: {Usage}");
-                    return 1;
-                default:
-                    if (arg.StartsWith('-'))
-                    {
-                        stderr.WriteLine($"Error: unknown option '{arg}'.");
-                        stderr.WriteLine($"Usage: {Usage}");
-                        return 1;
-                    }
-
-                    if (bundlePath is not null)
-                    {
-                        stderr.WriteLine($"Error: unexpected argument '{arg}'.");
-                        stderr.WriteLine($"Usage: {Usage}");
-                        return 1;
-                    }
-
-                    bundlePath = arg;
-                    break;
-            }
-        }
-
-        if (bundlePath is null)
-        {
-            stderr.WriteLine("Error: run-headless requires a <bundle.unity3d> argument.");
-            stderr.WriteLine($"Usage: {Usage}");
             return 1;
         }
+
+        string bundlePath = parsed.BundlePath;
+        int frames = parsed.Frames ?? DefaultFrames;
+        int level = parsed.Level;
+        bool json = parsed.Json;
+        bool verbose = parsed.Verbose;
+        string physics = parsed.Physics;
+        List<ScriptedKeyPress> presses = parsed.KeyPresses;
+        PlayerArgs.WarnPressesPastFrames(presses, frames, stderr);
 
         if (!File.Exists(bundlePath))
         {
