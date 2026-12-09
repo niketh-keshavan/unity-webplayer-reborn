@@ -445,8 +445,10 @@ namespace UnityEngine
         }
 
         // Caller holds _sync (for axes) or not (for buttons, which only read held state).
-        // Buttons are evaluated across every entry with the name (key/mouse/joystick duplicates), as one button:
-        //   GetButton     - some key bound to any entry is held this frame.
+        // Buttons are evaluated across every entry with the name (key/mouse/joystick duplicates), as one button.
+        // Each entry contributes all four of its bindings (positive, negative, alt positive, alt negative), as
+        // Unity's GetButton does: BOXGAME's Jump is bound to up/W as the negative/alt negative buttons.
+        //   GetButton     - some binding of any entry is held this frame.
         //   GetButtonDown - the button as a whole goes from not held to held this frame. A second binding pressed
         //                   while the first is still held is not a new press, so it reports no Down.
         //   GetButtonUp   - the button as a whole goes from held to not held this frame (symmetric to Down).
@@ -459,13 +461,10 @@ namespace UnityEngine
                 bool nowHeld = false, wasHeld = false;
                 foreach (AxisState a in entries)
                 {
-                    foreach (KeyCode key in new[] { a.Pos, a.AltPos })
-                    {
-                        int k = (int)key;
-                        if (k <= 0 || k >= KeyArraySize) continue;
-                        if (_held[k]) nowHeld = true;
-                        if (WasHeldLocked(k)) wasHeld = true;
-                    }
+                    ScanButtonBinding(a.Pos, ref nowHeld, ref wasHeld);
+                    ScanButtonBinding(a.AltPos, ref nowHeld, ref wasHeld);
+                    ScanButtonBinding(a.Neg, ref nowHeld, ref wasHeld);
+                    ScanButtonBinding(a.AltNeg, ref nowHeld, ref wasHeld);
                 }
                 switch (mode)
                 {
@@ -474,6 +473,15 @@ namespace UnityEngine
                     default: return !nowHeld && wasHeld;
                 }
             }
+        }
+
+        // Caller holds _sync. Folds one binding into the whole-button held/was-held flags (no allocation).
+        private static void ScanButtonBinding(KeyCode key, ref bool nowHeld, ref bool wasHeld)
+        {
+            int k = (int)key;
+            if (k <= 0 || k >= KeyArraySize) return;
+            if (_held[k]) nowHeld = true;
+            if (WasHeldLocked(k)) wasHeld = true;
         }
 
         private static bool IsHeldLocked(KeyCode key)

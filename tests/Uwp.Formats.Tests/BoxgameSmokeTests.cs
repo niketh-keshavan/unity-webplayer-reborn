@@ -297,4 +297,85 @@ public class BoxgameSmokeTests
             Input.ClearState();
         }
     }
+
+    /// <summary>Frames the jump key is held for, and frames allowed for the player to land again.</summary>
+    private const int JumpHoldFrames = 10;
+    private const int LandFrames = 90;
+
+    private static int IntField(UE.MonoBehaviour? mb, string field)
+    {
+        if (mb is null) throw new InvalidOperationException($"no live behaviour to read '{field}' from");
+        FieldInfo f = mb.GetType().GetField(field, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException($"{mb.GetType().Name} has no field '{field}'");
+        return Convert.ToInt32(f.GetValue(mb));
+    }
+
+    /// <summary>
+    /// Issue #171: BOXGAME's Jump binds up and W as the negative and alt negative buttons, so holding either must make
+    /// <c>Input.GetButton("Jump")</c> true and raise the player. The player's <c>grounded</c> flag is cleared by
+    /// the game's side checks in the same step (game logic), so the grounded proxy is: y is stable at rest and
+    /// <c>PlayerScript.fallTicker</c> is 0 (it only counts up while falling).
+    /// </summary>
+    [SkippableFact]
+    public void Boxgame_UpArrowAndWJumpRaisesPlayerAndLandsBack()
+    {
+        string path = TestBundles.Require(Bundle);
+        var loop = new PlayerLoop(new PlayerOptions());
+        var keys = new ScriptedKeys();
+        var driver = new Driver(loop, keys);
+        try
+        {
+            loop.Boot(TestBundles.NewLoader(path, new MonoBehaviourHydrator(), log: null), 0);
+            Input.SetSource(keys);
+
+            bool onTitle = driver.StepUntil(() => loop.CurrentLevel == 1, MaxSplashFrames);
+            Assert.True(onTitle, $"splash never loaded scene_Main within {MaxSplashFrames} frames: {State(loop)}");
+            driver.Idle(2);
+            driver.Press(KeyCode.Return, PressFrames);
+            driver.Press(KeyCode.Return, PressFrames);
+            Assert.True(Flag(Master(), "playing"), $"Enter at level select did not start the level: {State(loop)}");
+
+            // Settle onto the floor, then check the grounded proxy at rest.
+            driver.Idle(GameplayFrames / 3);
+            UE.GameObject? player = UE.GameObject.Find("Player");
+            Assert.True(player is not null, $"no GameObject named 'Player' in the level: {State(loop)}");
+            UE.MonoBehaviour? ps = Live("PlayerScript");
+            Assert.True(ps is not null, $"no live PlayerScript: {State(loop)}");
+
+            driver.Idle(30);
+            float restY = player!.transform.position.y;
+            driver.Idle(10);
+            Assert.True(Math.Abs(player.transform.position.y - restY) < 0.01f,
+                $"player not at rest before the jump: y={player.transform.position.y} rest={restY}: {State(loop)}");
+            Assert.Equal(0, IntField(ps, "fallTicker"));
+
+            foreach (KeyCode key in new[] { KeyCode.UpArrow, KeyCode.W })
+            {
+                bool sawJump = false;
+                float peakY = restY;
+                driver.HoldUntil(key, () =>
+                {
+                    sawJump |= Input.GetButton("Jump");
+                    peakY = Math.Max(peakY, player.transform.position.y);
+                    return false;
+                }, JumpHoldFrames);
+                Assert.True(sawJump, $"GetButton(\"Jump\") was never true with {key} held: {State(loop)}");
+                Assert.True(peakY > restY + 0.5f,
+                    $"player did not rise with {key} held: rest={restY} peak={peakY}: {State(loop)}");
+
+                driver.Idle(LandFrames);
+                float landedY = player.transform.position.y;
+                Assert.True(Math.Abs(landedY - restY) < 0.05f,
+                    $"player did not return to rest after {key}: rest={restY} landed={landedY}: {State(loop)}");
+                Assert.Equal(0, IntField(ps, "fallTicker"));
+            }
+
+            Assert.Equal(0, loop.Report().ExceptionTotal);
+        }
+        finally
+        {
+            Input.SetSource(null);
+            Input.ClearState();
+        }
+    }
 }
