@@ -312,6 +312,28 @@ namespace UnityEngine.Tests
         }
 
         [Fact]
+        public void Move_RisingIntoLowStepFace_IsBlockedSidewaysAndKeepsRise()
+        {
+            // The step face is touched on the first sweep while the motion still rises. A step-up
+            // here would put the feet on the step top (0.2) and report Below; the fix treats the
+            // face as a wall instead, so the controller keeps its small rise and is not grounded.
+            Ground();
+            Box("step", new Vector3(_x0 + 1.7f, 0.1f, 0f), new Vector3(2f, 0.2f, 20f)); // face at x0+0.7, top 0.2 < stepOffset
+            CharacterController cc = Controller(new Vector3(_x0, 0.05f, 0f));
+            cc.Move(new Vector3(0f, -0.1f, 0f));
+            Assert.True(cc.isGrounded);
+            float feet0 = Feet(cc);
+
+            CollisionFlags flags = cc.Move(new Vector3(2f, 0.05f, 0f));
+
+            Assert.True((flags & CollisionFlags.Sides) != 0, $"expected Sides, got {flags}");
+            Assert.True((flags & CollisionFlags.Below) == 0, $"rising move reported Below, got {flags}");
+            Assert.False(cc.isGrounded);
+            Assert.InRange(Feet(cc), feet0 + 0.04f, feet0 + 0.06f);
+            Assert.True(cc.transform.position.x < _x0 + 0.7f, $"controller passed the step face, x {cc.transform.position.x - _x0}");
+        }
+
+        [Fact]
         public void Move_FallingOntoStepFace_LandsOnTopWithOneHitPerCollider()
         {
             Box("step", new Vector3(_x0 + 5f, 0.1f, 0f), new Vector3(2f, 0.2f, 20f));
