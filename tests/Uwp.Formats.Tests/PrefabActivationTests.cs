@@ -1,4 +1,5 @@
 using System;
+using UE = UnityEngine;
 using Uwp.Formats.Bundle;
 using Uwp.Formats.Serialized;
 using Uwp.Runtime.Player;
@@ -72,5 +73,62 @@ public class PrefabActivationTests
         PlayerReport report = loop.Report();
         Assert.Contains(report.LevelChanges, c => c.LevelIndex == 1);
         Assert.DoesNotContain(report.Exceptions, e => (e.GameFrame ?? string.Empty).Contains("MasterScript.FixedUpdate", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("sharedassets0.assets", true)]
+    [InlineData("resources.assets", true)]
+    [InlineData("level0", false)]
+    [InlineData("mainData", false)]
+    public void IsAssetFile_OnlyForAssetFiles(string name, bool expected)
+    {
+        Assert.Equal(expected, SceneLoader.IsAssetFile(File(name, "3.2.0f4")));
+    }
+
+    [Fact]
+    public void PrefabReachedThroughSceneResolve_IsAnAsset_AndItsCloneIsLive()
+    {
+        var loader = new SceneLoader(ResourcesFixture.BuildBundleEntries(), alc: null, new StubHydrator(), log: null);
+        UE.GameObject? clone = null;
+        try
+        {
+            loader.LoadLevel(0);
+
+            // A scene component's prefab field resolves the prefab outside Resources.Load (angry-bots' Spawner caches).
+            SerializedFile shared = Assert.Single(loader.Files, f => f.Name == "sharedassets0.assets");
+            var prefab = Assert.IsType<UE.GameObject>(loader.Resolve(shared, new PPtr(0, 10)));
+            Assert.True(prefab.m_IsAsset);
+            Assert.False(prefab.activeInHierarchy);
+            Assert.All(prefab.m_Components, c => Assert.True(c.m_IsAsset));
+            Assert.DoesNotContain(prefab, UE.Object.FindObjectsOfType(typeof(UE.GameObject)));
+
+            clone = (UE.GameObject)UE.Object.Instantiate(prefab);
+            Assert.False(clone.m_IsAsset);
+            Assert.True(clone.activeInHierarchy);
+        }
+        finally
+        {
+            if (clone is not null) UE.Object.DestroyImmediate(clone);
+            UE.Resources.LoadHook = null;
+            UE.Resources.LoadAllHook = null;
+            UE.Resources.UnloadUnusedAssets();
+        }
+    }
+
+    [SkippableFact]
+    public void AngryBots_BulletPrefabAssets_DoNotRunUpdate()
+    {
+        // Review of #150: pre-4.0 prefab assets reached through Spawner caches ran Update once activated
+        // (SimpleBullet.Update / SeekerBullet.Update NREs). Assets must stay out of the player loop.
+        string path = TestBundles.Require("angry-bots.unity3d");
+        using BundleFile bundle = BundleReader.Open(path);
+        var loader = new SceneLoader(bundle, alc: null, new MonoBehaviourHydrator(), log: null);
+        var loop = new PlayerLoop(new PlayerOptions());
+        loop.Boot(loader, 0);
+        loop.Run(120);
+
+        PlayerReport report = loop.Report();
+        Assert.DoesNotContain(report.Exceptions, e => (e.GameFrame ?? string.Empty).Contains("SimpleBullet.Update", StringComparison.Ordinal));
+        Assert.DoesNotContain(report.Exceptions, e => (e.GameFrame ?? string.Empty).Contains("SeekerBullet.Update", StringComparison.Ordinal));
     }
 }

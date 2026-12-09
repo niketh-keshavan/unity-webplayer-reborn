@@ -730,15 +730,23 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
     }
 
     /// <summary>
-    /// Unity before 4.0 writes every GameObject in an asset file (sharedassetsN.assets, resources.assets) with
-    /// m_IsActive = 0, whatever its state in the editor; scene files keep the real flag. Across the bundle corpus,
-    /// 3.x and older asset files hold no active GameObject at all, while 4.x asset files store real values. Prefabs from
-    /// such files are treated as active, otherwise Instantiate clones them inactive and their Start never runs
-    /// (BOXGAME's Level_1_prefab_flat and its Player, #141).
+    /// True for asset files (sharedassetsN.assets, resources.assets). Their GameObjects and components are prefab assets
+    /// however they are first reached: through Resources.Load, or through a scene PPtr such as a spawner's prefab field.
+    /// Asset objects never run lifecycle messages; Instantiate copies them into the scene.
+    /// </summary>
+    internal static bool IsAssetFile(SerializedFile file) =>
+        file.Name.EndsWith(".assets", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Unity before 4.0 writes every GameObject in an asset file with m_IsActive = 0, whatever its state in the editor;
+    /// scene files keep the real flag. Across the bundle corpus, 3.x and older asset files hold no active GameObject at
+    /// all, while 4.x asset files store real values. The stored flag therefore carries no information for those files,
+    /// and their prefabs are treated as active so Instantiate clones them active (BOXGAME's Level_1_prefab_flat and its
+    /// Player, #141). A missing or unparseable version string counts as pre-4.0: only 2.x and early 3.x files omit it.
     /// </summary>
     internal static bool StoresPrefabsInactive(SerializedFile file)
     {
-        if (!file.Name.EndsWith(".assets", StringComparison.OrdinalIgnoreCase))
+        if (!IsAssetFile(file))
         {
             return false;
         }
@@ -748,6 +756,19 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         return version.Length == 0
             || !int.TryParse(dot < 0 ? version : version[..dot], NumberStyles.Integer, CultureInfo.InvariantCulture, out int major)
             || major < 4;
+    }
+
+    private readonly Dictionary<SerializedFile, bool> _prefabsStoredInactive = new(ReferenceEqualityComparer.Instance);
+
+    private bool PrefabsStoredInactive(SerializedFile file)
+    {
+        if (!_prefabsStoredInactive.TryGetValue(file, out bool value))
+        {
+            value = StoresPrefabsInactive(file);
+            _prefabsStoredInactive[file] = value;
+        }
+
+        return value;
     }
 
     private UE.Object? MaterializeGameObject(SerializedFile file, ObjectInfo info)
@@ -760,11 +781,12 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
 
         FA.GameObject decoded = FA.GameObject.Decode(raw);
         var go = new UE.GameObject(decoded.Name);
-        go.m_ActiveSelf = decoded.IsActive || StoresPrefabsInactive(file);
+        go.m_ActiveSelf = decoded.IsActive || PrefabsStoredInactive(file);
         go.m_Layer = decoded.Layer;
         go.m_Tag = TagName(decoded.Tag);
-        go.m_IsAsset = _materializingAsset;
-        go.m_Transform.m_IsAsset = _materializingAsset;
+        bool isAsset = _materializingAsset || IsAssetFile(file);
+        go.m_IsAsset = isAsset;
+        go.m_Transform.m_IsAsset = isAsset;
         _objects[(file, info.PathId)] = go;
 
         long? transformId = null;
@@ -967,7 +989,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
             return null;
         }
 
-        shim.m_IsAsset = _materializingAsset || !BuiltinComponentFactory.IsComponent(info.ClassId);
+        shim.m_IsAsset = _materializingAsset || IsAssetFile(file) || !BuiltinComponentFactory.IsComponent(info.ClassId);
         if (shim is UE.Component component && owner is not null)
         {
             component.m_GameObject = owner;
@@ -1064,7 +1086,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         }
 
         mb.m_Enabled = TreeValues.Bool(TreeValues.Get(raw, "m_Enabled"), true);
-        mb.m_IsAsset = _materializingAsset;
+        mb.m_IsAsset = _materializingAsset || IsAssetFile(file);
         _objects[(file, info.PathId)] = mb;
         Hydrate(mb, raw, file, info);
         return mb;

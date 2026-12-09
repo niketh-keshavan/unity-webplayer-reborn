@@ -276,13 +276,14 @@ public class SceneLoaderTests
             var loader = new SceneLoader(entries, alc: null, new StubHydrator(), log: null);
             loader.LoadLevel(0);
 
-            // Simulate the prefab graph being materialized earlier through a non-Resources Resolve.
+            // A prefab in an asset file reached first through a plain (scene-side) Resolve, as a spawner's prefab
+            // field would reach it, is already an asset: its whole graph never joins the scene (#150 review).
             SerializedFile shared = Assert.Single(loader.Files, f => f.Name == "sharedassets0.assets");
             var preCached = loader.Resolve(shared, new PPtr(0, 10)) as UE.GameObject;
             Assert.NotNull(preCached);
-            Assert.False(preCached!.m_IsAsset);
+            Assert.True(preCached!.m_IsAsset);
 
-            // Resolving the same prefab through Resources.Load must mark the entire cached graph as assets.
+            // Resolving the same prefab through Resources.Load returns the cached graph, still marked as assets.
             UE.GameObject? loaded = UE.Resources.Load<UE.GameObject>("prefabs/hero");
             Assert.Same(preCached, loaded);
             Assert.True(loaded!.m_IsAsset);
