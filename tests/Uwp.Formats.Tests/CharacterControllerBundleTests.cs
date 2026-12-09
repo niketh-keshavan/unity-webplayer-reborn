@@ -12,9 +12,10 @@ namespace Uwp.Formats.Tests;
 [Collection("PlayerLoop")] // headless runs share static runtime state; same serialized collection as PlayerLoopTests
 public class CharacterControllerBundleTests
 {
-    // Exception total for this bundle at 60 frames on the pre-M5 base (62d7719). The game still throws
-    // in unrelated shim gaps (Mathf.SmoothDamp, Event.KeyboardEvent, CharacterMotor), so this is a ceiling:
-    // the CharacterController work must not add exceptions.
+    // Exception total for this bundle at 60 frames, measured on origin/main (8248689) and re-measured
+    // on this branch: 120 Mathf.SmoothDamp + 240 Event.KeyboardEvent + 50 CharacterMotor, all unrelated
+    // shim gaps. Equality instead of a ceiling keeps any change in the total visible; the bucket check
+    // keeps a CharacterController regression from hiding inside the unrelated buckets.
     private const int BaselineExceptionTotal = 410;
 
     [SkippableFact]
@@ -30,7 +31,18 @@ public class CharacterControllerBundleTests
         using JsonDocument doc = JsonDocument.Parse(stdout.ToString());
         JsonElement report = doc.RootElement.GetProperty("Report");
         Assert.Equal(60, report.GetProperty("FramesCompleted").GetInt32());
-        Assert.True(report.GetProperty("ExceptionTotal").GetInt32() <= BaselineExceptionTotal,
-            "CharacterController changes must not add exceptions to this bundle");
+
+        // No exception bucket may come from the CharacterController work itself.
+        foreach (JsonElement bucket in report.GetProperty("Exceptions").EnumerateArray())
+        {
+            string text = (bucket.TryGetProperty("ExceptionType", out JsonElement t) ? t.GetString() : null) + " "
+                        + (bucket.TryGetProperty("Message", out JsonElement m) ? m.GetString() : null) + " "
+                        + (bucket.TryGetProperty("BehaviourType", out JsonElement b) ? b.GetString() : null);
+            Assert.DoesNotContain("CharacterController", text);
+            Assert.DoesNotContain("ControllerColliderHit", text);
+        }
+
+        // And the total must stay exactly at the measured base, with no slack to hide in.
+        Assert.Equal(BaselineExceptionTotal, report.GetProperty("ExceptionTotal").GetInt32());
     }
 }

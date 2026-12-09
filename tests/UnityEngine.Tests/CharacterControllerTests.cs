@@ -249,12 +249,180 @@ namespace UnityEngine.Tests
 
             CollisionFlags flags = cc.Move(new Vector3(0.0005f, 0f, 0f));
 
+            // A skipped move is not a move that collided: the state stays as the previous Move
+            // left it (here the initial None state), and isGrounded stays readable from the flags.
             Assert.Equal(before, cc.transform.position);
             Assert.Equal(CollisionFlags.None, flags);
-            Assert.Equal(Vector3.zero, cc.velocity);
+            Assert.Equal(cc.isGrounded, (cc.collisionFlags & CollisionFlags.Below) != 0);
 
             cc.Move(new Vector3(0.01f, 0f, 0f));
             Assert.InRange(cc.transform.position.x, _x0 + 0.009f, _x0 + 0.011f);
+        }
+
+        [Fact]
+        public void Move_BelowMinMoveDistance_KeepsPreviousCollisionState()
+        {
+            Ground();
+            Box("wall", new Vector3(_x0 + 5f, 2f, 0f), new Vector3(1f, 4f, 20f));
+            CharacterController cc = Controller(new Vector3(_x0, 0.05f, 0f));
+            cc.Move(new Vector3(0f, -0.1f, 0f)); // grounded on the floor
+            Assert.True(cc.isGrounded);
+
+            CollisionFlags flags = cc.Move(new Vector3(0.0005f, 0f, 0f));
+
+            // isGrounded is (collisionFlags & Below): a skipped move must not split the two.
+            Assert.Equal(CollisionFlags.Below, flags);
+            Assert.Equal(CollisionFlags.Below, cc.collisionFlags);
+            Assert.True(cc.isGrounded);
+
+            // Walking into the wall leaves Sides plus a velocity; a skipped move keeps both.
+            cc.Move(new Vector3(10f, 0f, 0f));
+            Assert.True((cc.collisionFlags & CollisionFlags.Sides) != 0);
+            Vector3 velocityAfterWalk = cc.velocity;
+            Assert.NotEqual(Vector3.zero, velocityAfterWalk);
+
+            flags = cc.Move(new Vector3(0.0005f, 0f, 0f));
+            Assert.True((flags & CollisionFlags.Sides) != 0);
+            Assert.Equal(velocityAfterWalk, cc.velocity);
+        }
+
+        // ---- steps with vertical motion ---------------------------------------
+
+        [Fact]
+        public void Move_JumpIntoStepFace_KeepsVerticalMotionAndDoesNotReportBelow()
+        {
+            Ground();
+            Box("step", new Vector3(_x0 + 5f, 0.1f, 0f), new Vector3(2f, 0.2f, 20f)); // top at 0.2 < 0.3
+            CharacterController cc = Controller(new Vector3(_x0, 0.05f, 0f));
+            cc.Move(new Vector3(0f, -0.1f, 0f)); // settle onto the ground
+            Assert.True(cc.isGrounded);
+
+            CollisionFlags flags = cc.Move(new Vector3(5f, 3f, 0f)); // jump into the step face
+
+            // The rising motion is not absorbed into a step-up: the controller keeps its jump
+            // height, reports no Below and is not grounded on the jump frame.
+            Assert.True(Feet(cc) > 1.5f, $"expected the jump to keep its height, feet {Feet(cc)}");
+            Assert.True((flags & CollisionFlags.Below) == 0);
+            Assert.False(cc.isGrounded);
+
+            // Falling back down lands on the step top (kept its height, then came down onto it).
+            for (int i = 0; i < 30 && !cc.isGrounded; i++) cc.Move(new Vector3(0f, -0.2f, 0f));
+            Assert.True(cc.isGrounded);
+            Assert.InRange(Feet(cc), 0.19f, 0.32f);
+        }
+
+        [Fact]
+        public void Move_FallingOntoStepFace_LandsOnTopWithOneHitPerCollider()
+        {
+            Box("step", new Vector3(_x0 + 5f, 0.1f, 0f), new Vector3(2f, 0.2f, 20f));
+            CharacterController cc = Controller(new Vector3(_x0, 0.5f, 0f));
+            var rec = cc.gameObject.AddComponent<HitRecorder>();
+
+            CollisionFlags flags = cc.Move(new Vector3(10f, -0.5f, 0f)); // fall into the step face
+
+            Assert.InRange(Feet(cc), 0.19f, 0.32f); // landed on the step top
+            Assert.True(cc.isGrounded);
+            Assert.True((flags & CollisionFlags.Below) != 0);
+            // Unity delivers at most one OnControllerColliderHit per collider per Move.
+            var seen = new HashSet<Collider>();
+            foreach (ControllerColliderHit hit in rec.Hits)
+            {
+                Assert.True(seen.Add(hit.collider), "duplicate hit for the same collider in one Move");
+            }
+        }
+
+        // ---- steep slopes under gravity ---------------------------------------
+
+        [Fact]
+        public void Move_DownSteepSlope_UnderGravitySlidesDownAndIsNotWalkable()
+        {
+            Hill(_x0);
+            float d0 = 34.641f; // normal tilt 60 degrees, steeper than slopeLimit 45
+            CharacterController cc = Controller(new Vector3(_x0 + d0, HillSurfaceY(d0) + 0.3f, 0f));
+            cc.slopeLimit = 45f;
+            var rec = cc.gameObject.AddComponent<HitRecorder>();
+            cc.Move(new Vector3(0f, -0.6f, 0f)); // touch the slope
+            float startY = Feet(cc);
+            int hitsBefore = rec.Hits.Count;
+
+            CollisionFlags flags = cc.Move(new Vector3(0f, -1f, 0f)); // gravity
+
+            // Too steep to stand on: the drop slides down the true surface plane instead of
+            // hovering at skin width, and the contact is a Sides hit, not walkable ground.
+            Assert.True(Feet(cc) < startY - 0.05f, $"expected a slide down the slope, feet {startY} -> {Feet(cc)}");
+            Assert.True((flags & CollisionFlags.Sides) != 0);
+            Assert.False(cc.isGrounded);
+            Assert.True((flags & CollisionFlags.Below) == 0);
+            // One contact for the slope: the slide must not burn its iterations re-hitting it.
+            Assert.Equal(1, rec.Hits.Count - hitsBefore);
+        }
+
+        // ---- messages: frame move direction and dedupe -------------------------
+
+        [Fact]
+        public void OnControllerColliderHit_SnapReportsFrameMoveDirectionAndLength()
+        {
+            Ground();
+            CharacterController cc = Controller(new Vector3(_x0, 0.2f, 0f)); // feet above skin
+            var rec = cc.gameObject.AddComponent<HitRecorder>();
+
+            cc.Move(new Vector3(1f, 0f, 0f)); // pure horizontal: the floor is found by the snap
+
+            ControllerColliderHit hit = Assert.Single(rec.Hits);
+            Assert.InRange(hit.moveDirection.x, 0.999f, 1.001f);
+            Assert.InRange(hit.moveDirection.y, -0.001f, 0.001f);
+            Assert.InRange(hit.moveLength, 0.999f, 1.001f);
+            Assert.True(cc.isGrounded);
+        }
+
+        // ---- spawn inside geometry ---------------------------------------------
+
+        [Fact]
+        public void Move_SpawnedInsideGround_DepenetratesAndGrounds()
+        {
+            Ground();
+            CharacterController cc = Controller(new Vector3(_x0, -0.15f, 0f)); // feet 0.15 inside the floor
+
+            CollisionFlags flags = cc.Move(new Vector3(0f, -0.1f, 0f));
+
+            Assert.InRange(Feet(cc), -0.02f, 0.02f); // pushed out of the floor
+            Assert.True(cc.isGrounded);
+            Assert.True((flags & CollisionFlags.Below) != 0);
+        }
+
+        [Fact]
+        public void Move_SpawnedInsideWall_PushedOutAndBlocked()
+        {
+            Box("wall", new Vector3(_x0 + 5f, 2f, 0f), new Vector3(1f, 4f, 20f)); // face at _x0 + 4.5
+            CharacterController cc = Controller(new Vector3(_x0 + 4.6f, 0.2f, 0f)); // 0.1 into the wall
+
+            CollisionFlags flags = cc.Move(new Vector3(5f, 0f, 0f));
+
+            // Pushed back out to the wall face, then blocked by it instead of walking through.
+            Assert.InRange(cc.transform.position.x, _x0 + 3.98f, _x0 + 4.02f);
+            Assert.True((flags & CollisionFlags.Sides) != 0);
+        }
+
+        // ---- inside corner ------------------------------------------------------
+
+        [Fact]
+        public void Move_DiagonalIntoInsideCorner_StopsAtSkinWidthFromBothWalls()
+        {
+            Box("wallX", new Vector3(_x0 + 5f, 2f, 0f), new Vector3(1f, 4f, 20f)); // faces -x at _x0 + 4.5
+            Box("wallZ", new Vector3(_x0, 2f, 5f), new Vector3(20f, 4f, 1f)); // faces -z at z = 4.5
+            CharacterController cc = Controller(new Vector3(_x0, 0.2f, 0f));
+
+            cc.Move(new Vector3(10f, 0f, 10f));
+
+            // Diagonal contacts back off along the motion ray, so the gap is skin * cos(45).
+            Assert.InRange(cc.transform.position.x, _x0 + 3.90f, _x0 + 3.95f);
+            Assert.InRange(cc.transform.position.z, 3.90f, 3.95f);
+            Assert.InRange(cc.transform.position.y, 1.19f, 1.21f);
+
+            // A second push into the corner does not jitter or tunnel.
+            Vector3 settled = cc.transform.position;
+            cc.Move(new Vector3(10f, 0f, 10f));
+            Assert.Equal(settled, cc.transform.position);
         }
 
         [Fact]
