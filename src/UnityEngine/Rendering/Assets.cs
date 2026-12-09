@@ -48,48 +48,6 @@ namespace UnityEngine
         }
     }
 
-    public partial class ParticleEmitter : Component
-    {
-        private int _emitted;
-
-        public ParticleEmitter()
-        {
-            enabled = true;
-            emit = true;
-            minSize = 1f;
-            maxSize = 1f;
-            minEnergy = 1f;
-            maxEnergy = 1f;
-        }
-
-        public bool enabled { get; set; }
-
-        public bool emit { get; set; }
-
-        public float minSize { get; set; }
-
-        public float maxSize { get; set; }
-
-        public float minEnergy { get; set; }
-
-        public float maxEnergy { get; set; }
-
-        public float minEmission { get; set; }
-
-        public float maxEmission { get; set; }
-
-        /// <summary>Number of Emit() calls so far (no particle simulation in M2).</summary>
-        public int emittedCount
-        {
-            get { return _emitted; }
-        }
-
-        public void Emit()
-        {
-            _emitted++;
-        }
-    }
-
     public partial class ParticleSystem : Component
     {
         public ParticleSystem()

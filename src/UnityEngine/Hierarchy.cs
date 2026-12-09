@@ -36,6 +36,8 @@ namespace UnityEngine
     public partial class Skybox : Behaviour { }
     public partial class LightProbeGroup : Component { }
     public partial class ParticleEmitter : Component { }
+    public partial class EllipsoidParticleEmitter : ParticleEmitter { }
+    public partial class ParticleRenderer : Renderer { }
     public partial class ParticleSystem : Component { }
     public partial class Collider : Component { }
     public partial class BoxCollider : Collider { }

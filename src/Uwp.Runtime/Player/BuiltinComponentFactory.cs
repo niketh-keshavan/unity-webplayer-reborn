@@ -29,16 +29,16 @@ internal static class BuiltinComponentFactory
     private const int ClassAnimator = 95;
     private const int ClassParticleAnimator = 12;
     private const int ClassParticleEmitter = 15;
+    private const int ClassParticleRenderer = 26;
 
     /// <summary>
-    /// Built-in classes the player has no simulation for (particles, terrain colliders, reverb zones, light probes).
+    /// Built-in classes the player has no simulation for (terrain colliders, reverb zones, LOD groups, light probes).
     /// They are dropped silently: they are expected in game content, not loader failures. Names were confirmed from
-    /// the type tree root of the sample bundles. ParticleAnimator (12) and EllipsoidParticleEmitter (15) are hydrated
-    /// as stored state, see LegacyParticles.cs and Assets.cs.
+    /// the type tree root of the sample bundles. ParticleAnimator (12), EllipsoidParticleEmitter (15) and
+    /// ParticleRenderer (26) are hydrated and simulated, see LegacyParticles.cs and LegacyParticleEmitters.cs.
     /// </summary>
     private static readonly HashSet<int> s_quiet = new()
     {
-        26,  // ParticleRenderer (rendering is issue #112)
         154, // TerrainCollider
         167, // AudioReverbZone
         205, // LODGroup
@@ -147,6 +147,14 @@ internal static class BuiltinComponentFactory
             particleAnimator.colorAnimation = ReadParticleColors(raw, binder);
         }
 
+        if (shim is UE.ParticleRenderer particleRenderer && TreeValues.Get(raw, "UV Animation") is IDictionary<string, object?> uv)
+        {
+            // Serialized as a struct: "UV Animation" { x Tile, y Tile, cycles }.
+            binder.Set(particleRenderer, "uvAnimationXTile", TreeValues.Get(uv, "x Tile"));
+            binder.Set(particleRenderer, "uvAnimationYTile", TreeValues.Get(uv, "y Tile"));
+            binder.Set(particleRenderer, "uvAnimationCycles", TreeValues.Get(uv, "cycles"));
+        }
+
         if (shim is UE.LineRenderer line)
         {
             line.useWorldSpace = TreeValues.Bool(TreeValues.Get(raw, "m_UseWorldSpace"), true);
@@ -250,13 +258,23 @@ internal static class BuiltinComponentFactory
             ("Does Animate Color?", "doesAnimateColor"), ("worldRotationAxis", "worldRotationAxis"),
             ("localRotationAxis", "localRotationAxis"), ("sizeGrow", "sizeGrow"), ("rndForce", "rndForce"),
             ("force", "force"), ("damping", "damping"), ("autodestruct", "autodestruct"));
-        // EllipsoidParticleEmitter (15). Scripts reach it through Component.particleEmitter, so the component has to
-        // exist even though nothing is emitted; the serialized names come from the 3.2.0f4 type tree (#148).
-        Component(ClassParticleEmitter, () => new UE.ParticleEmitter(),
+        // EllipsoidParticleEmitter (15). Scripts reach it through Component.particleEmitter. Serialized names come
+        // from the 3.2.0f4 type tree (docs/format-notes.md 9.3b); the space in "Simulate in Worldspace?" is literal.
+        Component(ClassParticleEmitter, () => new UE.EllipsoidParticleEmitter(),
             ("m_Enabled", "enabled"), ("m_Emit", "emit"),
             ("minSize", "minSize"), ("maxSize", "maxSize"),
             ("minEnergy", "minEnergy"), ("maxEnergy", "maxEnergy"),
-            ("minEmission", "minEmission"), ("maxEmission", "maxEmission"));
+            ("minEmission", "minEmission"), ("maxEmission", "maxEmission"),
+            ("worldVelocity", "worldVelocity"), ("localVelocity", "localVelocity"), ("rndVelocity", "rndVelocity"),
+            ("emitterVelocityScale", "emitterVelocityScale"), ("tangentVelocity", "tangentVelocity"),
+            ("angularVelocity", "angularVelocity"), ("rndAngularVelocity", "rndAngularVelocity"),
+            ("rndRotation", "rndRotation"), ("Simulate in Worldspace?", "useWorldSpace"),
+            ("m_OneShot", "oneShot"), ("m_Ellipsoid", "ellipsoid"), ("m_MinEmitterRange", "minEmitterRange"));
+        Component(ClassParticleRenderer, () => new UE.ParticleRenderer(),
+            ("m_CastShadows", "castShadows"), ("m_ReceiveShadows", "receiveShadows"), ("m_Materials", "sharedMaterials"),
+            ("m_CameraVelocityScale", "cameraVelocityScale"), ("m_LengthScale", "lengthScale"),
+            ("m_VelocityScale", "velocityScale"), ("m_MaxParticleSize", "maxParticleSize"),
+            ("m_StretchParticles", "particleRenderMode"));
         Component(54, () => new UE.Rigidbody(),
             ("m_Mass", "mass"), ("m_Drag", "drag"), ("m_AngularDrag", "angularDrag"),
             ("m_UseGravity", "useGravity"), ("m_IsKinematic", "isKinematic"));
