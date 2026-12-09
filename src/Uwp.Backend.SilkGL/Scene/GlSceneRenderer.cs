@@ -3,6 +3,8 @@
 using System;
 using System.Collections.Generic;
 using Silk.NET.OpenGL;
+using Uwp.Backend.SilkGL.Assets;
+using Uwp.Backend.SilkGL.Gui;
 using UnityEngine;
 using GL = Silk.NET.OpenGL.GL;
 using PrimitiveType = Silk.NET.OpenGL.PrimitiveType;
@@ -27,6 +29,9 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     private GL? _gl;
     private GlProgram?[]? _programs;
     private GlMeshCache? _meshes;
+    private GlTextMeshRenderer? _textMeshes;
+    private readonly FontAtlasCache _fonts;
+    private readonly TextMeshGeometryCache _textGeometry = new TextMeshGeometryCache();
 
     /// <summary>Context used by RenderCamera when the game calls Camera.Render(). Set by GlFrameRenderer each frame.</summary>
     public GlContext? Context { get; set; }
@@ -38,12 +43,27 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     internal bool HasGlResources => _programs != null && _meshes != null;
 
     public GlSceneRenderer()
+        : this(null, null)
     {
     }
 
     public GlSceneRenderer(GlContext context)
+        : this(context, null)
+    {
+    }
+
+    /// <param name="fonts">
+    /// Glyph atlas cache shared with the 2D GUI pass (see GlBackendFactory). Null creates a private cache.
+    /// </param>
+    internal GlSceneRenderer(FontAtlasCache fonts)
+        : this(null, fonts)
+    {
+    }
+
+    private GlSceneRenderer(GlContext? context, FontAtlasCache? fonts)
     {
         Context = context;
+        _fonts = fonts ?? new FontAtlasCache(DefaultAssets.RegularFontBytes, DefaultAssets.BoldFontBytes);
     }
 
     // ---- IRenderBackend ----
@@ -160,6 +180,11 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
             Draw(ctx, item, viewProj, ambient, lightPos, lightColor, lightSpotDir, lightCount);
         }
 
+        // TextMesh glyph quads: alpha-blended, after the meshes, back to front. Text writes no depth, so it composites
+        // over transparent geometry in front of it regardless of distance (known gap, same as the transparent pass).
+        List<TextMeshDrawItem> texts = CollectTextDraws(camera, shimView);
+        _textMeshes!.Draw(gl, texts, viewProj);
+
         gl.Disable(EnableCap.Blend);
         gl.Disable(EnableCap.CullFace);
         gl.FrontFace(FrontFaceDirection.Ccw);
@@ -167,6 +192,18 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         gl.BindVertexArray(0);
         gl.UseProgram(0);
         return true;
+    }
+
+    /// <summary>
+    /// TextMesh draw items for one camera, sorted back to front. Pure CPU (no GL), so the collection can be tested
+    /// without a context. DrawCamera draws the result after the opaque and transparent passes.
+    /// </summary>
+    internal List<TextMeshDrawItem> CollectTextDraws(Camera camera, float[] shimView)
+    {
+        List<TextMeshDrawItem> texts = TextMeshDrawList.Build(ObjectRegistry.OfType<TextMesh>(), _fonts,
+                                                              camera, shimView, _textGeometry);
+        texts.Sort((a, b) => b.CameraDepth.CompareTo(a.CameraDepth));
+        return texts;
     }
 
     /// <summary>Releases GL objects. Call on the window thread while the context is current.</summary>
@@ -179,6 +216,8 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         }
         _meshes?.Dispose();
         _meshes = null;
+        _textMeshes?.Dispose();
+        _textMeshes = null;
         _gl = null;
     }
 
@@ -192,6 +231,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         _programs[(int)SceneShaderKind.Unlit] = new GlProgram(gl, GlShaderSources.Vertex, GlShaderSources.UnlitFragment);
         _programs[(int)SceneShaderKind.Particle] = new GlProgram(gl, GlShaderSources.Vertex, GlShaderSources.ParticleFragment);
         _meshes = new GlMeshCache(gl);
+        _textMeshes = new GlTextMeshRenderer(_fonts);
     }
 
     private static void ClearFor(GL gl, Camera camera)

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Offscreen render check for TextMesh (#113). Builds one TextMesh and one camera in code, renders them through the
+    real GlWindowHost offscreen path (GLFW hidden window, FBO readback), writes a PNG and checks the pixels.
+    Run directly: dotnet run on this project, passing the output PNG path as the argument.
+    Exit: 0 = glyph pixels where expected, 1 = check failed, 2 = no OpenGL context (skip).
+    Uwp.Formats.Tests runs it as a child process (TextMeshRenderTests).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Uwp.TextMeshRenderCheck</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Uwp.Backend.SilkGL\Uwp.Backend.SilkGL.csproj" />
+    <ProjectReference Include="..\..\src\Uwp.Runtime\Uwp.Runtime.csproj" />
+    <ProjectReference Include="..\..\src\UnityEngine\UnityEngine.csproj" />
+  </ItemGroup>
+</Project>

@@ -53,6 +53,8 @@ namespace Uwp.Backend.SilkGL.Gui
             _gl = gl ?? throw new ArgumentNullException(nameof(gl));
             _textures = textures ?? throw new ArgumentNullException(nameof(textures));
             _fonts = fonts ?? throw new ArgumentNullException(nameof(fonts));
+            // The cache is shared (e.g. with the 3D TextMesh pass): release this backend's texture when any atlas is evicted.
+            _fonts.Evicted += OnAtlasEvicted;
             DefaultAssets.InstallDefaultGuiSkin();
             CreatePipeline();
         }
@@ -190,6 +192,7 @@ namespace Uwp.Backend.SilkGL.Gui
         {
             if (_disposed) return;
             _disposed = true;
+            _fonts.Evicted -= OnAtlasEvicted;
             FlushPendingTextureDeletes();
             foreach (uint tex in _atlasTextures.Values) _gl.DeleteTexture(tex);
             _atlasTextures.Clear();

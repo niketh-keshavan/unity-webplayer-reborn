@@ -1,5 +1,6 @@
-// UnityEngine shim: TextMesh component (3D text). Stored state only. Glyph layout and drawing are not
-// implemented; the renderer does not draw TextMesh yet (tracked separately). The members are the ones the
+// UnityEngine shim: TextMesh component (3D text). Stores the state; the renderer lays out and draws it
+// (Uwp.Backend.SilkGL TextMeshGeometry / GlTextMeshRenderer, issue #113). The font asset is not used for
+// glyphs: the shim's Font carries no data, so the bundled face is used. The members are the ones the
 // test bundles bind (text, font, fontSize, fontStyle, characterSize, lineSpacing, tabSize, offsetZ, anchor,
 // alignment, color, richText). The serialized fields have the same names with an m_ prefix (see
 // BuiltinComponentFactory), so hydration writes these properties directly.

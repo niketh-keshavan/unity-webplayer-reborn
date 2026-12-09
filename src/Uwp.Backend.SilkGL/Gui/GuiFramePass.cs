@@ -44,6 +44,7 @@ namespace Uwp.Backend.SilkGL.Gui
     {
         private readonly Action? _drawAllOnGui;
         private readonly bool _clearCameras;
+        private readonly FontAtlasCache? _fonts;
         private GlGuiBackend? _backend;
 
         /// <param name="drawAllOnGui">Invokes every MonoBehaviour.OnGUI. May be null (no IMGUI).</param>
@@ -62,8 +63,17 @@ namespace Uwp.Backend.SilkGL.Gui
         /// (<see cref="PlayerLoop.DeferImguiToRenderer"/>), so <c>OnGUI</c> runs once per frame inside the GL pass.
         /// </summary>
         public GuiFramePass(PlayerLoop loop, bool clearCameras = true)
+            : this(loop, clearCameras, null)
+        {
+        }
+
+        /// <param name="fonts">
+        /// Glyph atlas cache to share with other GL text users (the TextMesh pass). Null creates a private cache.
+        /// </param>
+        internal GuiFramePass(PlayerLoop loop, bool clearCameras, FontAtlasCache? fonts)
             : this((loop ?? throw new ArgumentNullException(nameof(loop))).DrawOnGui, clearCameras)
         {
+            _fonts = fonts;
         }
 
         /// <summary>The GL backend, created on first Draw. Null before that.</summary>
@@ -74,7 +84,9 @@ namespace Uwp.Backend.SilkGL.Gui
         {
             if (ctx == null) throw new ArgumentNullException(nameof(ctx));
             DefaultAssets.InstallDefaultGuiSkin();
-            GlGuiBackend backend = _backend ??= new GlGuiBackend(ctx.Gl, ctx.Textures);
+            GlGuiBackend backend = _backend ??= _fonts != null
+                ? new GlGuiBackend(ctx.Gl, ctx.Textures, _fonts)
+                : new GlGuiBackend(ctx.Gl, ctx.Textures);
 
             if (_clearCameras)
             {

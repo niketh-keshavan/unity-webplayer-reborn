@@ -2,6 +2,7 @@
 
 using System;
 using Silk.NET.OpenGL;
+using Uwp.Backend.SilkGL.Assets;
 using Uwp.Backend.SilkGL.Gui;
 using Uwp.Runtime.Player;
 
@@ -39,7 +40,9 @@ public static class GlBackendFactory
     private static IGlFrameRenderer DefaultFrameRenderer(GL gl, PlayerLoop loop)
     {
         // GlSceneRenderer clears and draws the cameras, so the GUI pass must not clear them again.
-        var gui = new GuiFramePass(loop, clearCameras: false);
-        return new GlFrameRenderer(new GlSceneRenderer(), gui);
+        // One glyph atlas cache for both text users: the 2D GUI pass and the 3D TextMesh pass bake each font once.
+        var fonts = new FontAtlasCache(DefaultAssets.RegularFontBytes, DefaultAssets.BoldFontBytes);
+        var gui = new GuiFramePass(loop, clearCameras: false, fonts);
+        return new GlFrameRenderer(new GlSceneRenderer(fonts), gui);
     }
 }
