@@ -81,6 +81,31 @@ namespace UnityEngine.UI
         public Constraint constraint { get; set; }
     }
 
+    /// <summary>Base of the horizontal and vertical layout groups. Layout is not computed yet.</summary>
+    public abstract partial class HorizontalOrVerticalLayoutGroup : LayoutGroup
+    {
+    }
+
+    /// <summary>Stacks children vertically. Stored only; no layout pass runs.</summary>
+    public partial class VerticalLayoutGroup : HorizontalOrVerticalLayoutGroup
+    {
+    }
+
+    /// <summary>Sizes a rect to its content. Stored only; no layout pass runs.</summary>
+    public partial class ContentSizeFitter : UIBehaviour
+    {
+    }
+
+    /// <summary>Layout hints for a child of a layout group. Stored only.</summary>
+    public partial class LayoutElement : UIBehaviour
+    {
+    }
+
+    /// <summary>Clips children to the graphic's shape. Stored only; stencil clipping is not implemented.</summary>
+    public partial class Mask : UIBehaviour
+    {
+    }
+
     /// <summary>Raycaster that reports hits on uGUI graphics. Stores its settings; hit-testing is not implemented yet.</summary>
     public partial class GraphicRaycaster : BaseRaycaster
     {

@@ -1298,7 +1298,10 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         }
 
         var index = new Dictionary<string, List<Type>>(StringComparer.Ordinal);
-        foreach (Assembly asm in _alc.GameAssemblies)
+
+        // Game assemblies first, so a game type wins the fallback when a script names no exact assembly. The uGUI shim
+        // is indexed too: scene scripts such as UnityEngine.UI.Image are MonoScripts of UnityEngine.UI.dll (#96).
+        foreach (Assembly asm in _alc.GameAssemblies.Append(GameAssemblyLoadContext.UiShimAssembly))
         {
             foreach (Type type in AssemblyTypes.GetTypesSafe(asm, _typeLoadErrors))
             {

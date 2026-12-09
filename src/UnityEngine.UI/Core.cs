@@ -9,7 +9,15 @@ namespace UnityEngine.UI
     /// <summary>Base class of every uGUI graphic. Holds color, material and texture; nothing is drawn yet.</summary>
     public abstract partial class Graphic : UIBehaviour
     {
-        public Color color { get; set; } = Color.white;
+        // Serialized under Unity's names so scene data hydrates into them (SceneLoader, #96).
+        [SerializeField]
+        private Color m_Color = Color.white;
+
+        public Color color
+        {
+            get { return m_Color; }
+            set { m_Color = value; }
+        }
         public Material material { get; set; }
         public Material materialForRendering => material;
         public int depth => 0;
@@ -86,6 +94,21 @@ namespace UnityEngine.UI
         }
     }
 
+    /// <summary>Base of the vertex-modifying effects. Stored only; no mesh is modified yet.</summary>
+    public abstract partial class BaseMeshEffect : UIBehaviour
+    {
+    }
+
+    /// <summary>Drop shadow effect. Stored only.</summary>
+    public partial class Shadow : BaseMeshEffect
+    {
+    }
+
+    /// <summary>Outline effect. Stored only.</summary>
+    public partial class Outline : Shadow
+    {
+    }
+
     /// <summary>Displays a raw texture.</summary>
     public partial class RawImage : MaskableGraphic
     {
@@ -99,7 +122,16 @@ namespace UnityEngine.UI
     {
         public Font font { get; set; }
         public int fontSize { get; set; }
-        public string text { get; set; } = string.Empty;
+        // Serialized under Unity's name so scene data hydrates into it (SceneLoader, #96).
+        [SerializeField]
+        private string m_Text = string.Empty;
+
+        public string text
+        {
+            get { return m_Text; }
+            set { m_Text = value; }
+        }
+
         public bool resizeTextForBestFit { get; set; }
         public int resizeTextMinSize { get; set; }
         public int resizeTextMaxSize { get; set; }

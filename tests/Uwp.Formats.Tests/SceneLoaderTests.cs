@@ -489,6 +489,55 @@ internal static class ResourcesFixture
         };
 
     /// <summary>
+    /// One-scene bundle (mainData only) whose root has a MonoBehaviour scripted by UnityEngine.UI's <c>Text</c>
+    /// (MonoScript namespace UnityEngine.UI, assembly UnityEngine.UI.dll). The MonoBehaviour carries the
+    /// script field <c>m_Text</c> after its base fields, as a uGUI Text component does in Unity 4.6.
+    /// </summary>
+    public static IReadOnlyList<(string name, byte[] data)> BuildUiSceneEntries() =>
+        new (string, byte[])[]
+        {
+            ("mainData", BuildUiSceneMainData()),
+        };
+
+    private static readonly IReadOnlyList<TreeNode> MonoBehaviourWithTextTree = new List<TreeNode>(MonoBehaviourTree)
+    {
+        new("string", "m_Text", 1),
+        new("Array", "Array", 2, -1, 1, AlignFlag),
+        new("int", "size", 3, 4),
+        new("char", "data", 3, 1),
+    };
+
+    private static byte[] BuildUiSceneMainData()
+    {
+        var types = new List<TypeDef>
+        {
+            new(ClassGameObject, GameObjectTree),
+            new(ClassTransform, TransformTree),
+            new(ClassMonoBehaviour, MonoBehaviourWithTextTree),
+            new(ClassMonoScript, MonoScriptTree),
+        };
+        var objects = new List<ObjDef>
+        {
+            new(10, 0, GameObjectData("UiLabel", (0, 11), (0, 12))),
+            new(11, 1, TransformData(10, Array.Empty<long>(), 0)),
+            new(12, 2, MonoBehaviourWithTextData(10, 13, "Hello uGUI")),
+            new(13, 3, MonoScriptData("Text", "UnityEngine.UI", "UnityEngine.UI.dll")),
+        };
+        return Serialize(types, objects, Array.Empty<string>());
+    }
+
+    private static byte[] MonoBehaviourWithTextData(long gameObject, long script, string text)
+    {
+        var s = new ByteSink(0);
+        s.I32(0); s.I64(gameObject);
+        s.U8(1);
+        s.I32(0); s.I64(script);
+        s.Str(string.Empty); // m_Name
+        s.Str(text);         // m_Text
+        return s.ToArray();
+    }
+
+    /// <summary>
     /// Boot-managers bundle (#116): mainData holds the InputManager (axes "CameraToggle" and "Gather Coins") and a
     /// scene root "MainRoot"; level0 and level1 are plain scenes ("Level1Root", "Level2Root") with no managers.
     /// Level index 1 is file level0, index 2 is file level1.
