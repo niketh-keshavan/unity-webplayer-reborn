@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Uwp.Backend.Bepu;
 using Uwp.Formats.Bundle;
 using Uwp.Runtime.Hosting;
 using Uwp.Runtime.Player;
@@ -20,7 +21,7 @@ namespace Uwp.Cli;
 /// </summary>
 public static class RunHeadlessCommand
 {
-    public const string Usage = "uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--verbose]";
+    public const string Usage = "uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--verbose]";
 
     private const int DefaultFrames = 60;
     private const int MaxLogLinesShown = 50;
@@ -37,6 +38,7 @@ public static class RunHeadlessCommand
         int level = 0;
         bool json = false;
         bool verbose = false;
+        string physics = "bepu";
 
         for (int i = 1; i < args.Length; i++)
         {
@@ -49,6 +51,13 @@ public static class RunHeadlessCommand
                 case "--verbose":
                     verbose = true;
                     break;
+                case "--physics" when i + 1 < args.Length && args[i + 1] is "bepu" or "kinematic":
+                    physics = args[++i];
+                    break;
+                case "--physics":
+                    stderr.WriteLine("Error: --physics needs a value: bepu or kinematic.");
+                    stderr.WriteLine($"Usage: {Usage}");
+                    return 1;
                 case "--frames" when i + 1 < args.Length && int.TryParse(args[i + 1], out frames) && frames >= 0:
                     i++;
                     break;
@@ -106,6 +115,9 @@ public static class RunHeadlessCommand
 
         Action<string>? loaderLog = verbose ? message => stderr.WriteLine($"[loader] {message}") : null;
         var sceneLoader = new SceneLoader(bundle, alc, new MonoBehaviourHydrator(), loaderLog);
+
+        // BepuPhysics v2 is the default physics backend; "--physics kinematic" keeps the shim's built-in queries.
+        if (physics == "bepu") BepuPhysicsInstaller.Install();
 
         var loop = new PlayerLoop(new PlayerOptions
         {

@@ -44,25 +44,47 @@ namespace UnityEngine
         public Vector3 position
         {
             get { return WorldPosition(); }
-            set { m_LocalPosition = (object)m_Parent == null ? value : m_Parent.InverseTransformPoint(value); }
+            set
+            {
+                Vector3 local = (object)m_Parent == null ? value : m_Parent.InverseTransformPoint(value);
+                if (local == m_LocalPosition) return;
+                m_LocalPosition = local;
+                PhysicsRegistry.Touch(); // pose moves: physics mirrors teleport or rebuild (shape scale/child layout)
+            }
         }
 
         public Vector3 localPosition
         {
             get { return m_LocalPosition; }
-            set { m_LocalPosition = value; }
+            set
+            {
+                if (value == m_LocalPosition) return;
+                m_LocalPosition = value;
+                PhysicsRegistry.Touch();
+            }
         }
 
         public Quaternion rotation
         {
             get { return WorldRotation(); }
-            set { m_LocalRotation = (object)m_Parent == null ? value : Quaternion.Inverse(m_Parent.WorldRotation()) * value; }
+            set
+            {
+                Quaternion local = (object)m_Parent == null ? value : Quaternion.Inverse(m_Parent.WorldRotation()) * value;
+                if (local == m_LocalRotation) return;
+                m_LocalRotation = local;
+                PhysicsRegistry.Touch();
+            }
         }
 
         public Quaternion localRotation
         {
             get { return m_LocalRotation; }
-            set { m_LocalRotation = value; }
+            set
+            {
+                if (value == m_LocalRotation) return;
+                m_LocalRotation = value;
+                PhysicsRegistry.Touch();
+            }
         }
 
         public Vector3 eulerAngles
@@ -80,7 +102,12 @@ namespace UnityEngine
         public Vector3 localScale
         {
             get { return m_LocalScale; }
-            set { m_LocalScale = value; }
+            set
+            {
+                if (value == m_LocalScale) return;
+                m_LocalScale = value;
+                PhysicsRegistry.Touch(); // scale changes collider shape dimensions
+            }
         }
 
         public Vector3 lossyScale
@@ -278,6 +305,7 @@ namespace UnityEngine
             if ((object)m_Parent != null) m_Parent.m_Children.Remove(this);
             m_Parent = value;
             if ((object)value != null) value.m_Children.Add(this);
+            PhysicsRegistry.Touch();
 
             if (worldPositionStays)
             {

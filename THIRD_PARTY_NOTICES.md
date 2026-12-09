@@ -16,6 +16,13 @@
 
 - NuGet packages `Silk.NET.OpenGL`, `Silk.NET.Windowing`, `Silk.NET.Input` 2.23.0 (MIT), used for the GL context and bindings.
 
+## BepuPhysics v2 (physics backend)
+
+- NuGet packages `BepuPhysics` 2.4.0 and its dependency `BepuUtilities` 2.4.0, referenced by `src/Uwp.Backend.Bepu` only. The `UnityEngine` shim does not reference them.
+- License: Apache License 2.0 (nuget.org `licenseExpression` Apache-2.0 for both packages; project https://github.com/bepu/bepuphysics2). The license text is not vendored in this repository.
+- AGPL-3.0 compatibility: Apache-2.0 is listed by the FSF as compatible with GPL-3.0, and this repository is AGPL-3.0, so the Bepu packages can be combined into this project. Apache-2.0 requires the license text, and any NOTICE file, to accompany redistributed copies. This is a licence-compatibility reading, not legal advice.
+- Used for: rigid body dynamics, contact generation and sweeps. No Unity or PhysX code is used or derived; behaviour follows the public Unity manual.
+
 ## Project-generated fallback assets
 
 - Files: `src/Uwp.Backend.SilkGL/Assets/Textures/gui_box.png`, `missing_texture.png`

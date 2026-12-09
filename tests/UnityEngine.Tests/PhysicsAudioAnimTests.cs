@@ -21,9 +21,12 @@ namespace UnityEngine.Tests
             return b;
         }
 
-        [Fact]
-        public void Raycast_HitsBoxAtExpectedDistance()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void Raycast_HitsBoxAtExpectedDistance(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             BoxCollider box = MakeBox(10000f, 0f, 0f, 2f, 2f, 2f);
             RaycastHit hit = new RaycastHit();
             bool ok = Physics.Raycast(new Vector3(9990f, 0f, 0f), new Vector3(1f, 0f, 0f), ref hit, 100f);
@@ -33,17 +36,23 @@ namespace UnityEngine.Tests
             Assert.InRange(hit.normal.x, -1.001f, -0.999f);
         }
 
-        [Fact]
-        public void Raycast_RespectsMaxDistance()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void Raycast_RespectsMaxDistance(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             MakeBox(10010f, 0f, 0f, 2f, 2f, 2f);
             RaycastHit hit = new RaycastHit();
             Assert.False(Physics.Raycast(new Vector3(10000f, 0f, 0f), Vector3.right, ref hit, 5f));
         }
 
-        [Fact]
-        public void Raycast_LayerMaskExcludesCollider()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void Raycast_LayerMaskExcludesCollider(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             BoxCollider box = MakeBox(10020f, 0f, 0f, 2f, 2f, 2f);
             box.gameObject.layer = 5;
             RaycastHit hit = new RaycastHit();
@@ -51,9 +60,12 @@ namespace UnityEngine.Tests
             Assert.True(Physics.Raycast(new Vector3(10000f, 0f, 0f), Vector3.right, ref hit, 100f, 1 << 5));
         }
 
-        [Fact]
-        public void RaycastAll_ReturnsHitsSortedByDistance()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void RaycastAll_ReturnsHitsSortedByDistance(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             BoxCollider far = MakeBox(10032f, 0f, 0f, 1f, 1f, 1f);
             BoxCollider near = MakeBox(10030f, 0f, 0f, 1f, 1f, 1f);
             RaycastHit[] hits = Physics.RaycastAll(new Vector3(10000f, 0f, 0f), Vector3.right, 100f);
@@ -68,9 +80,12 @@ namespace UnityEngine.Tests
             Assert.True(iNear < iFar);
         }
 
-        [Fact]
-        public void SphereCast_HitsSphereWithinRadiusMargin()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void SphereCast_HitsSphereWithinRadiusMargin(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             GameObject go = new GameObject("sphere");
             go.transform.position = new Vector3(10100f, 0f, 0f);
             SphereCollider s = go.AddComponent<SphereCollider>();
@@ -82,9 +97,12 @@ namespace UnityEngine.Tests
             Assert.Same(s, hit.collider);
         }
 
-        [Fact]
-        public void CheckSphere_And_OverlapSphere_DetectCollider()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void CheckSphere_And_OverlapSphere_DetectCollider(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             BoxCollider box = MakeBox(10200f, 0f, 0f, 2f, 2f, 2f);
             Assert.True(Physics.CheckSphere(new Vector3(10200.5f, 0f, 0f), 0.1f));
             Assert.False(Physics.CheckSphere(new Vector3(10900f, 0f, 0f), 1f));
@@ -92,27 +110,32 @@ namespace UnityEngine.Tests
             Assert.Contains(box, found);
         }
 
-        [Fact]
-        public void Linecast_StopsAtEndpoint()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void Linecast_StopsAtEndpoint(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             MakeBox(10300f, 0f, 0f, 2f, 2f, 2f);
             RaycastHit hit;
             Assert.False(Physics.Linecast(new Vector3(10290f, 0f, 0f), new Vector3(10295f, 0f, 0f)));
             Assert.True(Physics.Linecast(new Vector3(10290f, 0f, 0f), new Vector3(10305f, 0f, 0f), out hit));
         }
 
-        [Fact]
+                [Fact]
         public void IgnoreLayerCollision_RoundTrips()
         {
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             Physics.IgnoreLayerCollision(7, 9);
             Assert.True(Physics.GetIgnoreLayerCollision(9, 7));
             Physics.IgnoreLayerCollision(7, 9, false);
             Assert.False(Physics.GetIgnoreLayerCollision(7, 9));
         }
 
-        [Fact]
+                [Fact]
         public void Gravity_DefaultAndRoundTrip()
         {
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             Vector3 old = Physics.gravity;
             Assert.Equal(-9.81f, old.y, 4);
             Physics.gravity = new Vector3(0f, -3f, 0f);
@@ -120,9 +143,10 @@ namespace UnityEngine.Tests
             Physics.gravity = old;
         }
 
-        [Fact]
+                [Fact]
         public void ColliderBounds_AndClosestPoint()
         {
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             BoxCollider box = MakeBox(10400f, 0f, 0f, 2f, 4f, 6f);
             Bounds b = box.bounds;
             Assert.Equal(10400f, b.center.x, 3);
@@ -133,9 +157,10 @@ namespace UnityEngine.Tests
             Assert.Equal(10401f, p.x, 3);
         }
 
-        [Fact]
+                [Fact]
         public void Collider_EnabledAndTrigger_RoundTrip()
         {
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             BoxCollider box = MakeBox(10500f, 0f, 0f, 1f, 1f, 1f);
             box.enabled = false;
             Assert.False(box.enabled);
@@ -148,9 +173,10 @@ namespace UnityEngine.Tests
 
     public class RigidbodyTests
     {
-        [Fact]
+                [Fact]
         public void Properties_RoundTrip()
         {
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             GameObject go = new GameObject("rb");
             Rigidbody rb = go.AddComponent<Rigidbody>();
             rb.mass = 3f;
@@ -177,9 +203,10 @@ namespace UnityEngine.Tests
             Assert.False(rb.freezeRotation);
         }
 
-        [Fact]
+                [Fact]
         public void AddForceImpulse_ChangesVelocityByForceOverMass()
         {
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             GameObject go = new GameObject("rb2");
             Rigidbody rb = go.AddComponent<Rigidbody>();
             rb.mass = 2f;
@@ -189,9 +216,12 @@ namespace UnityEngine.Tests
             Assert.Equal(6f, rb.velocity.y, 4);
         }
 
-        [Fact]
-        public void Step_AppliesGravityToDynamicBody()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void Step_AppliesGravityToDynamicBody(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             GameObject go = new GameObject("falling");
             go.transform.position = new Vector3(0f, 100f, 0f);
             Rigidbody rb = go.AddComponent<Rigidbody>();
@@ -200,9 +230,10 @@ namespace UnityEngine.Tests
             Assert.True(rb.position.y < 100f);
         }
 
-        [Fact]
+                [Fact]
         public void Sleep_ZeroesVelocity()
         {
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             GameObject go = new GameObject("sleepy");
             Rigidbody rb = go.AddComponent<Rigidbody>();
             rb.velocity = new Vector3(1f, 1f, 1f);
@@ -214,9 +245,12 @@ namespace UnityEngine.Tests
 
     public class CharacterControllerTests
     {
-        [Fact]
-        public void Move_ReportsBelowWhenGroundedOnFloor()
+        [Theory]
+        [InlineData("kinematic")]
+        [InlineData("bepu")]
+        public void Move_ReportsBelowWhenGroundedOnFloor(string backend)
         {
+            using var _backend = PhysicsBackendScope.Use(backend);
             GameObject floorGo = new GameObject("floor");
             floorGo.transform.position = new Vector3(20000f, -0.5f, 0f);
             BoxCollider floor = floorGo.AddComponent<BoxCollider>();
@@ -234,9 +268,10 @@ namespace UnityEngine.Tests
             Assert.Equal(CollisionFlags.Below, cc.collisionFlags);
         }
 
-        [Fact]
+                [Fact]
         public void Properties_RoundTrip()
         {
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             GameObject go = new GameObject("cc");
             CharacterController cc = go.AddComponent<CharacterController>();
             cc.slopeLimit = 30f;
