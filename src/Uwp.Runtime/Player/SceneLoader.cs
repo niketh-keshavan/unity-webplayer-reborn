@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -728,6 +729,27 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         return MaterializeBuiltin(file, info);
     }
 
+    /// <summary>
+    /// Unity before 4.0 writes every GameObject in an asset file (sharedassetsN.assets, resources.assets) with
+    /// m_IsActive = 0, whatever its state in the editor; scene files keep the real flag. Across the bundle corpus,
+    /// 3.x and older asset files hold no active GameObject at all, while 4.x asset files store real values. Prefabs from
+    /// such files are treated as active, otherwise Instantiate clones them inactive and their Start never runs
+    /// (BOXGAME's Level_1_prefab_flat and its Player, #141).
+    /// </summary>
+    internal static bool StoresPrefabsInactive(SerializedFile file)
+    {
+        if (!file.Name.EndsWith(".assets", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        string version = file.UnityVersion;
+        int dot = version.IndexOf('.');
+        return version.Length == 0
+            || !int.TryParse(dot < 0 ? version : version[..dot], NumberStyles.Integer, CultureInfo.InvariantCulture, out int major)
+            || major < 4;
+    }
+
     private UE.Object? MaterializeGameObject(SerializedFile file, ObjectInfo info)
     {
         TypeTreeObject? raw = ReadRaw(file, info);
@@ -738,7 +760,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
 
         FA.GameObject decoded = FA.GameObject.Decode(raw);
         var go = new UE.GameObject(decoded.Name);
-        go.m_ActiveSelf = decoded.IsActive;
+        go.m_ActiveSelf = decoded.IsActive || StoresPrefabsInactive(file);
         go.m_Layer = decoded.Layer;
         go.m_Tag = TagName(decoded.Tag);
         go.m_IsAsset = _materializingAsset;
