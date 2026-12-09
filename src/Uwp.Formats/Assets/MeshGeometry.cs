@@ -245,6 +245,17 @@ public sealed class MeshGeometry
     }
 
     /// <summary>
+    /// Legacy-layout submeshes, gated on the layout rather than on the modern decode: returns null whenever the mesh
+    /// has m_VertexData, so a modern mesh whose vertex data fails to decode is never read through the legacy
+    /// m_SubMeshes rules (those lack baseVertex and use topology, not isTriStrip).
+    /// </summary>
+    public static IReadOnlyList<int[]>? TryDecodeLegacyLayout(TypeTreeObject o, List<string> warnings)
+    {
+        ArgumentNullException.ThrowIfNull(o);
+        return Tt.ObjField(o, "m_VertexData") is not null ? null : TryDecodeLegacySubMeshes(o, warnings);
+    }
+
+    /// <summary>
     /// Submeshes of a legacy Mesh (no m_VertexData, Unity 3.x era). The indices sit in m_IndexBuffer as 16-bit values
     /// unless m_Use16BitIndices is 0. Each m_SubMeshes entry gives firstByte and indexCount into that buffer, and a
     /// non-zero isTriStrip marks a triangle strip (BOXGAME's legacy meshes store strips: their non-degenerate

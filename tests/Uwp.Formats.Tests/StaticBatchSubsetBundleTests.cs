@@ -13,8 +13,9 @@ namespace Uwp.Formats.Tests;
 
 /// <summary>
 /// Issue #188 on real data: angry-bots' level 0 static batches (six "Combined Mesh" meshes, 2433 submeshes) are
-/// drawn through their MeshRenderers' m_SubsetIndices, so each renderer draws its own submesh(es) rather than every
-/// submesh of the combined mesh.
+/// drawn through their MeshRenderers' m_SubsetIndices. The test runs every loaded mesh renderer through
+/// <see cref="GlSceneRenderer.AppendMeshRendererItems"/>, the same code AddRenderer uses to produce draw items, and
+/// checks the items it emits. Removing the subset wiring from that path makes these assertions fail.
 /// </summary>
 // Loads a level into the static object registry; serialize with the other headless-load classes.
 [Collection("PlayerLoop")]
@@ -43,45 +44,58 @@ public class StaticBatchSubsetBundleTests
         loop.Boot(TestBundles.NewLoader(path, new MonoBehaviourHydrator(), log: null), 0);
         for (int i = 0; i < Frames; i++) loop.Step();
 
+        var renderer = new GlSceneRenderer();
+        float[] identity = SceneMath.Identity();
+        float[] normal = SceneMath.NormalMatrix3(identity);
+
         int subsetRenderers = 0;
-        int subsetDraws = 0;      // draw items from renderers that carry a subset list (after the fix)
-        int wouldDrawAll = 0;     // what those renderers drew before the fix: every non-empty submesh
-        int allRendererDraws = 0; // every enabled mesh renderer's draw items this frame
-        var repeated = new List<string>();
+        int subsetItems = 0;       // draw items the scene path emits for renderers that carry a subset list
+        int wouldDrawAll = 0;      // what those renderers would emit if every non-empty submesh were drawn
+        int allRendererItems = 0;  // every enabled mesh renderer's draw items this frame
+        var violations = new List<string>();
 
         foreach (UE.MeshRenderer mr in UnityEngine.Internal.ObjectRegistry.OfType<UE.MeshRenderer>())
         {
-            if (!mr.enabled || !mr.gameObject.activeInHierarchy) continue;
+            if (mr.m_IsDestroyed || !mr.enabled || !mr.gameObject.activeInHierarchy) continue;
             UE.Mesh? mesh = mr.gameObject.GetComponent<UE.MeshFilter>()?.sharedMesh;
             if (mesh is null) continue;
 
+            // Stand-in for the uploaded submeshes: vao = submesh index + 1, IndexCount = the mesh's index count.
             int subCount = mesh.subMeshCount;
-            int nonEmpty = Enumerable.Range(0, subCount).Count(s => mesh.GetTriangles(s).Length > 0);
-            List<(int Submesh, int Material)> plan = GlSceneRenderer.PlanSubmeshes(mr.SubsetIndices, subCount, mr.sharedMaterials.Length);
-            int planned = plan.Count(p => mesh.GetTriangles(p.Submesh).Length > 0);
-            allRendererDraws += planned;
+            var submeshes = new GpuSubmesh[subCount];
+            for (int s = 0; s < subCount; s++)
+            {
+                submeshes[s] = new GpuSubmesh((uint)(s + 1), 0, mesh.GetTriangles(s).Length);
+            }
+
+            var opaque = new List<GlSceneRenderer.DrawItem>();
+            var transparent = new List<GlSceneRenderer.DrawItem>();
+            renderer.AppendMeshRendererItems(mr, mesh, submeshes, identity, normal, 0f, false, null, null, opaque, transparent);
+            int items = opaque.Count + transparent.Count;
+            allRendererItems += items;
 
             if (mr.SubsetIndices.Length == 0) continue;
             subsetRenderers++;
-            subsetDraws += planned;
-            wouldDrawAll += nonEmpty;
+            subsetItems += items;
+            wouldDrawAll += Enumerable.Range(0, subCount).Count(s => submeshes[s].IndexCount > 0);
 
-            if (plan.Select(p => p.Submesh).Distinct().Count() != plan.Count)
+            // Every emitted item must come from a submesh this renderer's list selects, each at most once.
+            var emitted = opaque.Concat(transparent).Select(d => (int)d.Submesh.Vao - 1).ToList();
+            var allowed = new HashSet<int>(mr.SubsetIndices.Where(s => s >= 0 && s < subCount));
+            if (emitted.Any(s => !allowed.Contains(s)) || emitted.Distinct().Count() != emitted.Count)
             {
-                repeated.Add($"{mr.gameObject.name} mesh={mesh.name}");
+                violations.Add($"{mr.gameObject.name} mesh={mesh.name} subsets=[{string.Join(",", mr.SubsetIndices)}] emitted=[{string.Join(",", emitted)}]");
             }
         }
 
-        _out.WriteLine($"angry-bots level 0, frame {Frames}: MeshRenderers drawing {allRendererDraws} submesh items total");
+        _out.WriteLine($"angry-bots level 0, frame {Frames}: mesh renderers emit {allRendererItems} draw items total");
         _out.WriteLine($"  static-batch renderers with m_SubsetIndices: {subsetRenderers}");
-        _out.WriteLine($"  their draw items with subsets: {subsetDraws}; if every submesh were drawn: {wouldDrawAll}");
+        _out.WriteLine($"  their emitted draw items: {subsetItems}; if every submesh were drawn: {wouldDrawAll}");
 
         Assert.True(subsetRenderers > 1000, $"expected the ~2420 static-batch renderers, found {subsetRenderers}");
-        Assert.Empty(repeated);
-        Assert.True(subsetDraws <= subsetRenderers * 2,
-            $"static-batch renderers drew {subsetDraws} submeshes for {subsetRenderers} renderers (each has 1 or 2 subsets)");
-        Assert.True(subsetDraws * 100 < wouldDrawAll,
-            $"subset draws {subsetDraws} are not far below the all-submesh count {wouldDrawAll}");
-        Assert.True(allRendererDraws < 20000, $"frame draws {allRendererDraws} submesh items, expected under 20000");
+        Assert.Empty(violations);
+        Assert.True(subsetItems * 100 < wouldDrawAll,
+            $"subset draws {subsetItems} are not far below the all-submesh count {wouldDrawAll}");
+        Assert.True(allRendererItems < 20000, $"frame emits {allRendererItems} draw items, expected under 20000");
     }
 }

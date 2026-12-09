@@ -1,6 +1,7 @@
 #nullable enable
 
 using System.Collections.Generic;
+using Uwp.Backend.SilkGL;
 using Xunit;
 using UE = UnityEngine;
 
@@ -12,6 +13,14 @@ namespace Uwp.Backend.SilkGL.Tests;
 /// </summary>
 public class StaticBatchSubmeshPlanTests
 {
+    /// <summary>Plans a renderer's submeshes through the production planner, into a fresh list.</summary>
+    private static List<(int Submesh, int Material)> Plan(int[] subsets, int subCount, int materialCount)
+    {
+        var plan = new List<(int Submesh, int Material)>();
+        GlSceneRenderer.PlanSubmeshes(subsets, subCount, materialCount, plan);
+        return plan;
+    }
+
     /// <summary>A combined mesh with <paramref name="submeshes"/> triangle submeshes (one triangle each).</summary>
     private static UE.Mesh CombinedMesh(int submeshes)
     {
@@ -43,8 +52,8 @@ public class StaticBatchSubmeshPlanTests
         UE.MeshRenderer a = Renderer("batchA", combined, new[] { 0, 1 }, materials: 2);
         UE.MeshRenderer b = Renderer("batchB", combined, new[] { 2, 3 }, materials: 2);
 
-        List<(int Submesh, int Material)> planA = GlSceneRenderer.PlanSubmeshes(a.SubsetIndices, combined.subMeshCount, a.sharedMaterials.Length);
-        List<(int Submesh, int Material)> planB = GlSceneRenderer.PlanSubmeshes(b.SubsetIndices, combined.subMeshCount, b.sharedMaterials.Length);
+        List<(int Submesh, int Material)> planA = Plan(a.SubsetIndices, combined.subMeshCount, a.sharedMaterials.Length);
+        List<(int Submesh, int Material)> planB = Plan(b.SubsetIndices, combined.subMeshCount, b.sharedMaterials.Length);
 
         Assert.Equal(new[] { (0, 0), (1, 1) }, planA);
         Assert.Equal(new[] { (2, 0), (3, 1) }, planB);
@@ -63,7 +72,7 @@ public class StaticBatchSubmeshPlanTests
         UE.Mesh mesh = CombinedMesh(3);
         UE.MeshRenderer plain = Renderer("plain", mesh, System.Array.Empty<int>(), materials: 1);
 
-        List<(int Submesh, int Material)> plan = GlSceneRenderer.PlanSubmeshes(plain.SubsetIndices, mesh.subMeshCount, plain.sharedMaterials.Length);
+        List<(int Submesh, int Material)> plan = Plan(plain.SubsetIndices, mesh.subMeshCount, plain.sharedMaterials.Length);
 
         // Material min(s, last): one material serves every submesh.
         Assert.Equal(new[] { (0, 0), (1, 0), (2, 0) }, plan);
@@ -73,7 +82,7 @@ public class StaticBatchSubmeshPlanTests
     public void Out_of_range_and_repeated_subsets_are_dropped_so_no_submesh_is_drawn_twice()
     {
         // 9 and -1 are invalid for a 4-submesh mesh; the second 1 repeats subset 1.
-        List<(int Submesh, int Material)> plan = GlSceneRenderer.PlanSubmeshes(new[] { 1, 1, 9, -1, 2 }, 4, 5);
+        List<(int Submesh, int Material)> plan = Plan(new[] { 1, 1, 9, -1, 2 }, 4, 5);
 
         Assert.Equal(new[] { (1, 0), (2, 4) }, plan);
     }
@@ -81,7 +90,7 @@ public class StaticBatchSubmeshPlanTests
     [Fact]
     public void Extra_subsets_beyond_the_material_count_share_the_last_material()
     {
-        List<(int Submesh, int Material)> plan = GlSceneRenderer.PlanSubmeshes(new[] { 0, 1, 2 }, 3, 1);
+        List<(int Submesh, int Material)> plan = Plan(new[] { 0, 1, 2 }, 3, 1);
 
         Assert.Equal(new[] { (0, 0), (1, 0), (2, 0) }, plan);
     }
@@ -89,7 +98,7 @@ public class StaticBatchSubmeshPlanTests
     [Fact]
     public void Renderer_without_materials_plans_submeshes_with_no_material()
     {
-        List<(int Submesh, int Material)> plan = GlSceneRenderer.PlanSubmeshes(new[] { 2 }, 4, 0);
+        List<(int Submesh, int Material)> plan = Plan(new[] { 2 }, 4, 0);
 
         Assert.Equal(new[] { (2, -1) }, plan);
     }

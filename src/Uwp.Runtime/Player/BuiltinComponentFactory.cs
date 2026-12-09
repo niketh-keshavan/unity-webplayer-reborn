@@ -561,7 +561,9 @@ internal static class BuiltinComponentFactory
         MeshGeometry? geo = MeshGeometry.TryDecode(raw, warnings);
         // Legacy meshes (no m_VertexData) keep their indices in m_IndexBuffer with per-submesh strips (#168: the
         // BOXGAME player's skinned model is one of them and drew nothing without its triangles).
-        IReadOnlyList<int[]>? legacySubs = geo is null ? MeshGeometry.TryDecodeLegacySubMeshes(raw, warnings) : null;
+        // Gated on the legacy layout (no m_VertexData), not on the modern decode failing: a modern mesh that fails to
+        // decode must not be read through the legacy m_SubMeshes rules.
+        IReadOnlyList<int[]>? legacySubs = MeshGeometry.TryDecodeLegacyLayout(raw, warnings);
         foreach (string w in warnings)
         {
             binder.Report("mesh:" + w, w);

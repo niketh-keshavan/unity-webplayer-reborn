@@ -148,6 +148,38 @@ public class LegacyMeshSubmeshTests
 
     // ---- BOXGAME ------------------------------------------------------------------------------------------------
 
+    /// <summary>
+    /// Issue #168 review: the legacy path is gated on the absence of m_VertexData, not on the modern decode failing. A
+    /// modern mesh whose vertex data does not decode returns null from TryDecode, but its m_SubMeshes use topology and
+    /// baseVertex, so it must not be read through the legacy strip rules. The same submesh table on a true legacy mesh
+    /// (no m_VertexData) does decode.
+    /// </summary>
+    [Fact]
+    public void Modern_layout_mesh_that_fails_to_decode_takes_no_legacy_path()
+    {
+        TypeTreeObject submesh = Obj("SubMesh", ("firstByte", 0L), ("indexCount", 4), ("topology", 1),
+            ("baseVertex", 10), ("firstVertex", 0), ("vertexCount", 0));
+        // m_VertexData present but empty (no channels, zero vertices): the modern decode fails.
+        TypeTreeObject modern = Obj("Mesh",
+            ("m_IndexFormat", 0),
+            ("m_IndexBuffer", U16(0, 1, 2, 3)),
+            ("m_VertexData", Obj("VertexData", ("m_VertexCount", 0u), ("m_DataSize", new byte[0]), ("m_Channels", List()))),
+            ("m_SubMeshes", List(submesh)));
+        var warnings = new List<string>();
+
+        Assert.Null(MeshGeometry.TryDecode(modern, warnings));
+        Assert.Null(MeshGeometry.TryDecodeLegacyLayout(modern, warnings));
+        Assert.Empty(warnings);
+
+        TypeTreeObject legacy = Obj("Mesh",
+            ("m_Use16BitIndices", 1),
+            ("m_IndexBuffer", U16(0, 1, 2, 3)),
+            ("m_SubMeshes", List(Obj("SubMesh", ("firstByte", 0L), ("indexCount", 4), ("isTriStrip", 1)))));
+        IReadOnlyList<int[]>? subs = MeshGeometry.TryDecodeLegacyLayout(legacy, new List<string>());
+        Assert.NotNull(subs);
+        Assert.Equal(new[] { 0, 1, 2, 2, 1, 3 }, subs![0]);
+    }
+
     private const string Bundle = "www.kongregate.com__boxgame.unity3d";
 
     /// <summary>
