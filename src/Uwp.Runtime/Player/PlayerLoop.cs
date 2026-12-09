@@ -548,10 +548,10 @@ public sealed class PlayerLoop
         int index;
         if (req.Name is not null)
         {
-            if (!TryParseLevelName(req.Name, out index))
+            if (!ResolveLevelName(req.Name, out index))
             {
-                _diag.Error($"LoadLevel: no level named '{req.Name}' (legacy web bundles carry no build scene " +
-                            "names; use an index, 'mainData', or 'levelN' for the scene in the file of that name)");
+                _diag.Error($"LoadLevel: no level named '{req.Name}' (not in the bundle's build scenes; use an index, " +
+                            "'mainData', or 'levelN' for the scene in the file of that name)");
                 return;
             }
         }
@@ -579,10 +579,20 @@ public sealed class PlayerLoop
     }
 
     /// <summary>
-    /// Resolves a LoadLevel(string) argument to a level index. Legacy web bundles do not store the build scene
-    /// names, so the accepted names are the bundle's own: 'mainData' (level 0) and 'levelN' (the scene stored in
-    /// the file of that name, which is level N+1).
+    /// Resolves a LoadLevel(string) argument: first the BuildSettings scene names when the loader has them, then the
+    /// bundle's own file names: 'mainData' (level 0) and 'levelN' (the scene stored in the file of that name, level N+1).
     /// </summary>
+    private bool ResolveLevelName(string name, out int index)
+    {
+        if (_loader is ISceneLoaderBuildNames names && names.TryFindBuildScene(name, out index))
+        {
+            return true;
+        }
+
+        return TryParseLevelName(name, out index);
+    }
+
+    /// <summary>File-name form of a level name: 'mainData' or 'levelN'.</summary>
     private static bool TryParseLevelName(string name, out int index)
     {
         string s = name.Trim();

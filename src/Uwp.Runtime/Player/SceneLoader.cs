@@ -30,8 +30,9 @@ public sealed record GlobalManagers(
 /// loop wakes the returned behaviours.
 /// </para>
 /// </summary>
-public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLevelInfo
+public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLevelInfo, ISceneLoaderBuildNames
 {
+    private const int ClassBuildSettings = 141;
     private const int ClassGameObject = FA.ClassId.GameObject;
     private const int ClassTransform = FA.ClassId.Transform;
     private const int ClassRectTransform = 224;
@@ -55,6 +56,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
     private readonly List<string> _warnings = new();
     private readonly HashSet<string> _warnedKeys = new(StringComparer.Ordinal);
     private readonly List<string> _tags = new();
+    private readonly List<string> _buildSceneNames = new();
     private Dictionary<string, List<Type>>? _typeIndex;
     private readonly List<string> _typeLoadErrors = new();
     private readonly Dictionary<string, byte[]> _streamsByKey = new(StringComparer.Ordinal);
@@ -151,6 +153,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
 
         _alc = alc ?? new GameAssemblyLoadContext(entries);
         _tags = ReadTagNames();
+        ReadBuildSceneNames(_buildSceneNames);
 
         // mainData is level 0; each contiguous levelN file adds one level (file levelK is level K+1).
         int levels = FindFile("mainData") is null ? 0 : 1;
@@ -222,6 +225,70 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
             || baseName.EndsWith(".assets", StringComparison.Ordinal)
             || baseName is "unity_builtin_extra" or "unity default resources"
                 or "globalgamemanagers" or "globalgamemanagers.assets";
+    }
+
+    /// <summary>
+    /// Build scene names from the BuildSettings object (class 141), e.g. <c>Assets/scene_Main.unity</c> becomes
+    /// <c>scene_Main</c>. Position in the list is the build index, which is the level index.
+    /// </summary>
+    public IReadOnlyList<string> BuildSceneNames => _buildSceneNames;
+
+    /// <inheritdoc />
+    public bool TryFindBuildScene(string name, out int index)
+    {
+        string wanted = (name ?? string.Empty).Trim();
+        for (int i = 0; i < _buildSceneNames.Count; i++)
+        {
+            if (string.Equals(_buildSceneNames[i], wanted, StringComparison.OrdinalIgnoreCase))
+            {
+                index = i;
+                return true;
+            }
+        }
+
+        index = 0;
+        return false;
+    }
+
+    /// <summary>Scene name of a BuildSettings level path: directory and <c>.unity</c> extension removed.</summary>
+    internal static string BuildSceneName(string levelPath)
+    {
+        string s = levelPath.Replace('\\', '/').Trim();
+        int slash = s.LastIndexOf('/');
+        if (slash >= 0)
+        {
+            s = s.Substring(slash + 1);
+        }
+
+        const string Extension = ".unity";
+        return s.EndsWith(Extension, StringComparison.OrdinalIgnoreCase) ? s.Substring(0, s.Length - Extension.Length) : s;
+    }
+
+    private void ReadBuildSceneNames(List<string> names)
+    {
+        foreach (SerializedFile file in _files)
+        {
+            foreach (ObjectInfo info in file.Objects)
+            {
+                if (info.ClassId != ClassBuildSettings)
+                {
+                    continue;
+                }
+
+                TypeTreeObject? raw = ReadRaw(file, info);
+                if (raw is null)
+                {
+                    continue;
+                }
+
+                foreach (object? item in TreeValues.Items(TreeValues.Get(raw, "levels")))
+                {
+                    names.Add(BuildSceneName(TreeValues.Str(item)));
+                }
+
+                return;
+            }
+        }
     }
 
     /// <summary>The SerializedFile behind level <paramref name="index"/>, or null when it does not exist.</summary>
@@ -920,6 +987,11 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
 
         PPtr scriptRef = TreeValues.PPtrField(raw, "m_Script");
         Type? type = ResolveScriptType(file, scriptRef, out string description);
+        if (type is null && IsEngineGuiSkin(file, scriptRef, raw))
+        {
+            return MaterializeGuiSkin(file, info, raw);
+        }
+
         if (type is null)
         {
             ScriptNotFoundCount++;
@@ -975,6 +1047,84 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         Hydrate(mb, raw, file, info);
         return mb;
     }
+
+    /// <summary>GUISkin styles stored in a MonoBehaviour whose script is the engine's own (not in the bundle).</summary>
+    private static readonly string[] s_guiSkinStyleFields =
+    {
+        "m_box", "m_button", "m_label", "m_textField", "m_textArea", "m_toggle", "m_window",
+        "m_horizontalSlider", "m_horizontalSliderThumb", "m_verticalSlider", "m_verticalSliderThumb",
+    };
+
+    /// <summary>
+    /// BOXGAME's GUISkin assets are MonoBehaviours whose m_Script is <c>library/unity default resources</c>, which the
+    /// bundle does not ship. Unity's built-in GUISkin is that script, so the object is a skin, not an unknown script.
+    /// </summary>
+    private bool IsEngineGuiSkin(SerializedFile file, PPtr scriptRef, TypeTreeObject raw)
+    {
+        if (scriptRef.FileId <= 0 || ExternalPathName(file, scriptRef.FileId) is not { } external
+            || !IsDefaultResourcesKey(NormalizeKey(external)))
+        {
+            return false;
+        }
+
+        return TreeValues.Get(raw, "m_box") is not null && TreeValues.Get(raw, "m_button") is not null;
+    }
+
+    private UE.Object? MaterializeGuiSkin(SerializedFile file, ObjectInfo info, TypeTreeObject raw)
+    {
+        var skin = UE.ScriptableObject.CreateInstance(typeof(UE.GUISkin)) as UE.GUISkin;
+        if (skin is null)
+        {
+            return null;
+        }
+
+        string name = TreeValues.Str(TreeValues.Get(raw, "m_Name"));
+        if (name.Length > 0)
+        {
+            skin.name = name;
+        }
+
+        skin.m_IsAsset = true;
+        _objects[(file, info.PathId)] = skin;
+        foreach (string field in s_guiSkinStyleFields)
+        {
+            if (TreeValues.Get(raw, field) is not TypeTreeObject styleRaw)
+            {
+                continue;
+            }
+
+            UE.GUIStyle? style = GuiSkinStyle(skin, field);
+            if (style is null)
+            {
+                continue;
+            }
+
+            style.alignment = (UE.TextAnchor)TreeValues.Int(TreeValues.Get(styleRaw, "m_Alignment"));
+            style.wordWrap = TreeValues.Bool(TreeValues.Get(styleRaw, "m_WordWrap"));
+            style.fixedWidth = TreeValues.Float(TreeValues.Get(styleRaw, "m_FixedWidth"));
+            style.fixedHeight = TreeValues.Float(TreeValues.Get(styleRaw, "m_FixedHeight"));
+            style.stretchWidth = TreeValues.Bool(TreeValues.Get(styleRaw, "m_StretchWidth"));
+            style.stretchHeight = TreeValues.Bool(TreeValues.Get(styleRaw, "m_StretchHeight"));
+        }
+
+        return skin;
+    }
+
+    private static UE.GUIStyle? GuiSkinStyle(UE.GUISkin skin, string field) => field switch
+    {
+        "m_box" => skin.box,
+        "m_button" => skin.button,
+        "m_label" => skin.label,
+        "m_textField" => skin.textField,
+        "m_textArea" => skin.textArea,
+        "m_toggle" => skin.toggle,
+        "m_window" => skin.window,
+        "m_horizontalSlider" => skin.horizontalSlider,
+        "m_horizontalSliderThumb" => skin.horizontalSliderThumb,
+        "m_verticalSlider" => skin.verticalSlider,
+        "m_verticalSliderThumb" => skin.verticalSliderThumb,
+        _ => null,
+    };
 
     private UE.Object? CreateScriptableObject(SerializedFile file, ObjectInfo info, TypeTreeObject raw, Type type)
     {

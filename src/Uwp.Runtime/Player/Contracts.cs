@@ -67,3 +67,14 @@ public interface ISceneLoaderLevelInfo
     /// <summary>How many levels the bundle holds, by file name, or why it has none.</summary>
     string LevelLayout { get; }
 }
+
+/// <summary>
+/// Optional companion to <see cref="ISceneLoader"/>: resolves a scene name from the bundle's BuildSettings
+/// (<c>Application.LoadLevel("scene_Main")</c>) to a level index. The index is the scene's build position, which
+/// is the level index for bundles whose levels are stored in build order.
+/// </summary>
+public interface ISceneLoaderBuildNames
+{
+    /// <summary>True and the level index when <paramref name="name"/> names a build scene (case-insensitive).</summary>
+    bool TryFindBuildScene(string name, out int index);
+}

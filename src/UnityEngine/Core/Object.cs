@@ -165,7 +165,20 @@ namespace UnityEngine
 
         public static Object[] FindObjectsOfType(Type type)
         {
-            return FindInternal(type, false);
+            return TypedArray(type, FindInternal(type, false));
+        }
+
+        /// <summary>
+        /// Unity returns an array of the requested type: FindObjectsOfType(typeof(T)) is a T[]. Compiled game code
+        /// depends on that (BOXGAME's KongregateAPI.Awake does <c>isinst KongregateAPI[]</c>), and a plain Object[]
+        /// would read as null there.
+        /// </summary>
+        private static Object[] TypedArray(Type type, Object[] found)
+        {
+            if (!typeof(Object).IsAssignableFrom(type)) return found;
+            var typed = (Object[])Array.CreateInstance(type, found.Length);
+            Array.Copy(found, typed, found.Length);
+            return typed;
         }
 
         public static T[] FindObjectsOfType<T>() where T : Object
