@@ -213,6 +213,13 @@ internal static class ValueConverter
             throw new InvalidCastException($"expected {t.Name}, got {v.GetType().Name}");
         }
 
+        // Unity TypeTrees can store a bitmask as UInt32 while the shim target is Int32.
+        // Only reinterpret this exact conversion; preserve checked behavior elsewhere.
+        if (t == typeof(int) && v is uint unsigned32)
+        {
+            return unchecked((int)unsigned32);
+        }
+
         return ChangeChecked(v, t, t);
     }
 

@@ -201,6 +201,60 @@ public class HydrationTests
     }
 
     [Fact]
+    public void UInt32Masks_ReinterpretAsInt32BitPatternsButOtherNarrowConversionsStayChecked()
+    {
+        var data = Obj("HydBehaviour",
+            ("Mask", Obj("LayerMask", ("m_Bits", 0xFFFFFFFFu))),
+            ("I", 0x80000001u),
+            ("BaseValue", 123u),
+            ("US", 123u),
+            ("S", 0x80000000u));
+
+        var (target, warnings, _) = Hydrate(data);
+
+        Assert.Equal(-1, target.Mask.value);
+        Assert.Equal(unchecked((int)0x80000001u), target.I);
+        Assert.Equal(123, target.BaseValue);
+        Assert.Equal((ushort)123, target.US);
+        Assert.Equal((short)0, target.S);
+        Assert.Single(warnings);
+        Assert.StartsWith("HydBehaviour.S: ", warnings[0]);
+        Assert.Contains("out of range", warnings[0]);
+    }
+
+    [SkippableFact]
+    public void Funkypotato_GraphicRaycasterEverythingMaskHydratesAsMinusOne()
+    {
+        string path = TestBundles.Require("funkypotato.com__gamez__adventure-capitalist-in-space.unity3d");
+        var loader = TestBundles.NewLoader(path, new MonoBehaviourHydrator(), log: null);
+        var raycasters = new List<UnityEngine.UI.GraphicRaycaster>();
+        for (int level = 0; level < loader.LevelCount; level++)
+        {
+            foreach (UnityEngine.GameObject root in loader.LoadLevel(level).RootObjects)
+            {
+                CollectRaycasters(root, raycasters);
+            }
+        }
+
+        Assert.NotEmpty(raycasters);
+        Assert.Contains(raycasters, raycaster => raycaster.m_BlockingMask.value == -1);
+    }
+
+    private static void CollectRaycasters(UnityEngine.GameObject go, List<UnityEngine.UI.GraphicRaycaster> found)
+    {
+        UnityEngine.UI.GraphicRaycaster? raycaster = go.GetComponent<UnityEngine.UI.GraphicRaycaster>();
+        if (raycaster is not null)
+        {
+            found.Add(raycaster);
+        }
+
+        foreach (UnityEngine.Transform child in go.transform.m_Children)
+        {
+            CollectRaycasters(child.gameObject, found);
+        }
+    }
+
+    [Fact]
     public void MissingData_KeepsInitializerDefaults_AndExtraDataIsIgnored()
     {
         var data = Obj("HydBehaviour", ("bogusField", 123), ("Flag", true));
