@@ -121,6 +121,13 @@ namespace Uwp.Backend.SilkGL.Gui
             _batch.AddQuad(ToPixelRect(rect), GuiUv.Full, tint, tex);
         }
 
+        public void DrawTextureUv(Rect rect, Texture texture, Rect uv, Color tint)
+        {
+            if (texture == null) return;
+            uint tex = _textures.Get(texture);
+            _batch.AddQuad(ToPixelRect(rect), GuiUv.FromTextureRect(uv.x, uv.y, uv.width, uv.height), tint, tex);
+        }
+
         public void DrawText(Rect rect, string text, Font font, int fontSize, FontStyle fontStyle,
                              TextAnchor anchor, Color color, bool wordWrap)
         {

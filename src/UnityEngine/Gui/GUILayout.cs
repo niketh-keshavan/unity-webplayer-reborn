@@ -72,22 +72,42 @@ namespace UnityEngine
 
         public static void BeginArea(Rect screenRect)
         {
-            GuiLayoutEngine.BeginArea(screenRect);
+            GuiLayoutEngine.BeginArea(screenRect, null, null);
+        }
+
+        public static void BeginArea(Rect screenRect, Texture image)
+        {
+            GuiLayoutEngine.BeginArea(screenRect, new GUIContent(image), null);
+        }
+
+        public static void BeginArea(Rect screenRect, GUIStyle style)
+        {
+            GuiLayoutEngine.BeginArea(screenRect, null, style);
+        }
+
+        public static void BeginArea(Rect screenRect, Texture image, GUIStyle style)
+        {
+            GuiLayoutEngine.BeginArea(screenRect, new GUIContent(image), style);
+        }
+
+        public static void BeginArea(Rect screenRect, GUIContent content, GUIStyle style)
+        {
+            GuiLayoutEngine.BeginArea(screenRect, content, style);
         }
 
         public static void BeginArea(Rect screenRect, string text)
         {
-            GuiLayoutEngine.BeginArea(screenRect);
+            GuiLayoutEngine.BeginArea(screenRect, new GUIContent(text), null);
         }
 
         public static void BeginArea(Rect screenRect, GUIContent content)
         {
-            GuiLayoutEngine.BeginArea(screenRect);
+            GuiLayoutEngine.BeginArea(screenRect, content, null);
         }
 
         public static void BeginArea(Rect screenRect, string text, GUIStyle style)
         {
-            GuiLayoutEngine.BeginArea(screenRect);
+            GuiLayoutEngine.BeginArea(screenRect, new GUIContent(text), style);
         }
 
         public static void EndArea()
@@ -105,6 +125,67 @@ namespace UnityEngine
         public static void EndScrollView()
         {
             GuiLayoutEngine.EndGroup();
+        }
+
+        // ---- windows ----
+        // The window body is laid out as an area the size of the window. The window size is screenRect's
+        // width/height, overridden by Width/Height options (and clamped by Min/Max) as in the layout engine.
+        // UNVERIFIED: Unity also shrinks an auto-sized window to its content; that is not modelled here.
+
+        public static Rect Window(int id, Rect screenRect, GUI.WindowFunction func, string text, params GUILayoutOption[] options)
+        {
+            return LayoutWindow(id, screenRect, func, new GUIContent(text), null, options);
+        }
+
+        public static Rect Window(int id, Rect screenRect, GUI.WindowFunction func, Texture image, params GUILayoutOption[] options)
+        {
+            return LayoutWindow(id, screenRect, func, new GUIContent(image), null, options);
+        }
+
+        public static Rect Window(int id, Rect screenRect, GUI.WindowFunction func, GUIContent content, params GUILayoutOption[] options)
+        {
+            return LayoutWindow(id, screenRect, func, content, null, options);
+        }
+
+        public static Rect Window(int id, Rect screenRect, GUI.WindowFunction func, string text, GUIStyle style, params GUILayoutOption[] options)
+        {
+            return LayoutWindow(id, screenRect, func, new GUIContent(text), style, options);
+        }
+
+        public static Rect Window(int id, Rect screenRect, GUI.WindowFunction func, Texture image, GUIStyle style, params GUILayoutOption[] options)
+        {
+            return LayoutWindow(id, screenRect, func, new GUIContent(image), style, options);
+        }
+
+        public static Rect Window(int id, Rect screenRect, GUI.WindowFunction func, GUIContent content, GUIStyle style, params GUILayoutOption[] options)
+        {
+            return LayoutWindow(id, screenRect, func, content, style, options);
+        }
+
+        private static Rect LayoutWindow(int id, Rect screenRect, GUI.WindowFunction func, GUIContent content, GUIStyle style, GUILayoutOption[] options)
+        {
+            LayoutEntry size = new LayoutEntry { BaseW = screenRect.width, BaseH = screenRect.height };
+            size.ApplyOptions(options);
+            size.ResolvePref();
+            Rect window = new Rect(screenRect.x, screenRect.y, size.PrefW, size.PrefH);
+
+            GUI.WindowFunction inner = null;
+            if (func != null)
+            {
+                inner = windowId =>
+                {
+                    GuiLayoutEngine.BeginArea(new Rect(0f, 0f, window.width, window.height), null, null);
+                    try
+                    {
+                        func(windowId);
+                    }
+                    finally
+                    {
+                        GuiLayoutEngine.EndArea();
+                    }
+                };
+            }
+            return GUI.DoWindow(id, window, inner, content == null ? string.Empty : content.text, style);
         }
 
         // ---- spacing ----
@@ -416,8 +497,9 @@ namespace UnityEngine
                 Solve(e, RootRect());
         }
 
-        internal static void BeginArea(Rect area)
+        internal static void BeginArea(Rect area, GUIContent content, GUIStyle style)
         {
+            GUI.DrawAreaBackground(area, content, style);
             LayoutEntry e;
             if (_layoutPass)
             {
