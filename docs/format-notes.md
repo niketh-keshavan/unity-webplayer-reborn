@@ -749,7 +749,10 @@ PPtr array, `UV Animation` is a struct of three fields. Field order after the `m
 | `UV Animation` `x Tile`, `y Tile` | int | `uvAnimationXTile`, `uvAnimationYTile` |
 | `UV Animation` `cycles` | float | `uvAnimationCycles` |
 
-Drawing is issue #112 PR 2; the shim holds the state only.
+Drawing (issue #112 PR 2, `Uwp.Backend.SilkGL` `ParticleDrawList`): Billboard and Stretch modes are drawn, and
+HorizontalBillboard, VerticalBillboard and Mesh are drawn as Billboard. BOXGAME's particle renderers reference their
+material as an external PPtr (`m_FileID` 2, `m_PathID` 10301, an engine built-in the bundle does not carry), so the
+loader resolves it to null and the renderer draws with the default particle material (alpha blended, white).
 
 ---
 
