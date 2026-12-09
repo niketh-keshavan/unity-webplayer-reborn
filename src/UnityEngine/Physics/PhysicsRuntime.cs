@@ -98,6 +98,14 @@ namespace UnityEngine
         internal static void Register(Collider c) { Colliders.Add(c); }
         internal static void Register(Rigidbody r) { Rigidbodies.Add(r); }
 
+        /// <summary>Drops destroyed colliders and rigidbodies. Registry entries are never removed on
+        /// destroy (queries skip them), so a scene clear is where the lists get pruned.</summary>
+        internal static void PruneDestroyed()
+        {
+            Colliders.RemoveAll(c => (object)c != null && c.m_IsDestroyed);
+            Rigidbodies.RemoveAll(r => (object)r != null && r.m_IsDestroyed);
+        }
+
         internal static void SetIgnore(Collider a, Collider b, bool ignore)
         {
             if (a == null || b == null) return;
@@ -145,7 +153,24 @@ namespace UnityEngine
         internal static IPhysicsBackend Backend
         {
             get { return _backend; }
-            set { _backend = value ?? new KinematicPhysicsBackend(); }
+            set
+            {
+                _backend = value ?? new KinematicPhysicsBackend();
+                // (Re)installing a backend starts a new touching set: the dispatcher must not see
+                // pairs tracked for the previous backend (or a previous run) as its own state.
+                PhysicsMessages.Reset();
+            }
+        }
+
+        /// <summary>Clears per-run physics state: the dispatcher's touching-pair set and destroyed
+        /// registry entries. Called when the player loop resets the shim for a new scene or run,
+        /// so stale pairs never leak from one run into the next.</summary>
+        internal static void ResetState()
+        {
+            PhysicsMessages.Reset();
+            PhysicsRegistry.PruneDestroyed();
+            KinematicPhysicsBackend kinematic = _backend as KinematicPhysicsBackend;
+            if (kinematic != null) kinematic.ClearContactCache();
         }
 
         /// <summary>Called once per frame by the runtime (fixed-step in M5).</summary>

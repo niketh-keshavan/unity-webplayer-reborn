@@ -53,6 +53,13 @@ namespace UnityEngine
         private static readonly List<PhysicsContact> s_Reported = new List<PhysicsContact>();
         private static IPhysicsBackend s_Owner;
 
+        /// <summary>Count of collision/trigger handler invocations since process start. Read by the
+        /// headless report so a bundle test can tell live dispatch from a silent no-op.</summary>
+        internal static long HandlerInvocations;
+
+        /// <summary>Current size of the touching-pair set (tests).</summary>
+        internal static int TrackedPairCount { get { return s_Previous.Count; } }
+
         /// <summary>Forgets the touching-pair state (tests, scene reset). Pending Exit messages are dropped.</summary>
         internal static void Reset()
         {
@@ -117,11 +124,16 @@ namespace UnityEngine
                 admitted.Add(p);
             }
 
-            // Exits first: pairs that stopped reporting, including ones whose side was disabled, deactivated or destroyed.
+            // Exits first: pairs that stopped reporting. Unity does not call OnTriggerExit /
+            // OnCollisionExit when a collider is disabled, its GameObject deactivated, or destroyed:
+            // such pairs are dropped silently [verify], and a re-enabled collider later gets a fresh
+            // Enter. An Exit only goes out when both sides are still live but no longer touch.
             var exits = new List<Pair>();
             foreach (KeyValuePair<PairKey, Pair> kv in s_Previous)
             {
-                if (!next.ContainsKey(kv.Key)) exits.Add(kv.Value);
+                if (next.ContainsKey(kv.Key)) continue;
+                if (!IsLive(kv.Value.A) || !IsLive(kv.Value.B)) continue;
+                exits.Add(kv.Value);
             }
             var enters = new List<Pair>();
             var stays = new List<Pair>();
@@ -209,21 +221,18 @@ namespace UnityEngine
 
         private static void Emit(Pair p, Phase phase)
         {
-            // Stay and Enter reach enabled MonoBehaviours only, as with other physics messages. [verify]
-            // Exit also reaches disabled scripts, so a side that was just disabled or deactivated still hears it. [verify]
-            bool requireEnabled = phase != Phase.Exit;
             string name = (p.Trigger ? "OnTrigger" : "OnCollision") + PhaseName(phase);
 
             if (p.Trigger)
             {
-                DeliverToSide(p.A, p.BodyA, name, p.B, requireEnabled);
-                DeliverToSide(p.B, p.BodyB, name, p.A, requireEnabled);
+                DeliverToSide(p.A, p.BodyA, name, p.B);
+                DeliverToSide(p.B, p.BodyB, name, p.A);
             }
             else
             {
                 bool withContacts = phase != Phase.Exit;
-                DeliverToSide(p.A, p.BodyA, name, MakeCollision(p.A, p.BodyA, p.B, p.BodyB, p, withContacts), requireEnabled);
-                DeliverToSide(p.B, p.BodyB, name, MakeCollision(p.B, p.BodyB, p.A, p.BodyA, p, withContacts), requireEnabled);
+                DeliverToSide(p.A, p.BodyA, name, MakeCollision(p.A, p.BodyA, p.B, p.BodyB, p, withContacts));
+                DeliverToSide(p.B, p.BodyB, name, MakeCollision(p.B, p.BodyB, p.A, p.BodyA, p, withContacts));
             }
         }
 
@@ -238,7 +247,9 @@ namespace UnityEngine
         }
 
         /// <summary>Builds the Collision the receiver on 'self' sees: the other collider and its body, with contacts
-        /// oriented so the normal points towards the receiver. [verify] normal direction and relativeVelocity sign.</summary>
+        /// oriented so the normal points towards the receiver. Normal direction towards the receiver is [verify].
+        /// relativeVelocity convention: the velocity of the receiver's body relative to the other body's
+        /// (self minus other), so a mover driving +X into a static wall reads +X and the wall reads -X. [verify]</summary>
         private static Collision MakeCollision(Collider self, Rigidbody selfBody, Collider other, Rigidbody otherBody,
                                                Pair p, bool withContacts)
         {
@@ -273,31 +284,33 @@ namespace UnityEngine
             return (object)body == null ? Vector3.zero : body.velocity;
         }
 
-        private static void DeliverToSide(Collider self, Rigidbody body, string name, object arg, bool requireEnabled)
+        private static void DeliverToSide(Collider self, Rigidbody body, string name, object arg)
         {
             GameObject go = (object)self == null ? null : self.gameObject;
-            DeliverTo(go, name, arg, requireEnabled);
+            DeliverTo(go, name, arg);
 
             // Receivers: the collider's GameObject and, when different, the attached Rigidbody's GameObject. [verify]
             if ((object)body != null && !body.IsDestroyed)
             {
                 GameObject bodyGo = body.gameObject;
-                if (!ReferenceEquals(bodyGo, go)) DeliverTo(bodyGo, name, arg, requireEnabled);
+                if (!ReferenceEquals(bodyGo, go)) DeliverTo(bodyGo, name, arg);
             }
         }
 
-        private static void DeliverTo(GameObject go, string name, object arg, bool requireEnabled)
+        private static void DeliverTo(GameObject go, string name, object arg)
         {
-            if ((object)go == null || go.m_IsDestroyed) return;
+            if ((object)go == null || go.m_IsDestroyed || !go.activeInHierarchy) return;
             foreach (Component c in go.m_Components.ToArray())
             {
                 MonoBehaviour mb = c as MonoBehaviour;
                 if ((object)mb == null || mb.m_IsDestroyed) continue;
-                if (requireEnabled && !(mb.m_Enabled && mb.IsActiveInHierarchy)) continue;
+                // Disabled MonoBehaviours receive OnCollision*/OnTrigger* as well: the manual says
+                // collision events are sent to disabled MonoBehaviours, so a script can be enabled
+                // in response. Scripts on an inactive GameObject never receive them. [manual]
                 // Messaging.CallByName catches and logs each handler's exception, so one throwing handler
                 // does not stop the others. Zero-parameter handlers are called without the argument.
                 object ignored;
-                Messaging.CallByName(mb, name, true, arg, false, out ignored);
+                HandlerInvocations += Messaging.CallByName(mb, name, true, arg, false, out ignored);
             }
         }
     }

@@ -27,6 +27,11 @@ namespace Uwp.Formats.Tests
             Assert.Equal(60, report.GetProperty("FramesCompleted").GetInt32());
             // Baseline on main for this bundle: ExceptionTotal 0.
             Assert.Equal(0, report.GetProperty("ExceptionTotal").GetInt32());
+            // Dispatch must not be a silent no-op: psycop's Assembly-CSharp defines OnTriggerEnter
+            // and OnCollisionEnter, so at least one handler must have run. The count is exposed
+            // through the report (PhysicsCallbacks, from the dispatcher's invocation counter).
+            long callbacks = report.GetProperty("PhysicsCallbacks").GetInt64();
+            Assert.True(callbacks > 0, $"expected at least one dispatched physics handler, got {callbacks}");
         }
     }
 }

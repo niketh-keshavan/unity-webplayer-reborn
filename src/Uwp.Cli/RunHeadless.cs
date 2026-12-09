@@ -171,6 +171,7 @@ public static class RunHeadlessCommand
             w.WriteLine($"  {key,-18}{n}");
         }
 
+        w.WriteLine($"Physics:       {r.PhysicsMilliseconds:0.##} ms total, {r.PhysicsCallbacks} callbacks dispatched");
         w.WriteLine($"Level changes: {r.LevelChanges.Count}");
         foreach (LevelChange c in r.LevelChanges)
         {

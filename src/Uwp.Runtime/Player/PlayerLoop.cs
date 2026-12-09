@@ -89,7 +89,9 @@ public sealed record PlayerReport(
     int ExceptionTotal,
     IReadOnlyList<ExceptionRecord> Exceptions,
     IReadOnlyList<string> Warnings,
-    IReadOnlyList<string> HostEvents);
+    IReadOnlyList<string> HostEvents,
+    double PhysicsMilliseconds,
+    long PhysicsCallbacks);
 
 /// <summary>
 /// Deterministic headless frame loop over the UnityEngine shim.
@@ -121,6 +123,7 @@ public sealed class PlayerLoop
     private LoadedScene? _lastScene;
     private double _accumulator;
     private long _fixedSteps;
+    private double _physicsMilliseconds;
     private int _frame;
     private int _currentLevel = -1;
     private string _currentLevelName = string.Empty;
@@ -246,7 +249,11 @@ public sealed class PlayerLoop
                 Time.BeginFixedStep();
                 Scheduler.FixedTick();
             });
+            // Wall-clock cost of the physics step (simulation plus collision/trigger dispatch),
+            // reported so bundle runs can be compared for per-tick cost.
+            long physicsStart = System.Diagnostics.Stopwatch.GetTimestamp();
             Guard("Physics", () => PhysicsRuntime.Tick(fixedDt));
+            _physicsMilliseconds += System.Diagnostics.Stopwatch.GetElapsedTime(physicsStart).TotalMilliseconds;
         }
 
         if (steps == _options.MaxFixedStepsPerFrame)
@@ -332,7 +339,9 @@ public sealed class PlayerLoop
             ExceptionTotal: _diag.ExceptionTotal,
             Exceptions: _diag.Exceptions(),
             Warnings: _warnings.ToArray(),
-            HostEvents: _hostEvents.ToArray());
+            HostEvents: _hostEvents.ToArray(),
+            PhysicsMilliseconds: _physicsMilliseconds,
+            PhysicsCallbacks: UnityEngine.PhysicsMessages.HandlerInvocations);
     }
 
     /// <summary>Called by the headless host when game code triggers host bridge calls.</summary>
@@ -374,6 +383,7 @@ public sealed class PlayerLoop
         s_RunInstanceIds.Clear();
         Scheduler.Reset();
         MousePicking.Reset();
+        UnityEngine.PhysicsRuntime.ResetState();
         Time.Reset();
         UnityEngine.Random.SetSeed(_options.RandomSeed);
         Application.ResetQuitRequest();

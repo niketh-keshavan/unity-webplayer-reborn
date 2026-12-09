@@ -37,6 +37,14 @@ namespace UnityEngine.Tests
             public void OnTriggerEnter(Collider other) { throw new InvalidOperationException("handler failure"); }
         }
 
+        // Deactivates a target GameObject when the pair's Exit is dispatched, so the delivery to the
+        // other side happens while that side's GameObject is inactive.
+        private sealed class ExitDeactivator : MonoBehaviour
+        {
+            public GameObject Target;
+            public void OnTriggerExit(Collider other) { Target.SetActive(false); }
+        }
+
         private const int IgnoredLayerA = 30;
         private const int IgnoredLayerB = 31;
 
@@ -183,7 +191,7 @@ namespace UnityEngine.Tests
         }
 
         [Fact]
-        public void Trigger_DeactivatingTheVolume_FiresExitOnTheOtherSide()
+        public void Trigger_DeactivatingTheVolume_DropsThePairWithoutExit()
         {
             const float X = 40300f;
             GameObject zoneGo = NewObject("zone", new Vector3(X, 0f, 0f));
@@ -197,14 +205,20 @@ namespace UnityEngine.Tests
             Tick(1);
             Assert.Equal(new[] { "OnTriggerEnter:zone" }, mover.Events);
 
+            // Unity does not send OnTriggerExit when a side's GameObject is deactivated; the pair
+            // is dropped silently [verify]. Reading only the surviving side's recorder.
             zoneGo.SetActive(false);
             Tick(1);
-            Assert.Equal("OnTriggerExit:zone", mover.Events[mover.Events.Count - 1]);
-            Assert.Equal(2, mover.Events.Count);
+            Assert.Equal(new[] { "OnTriggerEnter:zone" }, mover.Events);
+
+            // A re-enabled collider that still overlaps gets a fresh Enter.
+            zoneGo.SetActive(true);
+            Tick(1);
+            Assert.Equal(new[] { "OnTriggerEnter:zone", "OnTriggerEnter:zone" }, mover.Events);
         }
 
         [Fact]
-        public void Trigger_DestroyingTheVolume_FiresExitOnTheOtherSide()
+        public void Trigger_DestroyingTheVolume_DropsThePairWithoutExit()
         {
             const float X = 40400f;
             GameObject zoneGo = NewObject("zone", new Vector3(X, 0f, 0f));
@@ -216,10 +230,37 @@ namespace UnityEngine.Tests
             Recorder mover = moverGo.AddComponent<Recorder>();
 
             Tick(1);
+            // Destroyed colliders cannot appear in messages: the pair is dropped silently, so no
+            // handler runs and nothing touches the destroyed zone. [verify]
             Object.DestroyImmediate(zoneGo);
             Tick(1);
-            Assert.Equal("OnTriggerExit:zone", mover.Events[mover.Events.Count - 1]);
-            Assert.Equal(2, mover.Events.Count);
+            Assert.Equal(new[] { "OnTriggerEnter:zone" }, mover.Events);
+        }
+
+        [Fact]
+        public void Trigger_DisablingTheCollider_DropsThePairWithoutExit()
+        {
+            const float X = 41800f;
+            GameObject zoneGo = NewObject("zone", new Vector3(X, 0f, 0f));
+            BoxCollider zoneCol = Box(zoneGo, new Vector3(4f, 4f, 4f), trigger: true);
+
+            GameObject moverGo = NewObject("mover", new Vector3(X, 0f, 0f));
+            Box(moverGo, Vector3.one);
+            Body(moverGo, Vector3.zero);
+            Recorder mover = moverGo.AddComponent<Recorder>();
+
+            Tick(1);
+            Assert.Equal(new[] { "OnTriggerEnter:zone" }, mover.Events);
+
+            // Disabling a collider also drops the pair without an Exit [verify].
+            zoneCol.enabled = false;
+            Tick(1);
+            Assert.Equal(new[] { "OnTriggerEnter:zone" }, mover.Events);
+
+            // Re-enabling it while still overlapping gets a fresh Enter.
+            zoneCol.enabled = true;
+            Tick(1);
+            Assert.Equal(new[] { "OnTriggerEnter:zone", "OnTriggerEnter:zone" }, mover.Events);
         }
 
         [Fact]
@@ -272,7 +313,17 @@ namespace UnityEngine.Tests
             Assert.Same(moverBody, c.rigidbody);
             Assert.Same(moverGo, c.gameObject);
             Assert.Same(moverGo.transform, c.transform);
-            Assert.True(Math.Abs(c.relativeVelocity.magnitude - 1f) < 1e-4f, "relativeVelocity magnitude");
+            // relativeVelocity convention: velocity of the receiver's body relative to the other
+            // body's (self minus other), so the mover reads +X and the wall -X. [verify]
+            Assert.True(Math.Abs(c.relativeVelocity.x + 1f) < 1e-3f, "wall relativeVelocity.x " + c.relativeVelocity.x);
+            Assert.True(Math.Abs(c.relativeVelocity.y) < 1e-3f, "wall relativeVelocity.y");
+            Assert.True(Math.Abs(c.relativeVelocity.z) < 1e-3f, "wall relativeVelocity.z");
+
+            // The mover reads the opposite sign: its velocity minus the wall's (zero).
+            Collision moverCollision = mover.Collisions[0];
+            Assert.True(Math.Abs(moverCollision.relativeVelocity.x - 1f) < 1e-3f,
+                        "mover relativeVelocity.x " + moverCollision.relativeVelocity.x);
+
             Assert.NotEmpty(c.contacts);
             ContactPoint cp = c.contacts[0];
             Assert.Same(wallGo.GetComponent<BoxCollider>(), cp.thisCollider);
@@ -364,7 +415,7 @@ namespace UnityEngine.Tests
         }
 
         [Fact]
-        public void Collision_DeactivatingTheWall_FiresExitOnTheMover()
+        public void Collision_DeactivatingTheWall_DropsThePairWithoutExit()
         {
             const float X = 41100f;
             GameObject wallGo = NewObject("wall", new Vector3(X, 0f, 0f));
@@ -377,9 +428,10 @@ namespace UnityEngine.Tests
 
             Tick(1);
             Assert.Equal(new[] { "OnCollisionEnter:wall" }, mover.Events);
+            // Unity does not send OnCollisionExit when a side's GameObject is deactivated [verify].
             wallGo.SetActive(false);
             Tick(1);
-            Assert.Equal("OnCollisionExit:wall", mover.Events[mover.Events.Count - 1]);
+            Assert.Equal(new[] { "OnCollisionEnter:wall" }, mover.Events);
         }
 
         [Fact]
@@ -425,6 +477,136 @@ namespace UnityEngine.Tests
             Assert.Empty(wall.Events);
             Tick(1); // mover now at X-1: overlaps
             Assert.Single(wall.Events);
+        }
+
+        // ---- receiver gates ---------------------------------------------------
+
+        [Fact]
+        public void Trigger_DisabledListener_StillReceivesMessages()
+        {
+            // Collision/trigger events are sent to disabled MonoBehaviours, so a behaviour can be
+            // enabled in response. [manual: Collider.OnCollisionEnter]
+            const float X = 41400f;
+            GameObject zoneGo = NewObject("zone", new Vector3(X, 0f, 0f));
+            Box(zoneGo, new Vector3(4f, 4f, 4f), trigger: true);
+            Recorder zone = zoneGo.AddComponent<Recorder>();
+            zone.enabled = false;
+            ZeroArgCounter counter = zoneGo.AddComponent<ZeroArgCounter>();
+            counter.enabled = false;
+
+            GameObject moverGo = NewObject("mover", new Vector3(X - 4f, 0f, 0f));
+            Box(moverGo, Vector3.one);
+            Body(moverGo, new Vector3(1f, 0f, 0f));
+
+            Tick(7); // through and out of the volume: Enter, 4x Stay, Exit
+            Assert.Equal(1, counter.Enters);
+            Assert.Equal(1, counter.Exits);
+            Assert.Equal(6, zone.Events.Count);
+            Assert.Equal("OnTriggerEnter:mover", zone.Events[0]);
+            Assert.Equal("OnTriggerExit:mover", zone.Events[5]);
+        }
+
+        [Fact]
+        public void Trigger_ExitNotDeliveredToGameObjectDeactivatedDuringDispatch()
+        {
+            // Scripts on an inactive GameObject never receive On*Exit, for any phase.
+            const float X = 41500f;
+            GameObject zoneGo = NewObject("zone", new Vector3(X, 0f, 0f));
+            Box(zoneGo, new Vector3(4f, 4f, 4f), trigger: true);
+            Recorder zone = zoneGo.AddComponent<Recorder>();
+
+            GameObject moverGo = NewObject("mover", new Vector3(X, 0f, 0f));
+            Box(moverGo, Vector3.one);
+            Body(moverGo, Vector3.zero);
+            Recorder mover = moverGo.AddComponent<Recorder>();
+            ExitDeactivator deactivator = moverGo.AddComponent<ExitDeactivator>();
+            deactivator.Target = zoneGo;
+
+            Tick(1);
+            Assert.Equal(new[] { "OnTriggerEnter:zone" }, mover.Events);
+
+            // Mover leaves the volume: Exit is decided for the pair. The mover's own Exit handler
+            // runs first (bodied side is delivered first) and deactivates the zone, so the zone's
+            // delivery happens with an inactive GameObject and must be skipped.
+            moverGo.transform.position = new Vector3(X + 8f, 0f, 0f);
+            Tick(1);
+            Assert.Equal(new[] { "OnTriggerEnter:zone", "OnTriggerExit:zone" }, mover.Events);
+            // The zone heard the Enter (it was active then) but not the Exit (its GameObject was
+            // already inactive when the Exit was delivered).
+            Assert.Equal(new[] { "OnTriggerEnter:mover" }, zone.Events);
+        }
+
+        // ---- state leaks between runs -----------------------------------------
+
+        [Fact]
+        public void TwoConsecutiveRuns_WithTheSameBackend_NoExitsFromTheFirstRun()
+        {
+            // Two "runs" against one backend instance, as in two player-loop tests in one process:
+            // the second run must not see the first run's touching pairs. The first run's zone is
+            // torn down by deactivation, which drops the pair silently (no Exit anywhere).
+            const float X = 42000f;
+
+            // Run 1.
+            GameObject zone1Go = NewObject("zone1", new Vector3(X, 0f, 0f));
+            Box(zone1Go, new Vector3(4f, 4f, 4f), trigger: true);
+            GameObject mover1Go = NewObject("mover1", new Vector3(X, 0f, 0f));
+            Box(mover1Go, Vector3.one);
+            Body(mover1Go, Vector3.zero);
+            Recorder mover1 = mover1Go.AddComponent<Recorder>();
+            Tick(1);
+            Assert.Equal(new[] { "OnTriggerEnter:zone1" }, mover1.Events);
+
+            // Between runs: scene torn down, backend untouched (no Reset, no reinstall).
+            zone1Go.SetActive(false);
+
+            // Run 2: fresh scene elsewhere.
+            GameObject zone2Go = NewObject("zone2", new Vector3(X + 1000f, 0f, 0f));
+            Box(zone2Go, new Vector3(4f, 4f, 4f), trigger: true);
+            GameObject mover2Go = NewObject("mover2", new Vector3(X + 1000f, 0f, 0f));
+            Box(mover2Go, Vector3.one);
+            Body(mover2Go, Vector3.zero);
+            Recorder mover2 = mover2Go.AddComponent<Recorder>();
+            Tick(1);
+
+            Assert.Equal(new[] { "OnTriggerEnter:zone2" }, mover2.Events);
+            Assert.Equal(new[] { "OnTriggerEnter:zone1" }, mover1.Events);
+        }
+
+        [Fact]
+        public void ReinstallingTheBackend_ClearsTrackedPairs()
+        {
+            const float X = 42100f;
+            GameObject zoneGo = NewObject("zone", new Vector3(X, 0f, 0f));
+            Box(zoneGo, new Vector3(4f, 4f, 4f), trigger: true);
+            GameObject moverGo = NewObject("mover", new Vector3(X, 0f, 0f));
+            Box(moverGo, Vector3.one);
+            Body(moverGo, Vector3.zero);
+
+            Tick(1);
+            Assert.Equal(1, PhysicsMessages.TrackedPairCount);
+
+            PhysicsRuntime.Backend = new KinematicPhysicsBackend();
+            Assert.Equal(0, PhysicsMessages.TrackedPairCount);
+        }
+
+        [Fact]
+        public void ResetState_DropsTrackedPairsAndDestroyedRegistryEntries()
+        {
+            const float X = 42200f;
+            GameObject zoneGo = NewObject("zone", new Vector3(X, 0f, 0f));
+            BoxCollider zoneCol = Box(zoneGo, new Vector3(4f, 4f, 4f), trigger: true);
+            GameObject moverGo = NewObject("mover", new Vector3(X, 0f, 0f));
+            Box(moverGo, Vector3.one);
+            Body(moverGo, Vector3.zero);
+
+            Tick(1);
+            Assert.Equal(1, PhysicsMessages.TrackedPairCount);
+
+            Object.DestroyImmediate(zoneGo);
+            PhysicsRuntime.ResetState();
+
+            Assert.Equal(0, PhysicsMessages.TrackedPairCount);
+            Assert.DoesNotContain(PhysicsRegistry.Colliders, c => ReferenceEquals(c, zoneCol));
         }
     }
 }

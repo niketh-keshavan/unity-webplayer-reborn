@@ -396,6 +396,7 @@ namespace UnityEngine
         {
             public Collider Col;
             public Rigidbody Body;
+            public int Layer;
             public bool IsBox;
             public Vector3 P;       // box min, or segment start
             public Vector3 Q;       // box max, or segment end (== P for a sphere)
@@ -406,30 +407,167 @@ namespace UnityEngine
 
         private readonly List<ContactShape> _contactShapes = new List<ContactShape>();
 
+        // ---- per-collider shape cache ----------------------------------------
+        // Describing a collider (attached-body walk, box/mesh shape transform) is the per-tick cost of
+        // the contact pass, and most colliders never move. Each collider's ContactShape is cached and
+        // invalidated when any input the shape depends on changes: the collider's world transform
+        // (position, rotation, lossyScale cover the whole ancestor chain), its layer, its own shape
+        // fields, its mesh, and the Rigidbody count (a body added to an ancestor). A tracked body
+        // destroyed after caching is caught by an IsDestroyed check, since destroy leaves the stamp
+        // intact. Reparenting to a parent with an identical world pose is the one case the stamp
+        // misses; the shape is unaffected and the body is caught by the count/destroy checks.
+
+        /// <summary>Everything the contact shape of one collider is derived from.</summary>
+        private struct ShapeStamp : IEquatable<ShapeStamp>
+        {
+            public int Kind;        // 0 base, 1 box, 2 sphere, 3 capsule, 4 mesh, 5 character controller
+            public Vector3 Pos;
+            public Quaternion Rot;
+            public Vector3 Scale;
+            public int Layer;
+            public int Version;     // PhysicsRegistry.Rigidbodies.Count
+            public Vector3 V1;      // box/sphere/capsule/controller center; mesh bounds min
+            public Vector3 V2;      // box size; mesh bounds max
+            public float Radius;
+            public float Height;
+            public int Direction;
+            public Mesh Mesh;
+
+            public bool Equals(ShapeStamp o)
+            {
+                return Kind == o.Kind && Layer == o.Layer && Version == o.Version
+                    && Direction == o.Direction && ReferenceEquals(Mesh, o.Mesh)
+                    && Pos == o.Pos && Rot == o.Rot && Scale == o.Scale
+                    && V1 == o.V1 && V2 == o.V2
+                    && Radius == o.Radius && Height == o.Height;
+            }
+        }
+
+        private struct CachedShape
+        {
+            public ShapeStamp Stamp;
+            public ContactShape Shape;
+        }
+
+        private readonly Dictionary<Collider, CachedShape> _shapeCache = new Dictionary<Collider, CachedShape>();
+
+        /// <summary>Drops cached per-collider contact shapes (scene reset).</summary>
+        internal void ClearContactCache() { _shapeCache.Clear(); }
+
+        private ContactShape GetCachedShape(Collider c)
+        {
+            ShapeStamp stamp = StampOf(c);
+            CachedShape cached;
+            if (_shapeCache.TryGetValue(c, out cached) && cached.Stamp.Equals(stamp))
+            {
+                ContactShape s = cached.Shape;
+                if ((object)s.Body == null || !s.Body.IsDestroyed) return s;
+            }
+
+            ContactShape shape = Describe(c);
+            _shapeCache[c] = new CachedShape { Stamp = stamp, Shape = shape };
+            return shape;
+        }
+
+        private static ShapeStamp StampOf(Collider c)
+        {
+            Transform t = c.transform;
+            var s = new ShapeStamp();
+            s.Pos = t.position;
+            s.Rot = t.rotation;
+            s.Scale = t.lossyScale;
+            s.Layer = c.gameObject != null ? c.gameObject.layer : 0;
+            s.Version = PhysicsRegistry.Rigidbodies.Count;
+
+            BoxCollider box = c as BoxCollider;
+            if ((object)box != null)
+            {
+                s.Kind = 1;
+                s.V1 = box.center;
+                s.V2 = box.size;
+                return s;
+            }
+
+            SphereCollider sphere = c as SphereCollider;
+            if ((object)sphere != null)
+            {
+                s.Kind = 2;
+                s.V1 = sphere.center;
+                s.Radius = sphere.radius;
+                return s;
+            }
+
+            CapsuleCollider capsule = c as CapsuleCollider;
+            if ((object)capsule != null)
+            {
+                s.Kind = 3;
+                s.V1 = capsule.center;
+                s.Radius = capsule.radius;
+                s.Height = capsule.height;
+                s.Direction = capsule.direction;
+                return s;
+            }
+
+            MeshCollider mesh = c as MeshCollider;
+            if ((object)mesh != null)
+            {
+                s.Kind = 4;
+                s.Mesh = mesh.sharedMesh;
+                if (s.Mesh != null)
+                {
+                    Bounds b = s.Mesh.bounds;
+                    s.V1 = b.min;
+                    s.V2 = b.max;
+                }
+                return s;
+            }
+
+            CharacterController controller = c as CharacterController;
+            if ((object)controller != null)
+            {
+                s.Kind = 5;
+                s.V1 = controller.center;
+                s.Radius = controller.radius;
+                s.Height = controller.height;
+                return s;
+            }
+
+            s.Kind = 0; // base collider: unit box at the transform
+            return s;
+        }
+
         public void GetContacts(List<PhysicsContact> contacts)
         {
             if (contacts == null) return;
+
+            // Without a Rigidbody in the scene no pair can be admitted (both the trigger and the
+            // collision rules need one), so the whole pass can be skipped. Destroyed bodies keep the
+            // count above zero, which is only a missed skip, never a wrong result.
+            if (PhysicsRegistry.Rigidbodies.Count == 0) return;
 
             List<ContactShape> shapes = _contactShapes;
             shapes.Clear();
             foreach (Collider c in PhysicsRegistry.Colliders)
             {
                 if (!PhysicsMessages.IsLive(c)) continue;
-                shapes.Add(Describe(c));
+                shapes.Add(GetCachedShape(c));
             }
 
-            // Only colliders attached to a Rigidbody can produce a message (both trigger and collision
-            // rules need one). Every pair is visited once: a body-less collider is only tested
-            // against bodied ones, and two bodied colliders are tested from the lower index.
-            for (int i = 0; i < shapes.Count; i++)
+            // Only colliders attached to a Rigidbody can produce a message (both the trigger and
+            // collision rules need one). Every pair is visited once: a body-less collider is only
+            // tested against bodied ones, and two bodied colliders are tested from the lower index.
+            // The inner loop walks the list through a span of readonly refs: copying the ~100-byte
+            // struct per candidate dominated the loop on collider-heavy scenes.
+            ReadOnlySpan<ContactShape> span = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(shapes);
+            for (int i = 0; i < span.Length; i++)
             {
-                ContactShape a = shapes[i];
+                ContactShape a = span[i];
                 if (a.Body == null) continue;
 
-                for (int j = 0; j < shapes.Count; j++)
+                for (int j = 0; j < span.Length; j++)
                 {
                     if (j == i) continue;
-                    ContactShape b = shapes[j];
+                    ref readonly ContactShape b = ref span[j];
                     if (b.Body != null && j < i) continue;
                     if (b.Body != null && ReferenceEquals(b.Body, a.Body)) continue; // compound collider on one body
                     if (ReferenceEquals(a.Col.gameObject, b.Col.gameObject)) continue;
@@ -439,7 +577,7 @@ namespace UnityEngine
                     if (a.AabbMax.y < b.AabbMin.y || b.AabbMax.y < a.AabbMin.y) continue;
                     if (a.AabbMax.z < b.AabbMin.z || b.AabbMax.z < a.AabbMin.z) continue;
 
-                    if (PhysicsRegistry.GetLayerIgnore(PhysicsMessages.LayerOf(a.Col), PhysicsMessages.LayerOf(b.Col))) continue;
+                    if (PhysicsRegistry.GetLayerIgnore(a.Layer, b.Layer)) continue;
                     if (PhysicsRegistry.IsIgnored(a.Col, b.Col)) continue;
 
                     Vector3 pa, pb;
@@ -482,6 +620,7 @@ namespace UnityEngine
             ContactShape s = new ContactShape();
             s.Col = c;
             s.Body = PhysicsMessages.AttachedBody(c);
+            s.Layer = c.gameObject != null ? c.gameObject.layer : 0;
 
             if (c is MeshCollider mc)
             {
@@ -574,8 +713,10 @@ namespace UnityEngine
         private static void BoxSegment(ContactShape box, Vector3 s0, Vector3 s1, out Vector3 pBox, out Vector3 pSeg)
         {
             // point-to-box distance is convex, so along a segment it is convex in t: ternary search.
+            // 24 iterations leave ~6e-5 of the segment length as error, which is far below the
+            // shape approximation itself; the search runs per candidate pair every tick.
             float lo = 0f, hi = 1f;
-            for (int it = 0; it < 40; it++)
+            for (int it = 0; it < 24; it++)
             {
                 float m1 = lo + (hi - lo) / 3f;
                 float m2 = hi - (hi - lo) / 3f;
