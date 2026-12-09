@@ -16,6 +16,12 @@ namespace UnityEngine
         internal bool m_Started;
         internal bool m_OnEnableCalled;
 
+        /// <summary>
+        /// Set by the player at boot on behaviours whose script belongs to another game than the one booting
+        /// (leftovers of an earlier loader in the same process). Messaging delivers nothing to them.
+        /// </summary>
+        internal bool m_Quarantined;
+
         public MonoBehaviour() { }
 
         internal override Object CreateClone()
@@ -24,6 +30,7 @@ namespace UnityEngine
             c.m_Awake = false;
             c.m_Started = false;
             c.m_OnEnableCalled = false;
+            c.m_Quarantined = false;
             return c;
         }
 

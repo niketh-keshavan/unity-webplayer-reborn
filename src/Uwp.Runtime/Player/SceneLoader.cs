@@ -72,6 +72,9 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
     /// <summary>Level payload keys: "level" followed by digits only.</summary>
     private static readonly Regex LevelEntryPattern = new("^level[0-9]+$", RegexOptions.CultureInvariant);
 
+    /// <summary>The load context this loader binds game scripts from.</summary>
+    internal GameAssemblyLoadContext GameLoadContext => _alc;
+
     /// <summary>MonoBehaviours skipped because their script type was not found in the game assemblies.</summary>
     public int ScriptNotFoundCount { get; private set; }
 

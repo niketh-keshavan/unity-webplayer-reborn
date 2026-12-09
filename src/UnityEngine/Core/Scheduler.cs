@@ -115,7 +115,7 @@ namespace UnityEngine.Internal
         {
             foreach (MonoBehaviour mb in ObjectRegistry.OfType<MonoBehaviour>())
             {
-                if (mb.m_IsDestroyed || mb.m_Started) continue;
+                if (mb.m_IsDestroyed || mb.m_Started || mb.m_Quarantined) continue;
                 if (!mb.m_Enabled || !mb.IsActiveInHierarchy) continue;
                 mb.m_Started = true;
                 Messaging.CallLifecycle(mb, "Start");
