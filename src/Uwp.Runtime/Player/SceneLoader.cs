@@ -50,9 +50,6 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
     private readonly IFieldHydrator _hydrator;
     private readonly Action<string>? _log;
     private readonly GameAssemblyLoadContext _alc;
-
-    /// <summary>The load context this loader binds game scripts from.</summary>
-    internal GameAssemblyLoadContext GameLoadContext => _alc;
     private readonly List<SerializedFile> _files = new();
     private readonly Dictionary<string, SerializedFile> _filesByKey = new(StringComparer.Ordinal);
     private readonly Dictionary<string, SerializedFile> _filesByBase = new(StringComparer.Ordinal);
@@ -73,6 +70,9 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
 
     /// <summary>Level payload keys: "level" followed by digits only.</summary>
     private static readonly Regex LevelEntryPattern = new("^level[0-9]+$", RegexOptions.CultureInvariant);
+
+    /// <summary>The load context this loader binds game scripts from.</summary>
+    internal GameAssemblyLoadContext GameLoadContext => _alc;
 
     /// <summary>MonoBehaviours skipped because their script type was not found in the game assemblies.</summary>
     public int ScriptNotFoundCount { get; private set; }

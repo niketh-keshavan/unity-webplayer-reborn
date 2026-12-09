@@ -4,8 +4,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.Loader;
 using UnityEngine;
 using UnityEngine.Internal;
+using Uwp.Runtime.Hosting;
 using Uwp.Runtime.Player.Headless;
 
 namespace Uwp.Runtime.Player;
@@ -113,7 +115,6 @@ public sealed class PlayerLoop
     private static readonly HashSet<int> s_RunInstanceIds = new();
 
     private readonly PlayerOptions _options;
-
     private DiagnosticsRecorder _diag;
     private readonly List<LevelChange> _levelChanges = new();
     private readonly Dictionary<string, long> _calls = new(StringComparer.Ordinal);
@@ -175,6 +176,7 @@ public sealed class PlayerLoop
         _lastScene = null;
         _booted = false;
         _loader = loader;
+        QuarantineOtherGames();
         InstallHeadlessHosts();
 
         int count = loader.LevelCount;
@@ -444,7 +446,7 @@ public sealed class PlayerLoop
 
         foreach (MonoBehaviour mb in ObjectRegistry.OfType<MonoBehaviour>())
         {
-            if (!IsLive(mb) || IsOtherGames(mb)) continue;
+            if (!IsLive(mb)) continue;
             int invoked = Messaging.CallByName(mb, "OnLevelWasLoaded", true, index, false, out _);
             if (invoked > 0) Count("OnLevelWasLoaded", invoked);
         }
@@ -651,14 +653,13 @@ public sealed class PlayerLoop
     }
 
     /// <summary>
-    /// True when <paramref name="mb"/>'s script lives in another game's assembly load context than the one this loop's
-    /// loader binds. The shim is process-wide, so behaviours left by an earlier loader (another bundle in the same
-    /// test process) stay registered; a player never runs one game's scripts from another game's boot. Calling into
-    /// them crashed the test host with an access violation on Windows (#149).
+    /// True when <paramref name="mb"/>'s script lives in a different game assembly load context than the one this
+    /// loop's loader binds. Conservative: a behaviour whose script is not in a game load context (host or test code),
+    /// or a loader that is not a <see cref="SceneLoader"/>, counts as this game's, so delivery is unchanged.
     /// </summary>
-    private bool IsOtherGames(MonoBehaviour mb)
+    private bool IsFromOtherGame(MonoBehaviour mb)
     {
-        if (System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(mb.GetType().Assembly) is not Uwp.Runtime.Hosting.GameAssemblyLoadContext owner)
+        if (AssemblyLoadContext.GetLoadContext(mb.GetType().Assembly) is not GameAssemblyLoadContext owner)
         {
             return false;
         }
@@ -666,8 +667,26 @@ public sealed class PlayerLoop
         return _loader is SceneLoader loader && !ReferenceEquals(owner, loader.GameLoadContext);
     }
 
+    /// <summary>
+    /// The shim is process-wide, so behaviours left by an earlier loader (another bundle in the same test process)
+    /// stay registered. A player never runs one game's scripts from another game's boot: every live behaviour from
+    /// another game is quarantined, and Messaging then delivers it nothing (Start, Update, OnGUI, OnLevelWasLoaded,
+    /// OnDestroy, SendMessage). Calling into such leftovers crashed the Windows test host with an access violation
+    /// (#149). Recomputed on every boot, so a game booted again un-quarantines its own objects.
+    /// </summary>
+    private void QuarantineOtherGames()
+    {
+        foreach (UnityEngine.Object o in ObjectRegistry.Snapshot())
+        {
+            if (o is MonoBehaviour mb && !mb.m_IsDestroyed)
+            {
+                mb.m_Quarantined = IsFromOtherGame(mb);
+            }
+        }
+    }
+
     private static bool IsLive(MonoBehaviour mb) =>
-        !mb.m_IsDestroyed && mb.m_Enabled && mb.IsActiveInHierarchy;
+        !mb.m_IsDestroyed && !mb.m_Quarantined && mb.m_Enabled && mb.IsActiveInHierarchy;
 
     private static bool HasZeroArgMethod(MonoBehaviour mb, string name)
     {

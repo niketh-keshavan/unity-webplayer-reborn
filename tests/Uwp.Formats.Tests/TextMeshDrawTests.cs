@@ -23,10 +23,6 @@ namespace Uwp.Formats.Tests;
 [Collection("PlayerLoop")]
 public class TextMeshDrawTests
 {
-    /// <summary>
-    /// Destroys every shim object earlier tests left registered. BOXGAME boot tests leave the instantiated level
-    /// prefabs (about a hundred active TextMeshes) alive, and both tests here count TextMeshes process-wide.
-    /// </summary>
     /// <summary>The level's TextMesh prefab assets (registered by the load, excluded from scene queries).</summary>
     private static UE.TextMesh[] AssetTextMeshes() =>
         UnityEngine.Internal.ObjectRegistry.Snapshot().OfType<UE.TextMesh>().Where(m => !m.m_IsDestroyed && m.m_IsAsset).ToArray();
@@ -42,6 +38,10 @@ public class TextMeshDrawTests
         return clones.SelectMany(c => c.GetComponentsInChildren(typeof(UE.TextMesh), true)).OfType<UE.TextMesh>().ToArray();
     }
 
+    /// <summary>
+    /// Destroys every shim object earlier tests left registered. BOXGAME boot tests leave the instantiated level
+    /// prefabs (about a hundred active TextMeshes) alive, and both tests here count TextMeshes process-wide.
+    /// </summary>
     private static void Isolate()
     {
         foreach (UE.Object o in UnityEngine.Internal.ObjectRegistry.Snapshot())

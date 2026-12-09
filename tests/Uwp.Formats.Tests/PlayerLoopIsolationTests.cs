@@ -1,6 +1,6 @@
-using System;
+using System.Collections.Generic;
 using System.Linq;
-using Uwp.Formats.Bundle;
+using System.Reflection;
 using Uwp.Runtime.Player;
 using UE = UnityEngine;
 
@@ -14,41 +14,49 @@ namespace Uwp.Formats.Tests;
 [Collection("PlayerLoop")]
 public class PlayerLoopIsolationTests
 {
-    private static long OnLevelWasLoadedCalls(PlayerReport report) =>
-        report.LifecycleCalls.TryGetValue("OnLevelWasLoaded", out long n) ? n : 0;
+    private const int Frames = 30;
 
-    private static long BootBoxgame(string path)
+    private static Dictionary<string, long> BootAndRun(string path)
     {
         var loop = new PlayerLoop(new PlayerOptions());
         loop.Boot(TestBundles.NewLoader(path, new MonoBehaviourHydrator(), log: null), 0);
-        return OnLevelWasLoadedCalls(loop.Report());
+        for (int i = 0; i < Frames; i++) loop.Step();
+        return new Dictionary<string, long>(loop.Report().LifecycleCalls);
     }
 
+    private static bool Defines(UE.MonoBehaviour mb, string name) =>
+        mb.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) is not null;
+
     [SkippableFact]
-    public void Boot_DoesNotSendOnLevelWasLoadedToAnotherGamesLeftoverBehaviours()
+    public void Boot_DeliversNothingToAnotherGamesLeftoverBehaviours()
     {
         string boxgame = TestBundles.Require("www.kongregate.com__boxgame.unity3d");
         string paperMoon = TestBundles.Require("blurst.com__paper-moon__paper-moon.unity3d");
 
-        long baseline = BootBoxgame(boxgame);
+        Dictionary<string, long> baseline = BootAndRun(boxgame);
 
-        // Another loader (its own game assembly load context) leaves Paper Moon's scene registered and live.
-        SceneLoader other = TestBundles.NewLoader(paperMoon, new MonoBehaviourHydrator(), log: null);
-        LoadedScene leftover = other.LoadLevel(0);
-        UE.MonoBehaviour[] receivers = leftover.Behaviours
-            .Where(b => b is not null && b.GetType().GetMethod("OnLevelWasLoaded",
-                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic) is not null)
-            .ToArray();
-        Assert.NotEmpty(receivers); // Global and PlayerData define OnLevelWasLoaded
-        Assert.All(receivers, r => Assert.True(r.IsActiveInHierarchy && r.m_Enabled));
-
+        LoadedScene? leftover = null;
         try
         {
-            Assert.Equal(baseline, BootBoxgame(boxgame));
+            // Another loader (its own game assembly load context) leaves Paper Moon's scene registered and live.
+            SceneLoader other = TestBundles.NewLoader(paperMoon, new MonoBehaviourHydrator(), log: null);
+            leftover = other.LoadLevel(0);
+            UE.MonoBehaviour[] live = leftover.Behaviours
+                .Where(b => b is not null && b.IsActiveInHierarchy && b.m_Enabled)
+                .ToArray();
+            Assert.Contains(live, b => Defines(b, "OnLevelWasLoaded")); // Global and PlayerData
+            Assert.Contains(live, b => Defines(b, "Start") || Defines(b, "OnGUI"));
+
+            // Boot and frames deliver exactly what a clean boot does: no OnLevelWasLoaded, Start or OnGUI reaches
+            // the leftovers.
+            Assert.Equal(baseline.OrderBy(kv => kv.Key), BootAndRun(boxgame).OrderBy(kv => kv.Key));
+            Assert.All(live, b => Assert.True(b.m_Quarantined));
         }
         finally
         {
-            foreach (UE.GameObject root in leftover.RootObjects)
+            // Quarantined, so destroying them calls no OnDestroy either. Paper Moon's prefab assets stay registered;
+            // they are never live and receive nothing.
+            foreach (UE.GameObject root in leftover?.RootObjects ?? new List<UE.GameObject>())
             {
                 if (root != null) UE.Object.DestroyImmediate(root);
             }

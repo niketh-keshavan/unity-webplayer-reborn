@@ -41,9 +41,13 @@ namespace UnityEngine.Internal
             return methods;
         }
 
+        /// <summary>True for a behaviour the player has quarantined as another game's leftover (see MonoBehaviour.m_Quarantined).</summary>
+        private static bool IsQuarantined(object target) => target is MonoBehaviour mb && mb.m_Quarantined;
+
         /// <summary>Calls a zero-argument lifecycle message if the target defines one. Returns false when absent.</summary>
         internal static bool CallLifecycle(object target, string name)
         {
+            if (IsQuarantined(target)) return false;
             foreach (MethodInfo m in Candidates(target.GetType(), name))
             {
                 if (m.GetParameters().Length != 0) continue;
@@ -62,6 +66,7 @@ namespace UnityEngine.Internal
         internal static int CallByName(object target, string name, bool hasArg, object arg, bool firstOnly, out object firstResult)
         {
             firstResult = null;
+            if (IsQuarantined(target)) return 0;
             int n = 0;
             foreach (MethodInfo m in Candidates(target.GetType(), name))
             {
