@@ -442,6 +442,40 @@ public class LoaderGapTests
     }
 
     [Fact]
+    public void BuiltinComponentFactory_creates_particle_emitter_for_class_15()
+    {
+        // EllipsoidParticleEmitter TypeTree names observed in the 3.2.0f4 BOXGAME asset file (#148). The component
+        // must exist on the GameObject or Component.particleEmitter returns null in game scripts.
+        Assert.True(BuiltinComponentFactory.IsKnown(15));
+        Assert.False(BuiltinComponentFactory.IsQuiet(15));
+
+        var binder = new ValueBinder(_ => null, (_, _) => { });
+        var raw = new TypeTreeObject
+        {
+            ["m_Enabled"] = true,
+            ["m_Emit"] = false,
+            ["minSize"] = 0.2f,
+            ["maxSize"] = 1f,
+            ["minEnergy"] = 2f,
+            ["maxEnergy"] = 3f,
+            ["minEmission"] = 10f,
+            ["maxEmission"] = 20f,
+        };
+
+        var emitter = Assert.IsType<UE.ParticleEmitter>(BuiltinComponentFactory.CreateShell(15, raw, binder));
+        BuiltinComponentFactory.Populate(emitter, 15, raw, binder);
+
+        Assert.True(emitter.enabled);
+        Assert.False(emitter.emit);
+        Assert.Equal(0.2f, emitter.minSize, 3);
+        Assert.Equal(1f, emitter.maxSize, 3);
+        Assert.Equal(2f, emitter.minEnergy, 3);
+        Assert.Equal(3f, emitter.maxEnergy, 3);
+        Assert.Equal(10f, emitter.minEmission, 3);
+        Assert.Equal(20f, emitter.maxEmission, 3);
+    }
+
+    [Fact]
     public void PopulateTexture_skips_oversized_texture_without_throwing()
     {
         var reported = new List<string>();

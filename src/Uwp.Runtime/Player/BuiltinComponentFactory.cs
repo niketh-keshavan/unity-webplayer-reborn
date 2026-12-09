@@ -28,16 +28,17 @@ internal static class BuiltinComponentFactory
     private const int ClassPhysicMaterial = 134;
     private const int ClassAnimator = 95;
     private const int ClassParticleAnimator = 12;
+    private const int ClassParticleEmitter = 15;
 
     /// <summary>
     /// Built-in classes the player has no simulation for (particles, terrain colliders, reverb zones, light probes).
     /// They are dropped silently: they are expected in game content, not loader failures. Names were confirmed from
-    /// the type tree root of the sample bundles. ParticleAnimator (12) is hydrated as stored state, see LegacyParticles.cs.
+    /// the type tree root of the sample bundles. ParticleAnimator (12) and EllipsoidParticleEmitter (15) are hydrated
+    /// as stored state, see LegacyParticles.cs and Assets.cs.
     /// </summary>
     private static readonly HashSet<int> s_quiet = new()
     {
-        15,  // EllipsoidParticleEmitter
-        26,  // ParticleRenderer
+        26,  // ParticleRenderer (rendering is issue #112)
         154, // TerrainCollider
         167, // AudioReverbZone
         205, // LODGroup
@@ -232,6 +233,13 @@ internal static class BuiltinComponentFactory
             ("Does Animate Color?", "doesAnimateColor"), ("worldRotationAxis", "worldRotationAxis"),
             ("localRotationAxis", "localRotationAxis"), ("sizeGrow", "sizeGrow"), ("rndForce", "rndForce"),
             ("force", "force"), ("damping", "damping"), ("autodestruct", "autodestruct"));
+        // EllipsoidParticleEmitter (15). Scripts reach it through Component.particleEmitter, so the component has to
+        // exist even though nothing is emitted; the serialized names come from the 3.2.0f4 type tree (#148).
+        Component(ClassParticleEmitter, () => new UE.ParticleEmitter(),
+            ("m_Enabled", "enabled"), ("m_Emit", "emit"),
+            ("minSize", "minSize"), ("maxSize", "maxSize"),
+            ("minEnergy", "minEnergy"), ("maxEnergy", "maxEnergy"),
+            ("minEmission", "minEmission"), ("maxEmission", "maxEmission"));
         Component(54, () => new UE.Rigidbody(),
             ("m_Mass", "mass"), ("m_Drag", "drag"), ("m_AngularDrag", "angularDrag"),
             ("m_UseGravity", "useGravity"), ("m_IsKinematic", "isKinematic"));

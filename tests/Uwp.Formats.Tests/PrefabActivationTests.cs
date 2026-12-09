@@ -73,4 +73,35 @@ public class PrefabActivationTests
         Assert.Contains(report.LevelChanges, c => c.LevelIndex == 1);
         Assert.DoesNotContain(report.Exceptions, e => (e.GameFrame ?? string.Empty).Contains("MasterScript.FixedUpdate", StringComparison.Ordinal));
     }
+
+    [SkippableFact]
+    public void Boxgame_Level1_NoParticleScriptStartExceptions()
+    {
+        // ParticleScript.Start dereferences Component.particleEmitter (Assembly-CSharp IL). The prefab carries an
+        // EllipsoidParticleEmitter (class 15), so the loader must create it or Start throws a NullReferenceException.
+        string path = TestBundles.Require("www.kongregate.com__boxgame.unity3d");
+        using BundleFile bundle = BundleReader.Open(path);
+        var loader = new SceneLoader(bundle, alc: null, new MonoBehaviourHydrator(), log: null);
+        var loop = new PlayerLoop(new PlayerOptions());
+        loop.Boot(loader, 1);
+        loop.Run(120);
+
+        PlayerReport report = loop.Report();
+        Assert.DoesNotContain(report.Exceptions, e => (e.GameFrame ?? string.Empty).Contains("ParticleScript.Start", StringComparison.Ordinal));
+    }
+
+    [SkippableFact]
+    public void Boxgame_DefaultBoot_ThroughSceneMain_NoParticleScriptStartExceptions()
+    {
+        string path = TestBundles.Require("www.kongregate.com__boxgame.unity3d");
+        using BundleFile bundle = BundleReader.Open(path);
+        var loader = new SceneLoader(bundle, alc: null, new MonoBehaviourHydrator(), log: null);
+        var loop = new PlayerLoop(new PlayerOptions());
+        loop.Boot(loader, 0);
+        loop.Run(600);
+
+        PlayerReport report = loop.Report();
+        Assert.Contains(report.LevelChanges, c => c.LevelIndex == 1);
+        Assert.DoesNotContain(report.Exceptions, e => (e.GameFrame ?? string.Empty).Contains("ParticleScript.Start", StringComparison.Ordinal));
+    }
 }

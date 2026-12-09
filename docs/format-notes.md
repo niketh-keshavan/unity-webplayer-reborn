@@ -705,6 +705,26 @@ serialized names. Field order after the `m_GameObject` PPtr:
 
 The packed `rgba` decoding is described in section 9.1. Simulation is not implemented.
 
+### 9.3b Legacy EllipsoidParticleEmitter TypeTree (class 15)
+
+Evidence: `sharedassets1.assets` in `www.kongregate.com__boxgame.unity3d` (Unity 3.2.0f4), PathId 6272-6292 (21 objects).
+Scripts access the emitter through `Component.particleEmitter` (e.g. `ParticleScript.Start` calls `Emit()`), so the
+class is hydrated as stored state even though nothing is emitted. Field order after the `m_GameObject` PPtr:
+
+| Serialized name | Type | Shim member |
+|---|---|---|
+| `m_Enabled` | bool | `enabled` |
+| `m_Emit` | bool | `emit` |
+| `minSize`, `maxSize` | float | `minSize`, `maxSize` |
+| `minEnergy`, `maxEnergy` | float | `minEnergy`, `maxEnergy` |
+| `minEmission`, `maxEmission` | float | `minEmission`, `maxEmission` |
+| `worldVelocity`, `localVelocity`, `rndVelocity` | Vector3f | not in the shim |
+| `emitterVelocityScale`, `tangentVelocity`, `angularVelocity`, `rndAngularVelocity`, `rndRotation` | float/Vector3f/bool | not in the shim |
+| `Simulate in Worldspace?` | bool | not in the shim |
+| `m_OneShot`, `m_Ellipsoid`, `m_MinEmitterRange` | bool/Vector3f/float | not in the shim |
+
+`ParticleRenderer` (class 26) stays dropped; drawing legacy particles is tracked separately in issue #112.
+
 ---
 
 ### 9.4 Per-version runtime routing
