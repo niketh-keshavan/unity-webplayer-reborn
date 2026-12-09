@@ -541,8 +541,7 @@ public class LoaderGapTests
 
     private static LoadedScene LoadFirstLevel(string path, out SceneLoader loader)
     {
-        BundleFile bundle = BundleReader.Open(path);
-        loader = new SceneLoader(bundle, alc: null, new StubHydrator(), log: null);
+        loader = TestBundles.NewLoader(path, new StubHydrator(), log: null);
         return loader.LoadLevel(0);
     }
 
@@ -632,9 +631,8 @@ public class LoaderGapTests
         // (LE bytes A5 FE) -> RGBA (238, 170, 85, 255) verifies R is bits 11..8 and B is bits 3..0.
         string path = TestBundles.Require("a.dolimg.com__media__en-US__games__phf_spl_adv_themoviegame__phf_spl_adv_themoviegamev3.unity3d");
 
-        using BundleFile bundle = BundleReader.Open(path);
-        BundleEntry entry = Assert.Single(bundle.Entries, e => e.Path == "sharedassets0.assets");
-        SerializedFile sf = SerializedFile.Parse(entry.ReadAllBytes(), entry.Path);
+        var entry = Assert.Single(TestBundles.Cached(path).Entries, e => e.Name == "sharedassets0.assets");
+        SerializedFile sf = SerializedFile.Parse(entry.Data, entry.Name);
         ObjectInfo info = Assert.Single(sf.Objects, o => o.ClassId == ClassId.Texture2D && o.PathId == 37);
         var raw = Assert.IsType<TypeTreeObject>(sf.ReadObject(info));
 

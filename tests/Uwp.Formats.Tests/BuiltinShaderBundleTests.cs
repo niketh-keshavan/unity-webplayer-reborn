@@ -22,8 +22,7 @@ public class BuiltinShaderBundleTests
         var warnings = new List<string>();
         var seen = new HashSet<UE.Material>(ReferenceEqualityComparer.Instance);
 
-        using BundleFile bundle = BundleReader.Open(path);
-        var loader = new SceneLoader(bundle, alc: null, new MonoBehaviourHydrator(), warnings.Add);
+        var loader = TestBundles.NewLoader(path, new MonoBehaviourHydrator(), warnings.Add);
         for (int i = 0; i < loader.LevelCount; i++)
         {
             LoadedScene scene = loader.LoadLevel(i);

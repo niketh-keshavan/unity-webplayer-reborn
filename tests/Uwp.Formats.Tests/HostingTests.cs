@@ -453,13 +453,10 @@ public class HostingTests
         string path = TestBundles.Require(bundle);
 
         var entries = new List<(string Name, byte[] Data)>();
-        using (BundleFile file = BundleReader.Open(path))
+        foreach ((string name, byte[] bytes) in TestBundles.Cached(path).Entries.Where(e => e.Name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)))
         {
-            foreach (BundleEntry entry in file.Entries.Where(e => e.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)))
-            {
-                byte[] data = GameAssemblyLoadContext.IsDeniedEntryPath(entry.Path) ? Array.Empty<byte>() : entry.ReadAllBytes();
-                entries.Add((entry.Path, data));
-            }
+            byte[] data = GameAssemblyLoadContext.IsDeniedEntryPath(name) ? Array.Empty<byte>() : bytes;
+            entries.Add((name, data));
         }
 
         ShimCheckResult result = ShimBindingChecker.Run(entries);
@@ -485,13 +482,10 @@ public class HostingTests
         string path = TestBundles.Require(bundle);
 
         var entries = new List<(string Name, byte[] Data)>();
-        using (BundleFile file = BundleReader.Open(path))
+        foreach ((string name, byte[] bytes) in TestBundles.Cached(path).Entries.Where(e => e.Name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)))
         {
-            foreach (BundleEntry entry in file.Entries.Where(e => e.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)))
-            {
-                byte[] data = GameAssemblyLoadContext.IsDeniedEntryPath(entry.Path) ? Array.Empty<byte>() : entry.ReadAllBytes();
-                entries.Add((entry.Path, data));
-            }
+            byte[] data = GameAssemblyLoadContext.IsDeniedEntryPath(name) ? Array.Empty<byte>() : bytes;
+            entries.Add((name, data));
         }
 
         ShimCheckResult result = ShimBindingChecker.Run(entries);

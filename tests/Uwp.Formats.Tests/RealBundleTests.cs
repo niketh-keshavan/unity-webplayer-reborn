@@ -57,8 +57,7 @@ public class RealBundleTests
     {
         string path = TestBundles.Require("unity3d.com__gallery__live-demos__players__shadows.unity3d");
 
-        using FileStream stream = File.OpenRead(path);
-        using BundleFile bundle = BundleReader.Read(stream);
+        CachedBundle bundle = TestBundles.Cached(path);
 
         int gameObjectCount = AssertExactV5Decode(bundle, "mainData", expectedTypes: 45, expectedObjects: 393, expectedExternals: 23);
         Assert.Equal(80, gameObjectCount);
@@ -67,16 +66,16 @@ public class RealBundleTests
     }
 
     private static int AssertExactV5Decode(
-        BundleFile bundle,
+        CachedBundle bundle,
         string entryName,
         int? expectedTypes,
         int expectedObjects,
         int? expectedExternals)
     {
-        BundleEntry entry = bundle.FindEntry(entryName)
+        (string Name, byte[] Data) entry = bundle.Find(entryName)
             ?? throw new InvalidOperationException($"{entryName} is missing from the directory.");
 
-        SerializedFile file = SerializedFile.Parse(entry.ReadAllBytes(), entryName);
+        SerializedFile file = SerializedFile.Parse(entry.Data, entryName);
         Assert.Equal(5, file.FormatVersion);
         Assert.Equal(string.Empty, file.UnityVersion);
         if (expectedTypes is not null)

@@ -33,11 +33,7 @@ internal sealed class StubHydrator : IFieldHydrator
 /// </summary>
 public class SceneLoaderTests
 {
-    private static SceneLoader Open(string path, StubHydrator hydrator, out BundleFile bundle)
-    {
-        bundle = BundleReader.Open(path);
-        return new SceneLoader(bundle, alc: null, hydrator, log: null);
-    }
+    private static SceneLoader Open(string path, StubHydrator hydrator) => TestBundles.NewLoader(path, hydrator, log: null);
 
     private static UE.GameObject? FindRoot(LoadedScene scene, string name) =>
         scene.RootObjects.FirstOrDefault(g => g.name == name);
@@ -68,8 +64,7 @@ public class SceneLoaderTests
     {
         string path = TestBundles.Require("slender-eight-pages.unity3d");
 
-        SceneLoader loader = Open(path, new StubHydrator(), out BundleFile bundle);
-        using (bundle)
+        SceneLoader loader = Open(path, new StubHydrator());
         {
             UE.Mesh first = loader.GetBuiltinMesh(UE.PrimitiveType.Cube);
             Assert.Same(first, loader.GetBuiltinMesh(UE.PrimitiveType.Cube));
@@ -88,8 +83,7 @@ public class SceneLoaderTests
         string path = TestBundles.Require("slender-eight-pages.unity3d");
 
         var hydrator = new StubHydrator();
-        SceneLoader loader = Open(path, hydrator, out BundleFile bundle);
-        using (bundle)
+        SceneLoader loader = Open(path, hydrator);
         {
             Assert.Equal(1, loader.LevelCount);
             LoadedScene scene = loader.LoadLevel(0);
@@ -129,8 +123,7 @@ public class SceneLoaderTests
         string path = TestBundles.Require("angry-bots.unity3d");
 
         var hydrator = new StubHydrator();
-        SceneLoader loader = Open(path, hydrator, out BundleFile bundle);
-        using (bundle)
+        SceneLoader loader = Open(path, hydrator);
         {
             LoadedScene scene = loader.LoadLevel(2);
             int lineRenderers = scene.RootObjects.Sum(g => g.GetComponentsInChildren<UE.LineRenderer>(true).Length);
@@ -145,8 +138,7 @@ public class SceneLoaderTests
         string path = TestBundles.Require("angry-bots.unity3d");
 
         var hydrator = new StubHydrator();
-        SceneLoader loader = Open(path, hydrator, out BundleFile bundle);
-        using (bundle)
+        SceneLoader loader = Open(path, hydrator);
         {
             // Level 0 is the scene inside mainData; levels 1 to 3 are the files level0, level1, level2.
             Assert.Equal(4, loader.LevelCount);
@@ -179,8 +171,7 @@ public class SceneLoaderTests
         string path = TestBundles.Require(bundleName);
 
         var hydrator = new StubHydrator();
-        SceneLoader loader = Open(path, hydrator, out BundleFile bundle);
-        using (bundle)
+        SceneLoader loader = Open(path, hydrator);
         {
             for (int i = 0; i < loader.LevelCount; i++)
             {

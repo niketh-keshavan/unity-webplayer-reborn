@@ -534,9 +534,7 @@ public class HydrationTests
     {
         string path = TestBundles.Require(bundleName);
 
-        byte[] bytes = File.ReadAllBytes(path);
-        using BundleFile bundle = BundleReader.Read(new MemoryStream(bytes));
-        var entries = bundle.Entries.Select(e => (Name: e.Path, Data: e.ReadAllBytes())).ToList();
+        var entries = TestBundles.Cached(path).Entries.ToList();
         var loadContext = new GameAssemblyLoadContext(entries);
         var types = new Dictionary<string, Type>(StringComparer.Ordinal);
         foreach (Assembly asm in loadContext.GameAssemblies)
@@ -561,16 +559,16 @@ public class HydrationTests
         }
 
         var files = new Dictionary<string, SerializedFile>(StringComparer.Ordinal);
-        foreach (BundleEntry e in bundle.Entries)
+        foreach (var e in entries)
         {
-            if (e.Path.EndsWith(".resS", StringComparison.Ordinal) || e.Path.EndsWith(".resource", StringComparison.Ordinal))
+            if (e.Name.EndsWith(".resS", StringComparison.Ordinal) || e.Name.EndsWith(".resource", StringComparison.Ordinal))
             {
                 continue;
             }
 
             try
             {
-                files[e.Path] = SerializedFile.Parse(e.ReadAllBytes(), e.Path);
+                files[e.Name] = SerializedFile.Parse(e.Data, e.Name);
             }
             catch (Exception)
             {
