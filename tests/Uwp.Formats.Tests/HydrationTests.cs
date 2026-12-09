@@ -23,6 +23,13 @@ public enum HydMode
     Auto = 2,
 }
 
+[Flags]
+public enum HydIntFlags : int
+{
+    None = 0,
+    Everything = -1,
+}
+
 [Serializable]
 public class HydItem
 {
@@ -54,6 +61,7 @@ public class HydBehaviour : HydBase
     public byte B;
     public sbyte SB;
     public short S;
+    public short S2;
     public ushort US;
     public int I = 3;
     public uint UI;
@@ -64,6 +72,7 @@ public class HydBehaviour : HydBase
     public char C;
     public string Str = "init";
     public HydMode Mode;
+    public HydIntFlags IntFlags;
 
     [UnityEngine.SerializeField]
     private int secret = 0;
@@ -198,6 +207,88 @@ public class HydrationTests
         Assert.Equal(1e-9, t.D);
         Assert.Equal('A', t.C);
         Assert.Equal("hello", t.Str);
+    }
+
+    [Theory]
+    [InlineData(0xFFFFFFFFu, -1)]
+    [InlineData(0x80000001u, unchecked((int)0x80000001u))]
+    [InlineData(123u, 123)]
+    public void UInt32ToInt_PreservesBitPattern(uint raw, int expected)
+    {
+        var (target, warnings, _) = Hydrate(Obj("HydBehaviour", ("I", raw)));
+
+        Assert.Empty(warnings);
+        Assert.Equal(expected, target.I);
+    }
+
+    [Fact]
+    public void UInt32LayerMaskEverything_HydratesAsMinusOne()
+    {
+        var (target, warnings, _) = Hydrate(Obj("HydBehaviour",
+            ("Mask", Obj("LayerMask", ("m_Bits", 0xFFFFFFFFu)))));
+
+        Assert.Empty(warnings);
+        Assert.Equal(-1, target.Mask.value);
+    }
+
+    [Fact]
+    public void UInt16UInt32AndUInt64ToNarrowSignedTargets_StayRangeChecked()
+    {
+        var (target, warnings, _) = Hydrate(Obj("HydBehaviour",
+            ("US", 123u),
+            ("S", 0x80000000u),
+            ("S2", ushort.MaxValue),
+            ("L", ulong.MaxValue)));
+
+        Assert.Equal((ushort)123, target.US);
+        Assert.Equal((short)0, target.S);
+        Assert.Equal((short)0, target.S2);
+        Assert.Equal(0L, target.L);
+        Assert.Equal(3, warnings.Count);
+        Assert.Contains(warnings, w => w.StartsWith("HydBehaviour.S: ") && w.Contains("out of range"));
+        Assert.Contains(warnings, w => w.StartsWith("HydBehaviour.S2: ") && w.Contains("out of range"));
+        Assert.Contains(warnings, w => w.StartsWith("HydBehaviour.L: ") && w.Contains("out of range"));
+    }
+
+    [Fact]
+    public void UInt32Everything_HydratesIntoIntBackedFlagsEnum()
+    {
+        var (target, warnings, _) = Hydrate(Obj("HydBehaviour", ("IntFlags", 0xFFFFFFFFu)));
+
+        Assert.Empty(warnings);
+        Assert.Equal(HydIntFlags.Everything, target.IntFlags);
+    }
+
+    [SkippableFact]
+    public void Funkypotato_GraphicRaycasterEverythingMaskHydratesAsMinusOne()
+    {
+        string path = TestBundles.Require("funkypotato.com__gamez__adventure-capitalist-in-space.unity3d");
+        var loader = TestBundles.NewLoader(path, new MonoBehaviourHydrator(), log: null);
+        var raycasters = new List<UnityEngine.UI.GraphicRaycaster>();
+        for (int level = 0; level < loader.LevelCount; level++)
+        {
+            foreach (UnityEngine.GameObject root in loader.LoadLevel(level).RootObjects)
+            {
+                CollectRaycasters(root, raycasters);
+            }
+        }
+
+        Assert.NotEmpty(raycasters);
+        Assert.Contains(raycasters, raycaster => raycaster.m_BlockingMask.value == -1);
+    }
+
+    private static void CollectRaycasters(UnityEngine.GameObject go, List<UnityEngine.UI.GraphicRaycaster> found)
+    {
+        UnityEngine.UI.GraphicRaycaster? raycaster = go.GetComponent<UnityEngine.UI.GraphicRaycaster>();
+        if (raycaster is not null)
+        {
+            found.Add(raycaster);
+        }
+
+        foreach (UnityEngine.Transform child in go.transform.m_Children)
+        {
+            CollectRaycasters(child.gameObject, found);
+        }
     }
 
     [Fact]
