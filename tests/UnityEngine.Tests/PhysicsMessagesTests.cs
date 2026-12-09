@@ -53,26 +53,30 @@ namespace UnityEngine.Tests
 
         public PhysicsMessagesTests()
         {
-            // PhysicsRegistry is process-wide. A live collider or body that another test class left
-            // behind counts as a touching pair in TrackedPairCount if it overlaps this class's bands,
-            // so start from a registry with nothing alive in it.
-            DestroyLeftoverPhysicsObjects();
+            // PhysicsRegistry is process-wide, and the kinematic backend steps and pairs everything
+            // in it, so a class that leaves a live collider or body behind adds pairs to this
+            // class's TrackedPairCount. Fail loudly at the source instead of deleting another
+            // class's objects (issue #139).
+            AssertNoLivePhysicsObjects();
             PhysicsRuntime.Backend = new KinematicPhysicsBackend();
             PhysicsMessages.Reset();
         }
 
-        private static void DestroyLeftoverPhysicsObjects()
+        private static void AssertNoLivePhysicsObjects()
         {
-            foreach (Collider c in PhysicsRegistry.Colliders.ToArray())
+            List<string> live = new List<string>();
+            foreach (Collider c in PhysicsRegistry.Colliders)
             {
-                if ((object)c != null && !c.IsDestroyed && (object)c.gameObject != null) Object.DestroyImmediate(c.gameObject);
+                if ((object)c == null || c.IsDestroyed) continue;
+                live.Add(c.GetType().Name + " on '" + ((object)c.gameObject != null ? c.gameObject.name : "<null object>") + "'");
             }
-            foreach (Rigidbody rb in PhysicsRegistry.Rigidbodies.ToArray())
+            foreach (Rigidbody rb in PhysicsRegistry.Rigidbodies)
             {
-                if ((object)rb != null && !rb.IsDestroyed && (object)rb.gameObject != null) Object.DestroyImmediate(rb.gameObject);
+                if ((object)rb == null || rb.IsDestroyed) continue;
+                live.Add("Rigidbody on '" + ((object)rb.gameObject != null ? rb.gameObject.name : "<null object>") + "'");
             }
-            // Prunes the destroyed registry entries and clears the dispatcher's touching set.
-            PhysicsRuntime.ResetState();
+            Assert.True(live.Count == 0,
+                "A previous test class leaked live physics objects into the process-wide registry: " + string.Join(", ", live));
         }
 
         public void Dispose()

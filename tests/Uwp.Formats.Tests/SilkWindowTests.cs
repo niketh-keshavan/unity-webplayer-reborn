@@ -585,7 +585,7 @@ public class SilkWindowTests
         try
         {
             string png = Path.Combine(dir, "shot.png");
-            var psi = new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!)
+            var psi = new System.Diagnostics.ProcessStartInfo(DotnetHost.Resolve())
             {
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,

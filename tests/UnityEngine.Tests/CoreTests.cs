@@ -68,8 +68,12 @@ namespace UnityEngine.Tests
         public int Value;
     }
 
-    public class CoreTests
+    public class CoreTests : IDisposable
     {
+        private readonly PhysicsTestCleanup _cleanup = new PhysicsTestCleanup();
+
+        public void Dispose() => _cleanup.Dispose();
+
         /// <summary>Signatures for the core types, decoded from the games' MemberRefs (audit list).</summary>
         private static readonly string[] AuditedSignatures =
         {

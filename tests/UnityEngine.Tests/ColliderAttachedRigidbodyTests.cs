@@ -1,12 +1,17 @@
 // Collider.attachedRigidbody: Unity resolves the owning Rigidbody on the collider's GameObject or,
 // failing that, on the closest ancestor (characters, vehicles and ragdolls in 2010 era content put
 // colliders on children of a Rigidbody).
+using System;
 using Xunit;
 
 namespace UnityEngine.Tests
 {
-    public class ColliderAttachedRigidbodyTests
+    public class ColliderAttachedRigidbodyTests : IDisposable
     {
+        private readonly PhysicsTestCleanup _cleanup = new PhysicsTestCleanup();
+
+        public void Dispose() => _cleanup.Dispose();
+
         [Fact]
         public void ColliderOnRigidbodyGameObject_AttachesToIt()
         {
