@@ -551,6 +551,9 @@ internal static class BuiltinComponentFactory
     {
         var warnings = new List<string>();
         MeshGeometry? geo = MeshGeometry.TryDecode(raw, warnings);
+        // Legacy meshes (no m_VertexData) keep their indices in m_IndexBuffer with per-submesh strips (#168: the
+        // BOXGAME player's skinned model is one of them and drew nothing without its triangles).
+        IReadOnlyList<int[]>? legacySubs = geo is null ? MeshGeometry.TryDecodeLegacySubMeshes(raw, warnings) : null;
         foreach (string w in warnings)
         {
             binder.Report("mesh:" + w, w);
@@ -561,7 +564,18 @@ internal static class BuiltinComponentFactory
             binder.Set(mesh, "vertices", TreeValues.Get(raw, "m_Vertices"));
             binder.Set(mesh, "normals", TreeValues.Get(raw, "m_Normals"));
             binder.Set(mesh, "uv", TreeValues.Get(raw, "m_UV0") ?? TreeValues.Get(raw, "m_UV"));
-            binder.Set(mesh, "triangles", TreeValues.Get(raw, "m_Triangles") ?? TreeValues.Get(raw, "m_Indices"));
+            if (legacySubs is { Count: > 0 })
+            {
+                mesh.subMeshCount = legacySubs.Count;
+                for (int s = 0; s < legacySubs.Count; s++)
+                {
+                    mesh.SetTriangles(legacySubs[s], s);
+                }
+            }
+            else
+            {
+                binder.Set(mesh, "triangles", TreeValues.Get(raw, "m_Triangles") ?? TreeValues.Get(raw, "m_Indices"));
+            }
             return;
         }
 
