@@ -105,6 +105,33 @@ namespace UnityEngine
             set { m_Height = value - m_YMin; }
         }
 
+        // Edge shorthands. Not in the current ScriptReference property table; the game bundles that call
+        // Rect.get_top() come from an older API. UNVERIFIED: top/bottom are taken as yMin/yMax (GUI space,
+        // y increasing downwards) and left/right as xMin/xMax, with the same resize-the-opposite-edge setters.
+        public float left
+        {
+            get { return xMin; }
+            set { xMin = value; }
+        }
+
+        public float right
+        {
+            get { return xMax; }
+            set { xMax = value; }
+        }
+
+        public float top
+        {
+            get { return yMin; }
+            set { yMin = value; }
+        }
+
+        public float bottom
+        {
+            get { return yMax; }
+            set { yMax = value; }
+        }
+
         public bool Contains(Vector2 point)
         {
             return point.x >= xMin && point.x < xMax && point.y >= yMin && point.y < yMax;

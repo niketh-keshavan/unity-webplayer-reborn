@@ -15,6 +15,12 @@ namespace UnityEngine
 
         void DrawTexture(Rect rect, Texture texture, Color tint);
 
+        /// <summary>
+        /// Draw a texture sampling only the normalized region uv (bottom-left origin, as Graphics.DrawTexture's
+        /// sourceRect). Default: no-op, so backends that predate it keep compiling.
+        /// </summary>
+        void DrawTextureUv(Rect rect, Texture texture, Rect uv, Color tint) { }
+
         void DrawText(Rect rect, string text, Font font, int fontSize, FontStyle fontStyle,
                       TextAnchor anchor, Color color, bool wordWrap);
 
@@ -75,6 +81,7 @@ namespace UnityEngine
     {
         public void FillRect(Rect rect, Color color, Texture texture) { }
         public void DrawTexture(Rect rect, Texture texture, Color tint) { }
+        public void DrawTextureUv(Rect rect, Texture texture, Rect uv, Color tint) { }
         public void DrawText(Rect rect, string text, Font font, int fontSize, FontStyle fontStyle,
                              TextAnchor anchor, Color color, bool wordWrap) { }
         public Vector2 MeasureText(string text, Font font, int fontSize, FontStyle fontStyle)

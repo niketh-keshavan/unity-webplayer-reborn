@@ -19,12 +19,27 @@ namespace UnityEngine
         LowerRight = 8
     }
 
+    /// <summary>How GUI.DrawTexture fits an image into its rectangle.</summary>
+    public enum ScaleMode
+    {
+        StretchToFill = 0,
+        ScaleAndCrop = 1,
+        ScaleToFit = 2
+    }
+
     public enum FontStyle
     {
         Normal = 0,
         Bold = 1,
         Italic = 2,
         BoldAndItalic = 3
+    }
+
+    /// <summary>GUIStyle.clipping: whether content that overflows the style's rect is cut off.</summary>
+    public enum TextClipping
+    {
+        Overflow = 0,
+        Clip = 1
     }
 
     public enum TextAlignment
@@ -203,6 +218,16 @@ namespace UnityEngine
             Debug.LogError("Unable to find style '" + name + "' in the current GUI skin.");
         }
 
+        /// <summary>
+        /// A style with no decoration: no background, default font, default text colour, zero padding.
+        /// Each read returns a fresh instance so callers cannot change a shared style.
+        /// UNVERIFIED: whether Unity hands out one shared instance; the documented contract (an empty style) is implemented.
+        /// </summary>
+        public static GUIStyle none
+        {
+            get { return new GUIStyle(); }
+        }
+
         public string name { get; set; }
 
         public GUIStyleState normal { get; set; }
@@ -250,6 +275,12 @@ namespace UnityEngine
 
         public float fixedHeight { get; set; }
 
+        /// <summary>Shifts the content (text/image) inside the padded rect. Zero by default.</summary>
+        public Vector2 contentOffset { get; set; }
+
+        /// <summary>Overflow by default. Clip cuts the content off at the style's rect (see GUI.DrawContent).</summary>
+        public TextClipping clipping { get; set; }
+
         internal int EffectiveFontSize
         {
             get { return fontSize > 0 ? fontSize : FixedAdvanceFontMetrics.DefaultFontSize; }
@@ -283,6 +314,41 @@ namespace UnityEngine
         public float CalcHeight(GUIContent content, float width)
         {
             return CalcSize(content).y;
+        }
+
+        // ---- Draw: paints the style's state-dependent background and content (Repaint only) ----
+        // UNVERIFIED: the state priority (active > hover > focused, with the "on" variants taking the on* states)
+        // follows the documented state names; Unity's exact precedence is not confirmed.
+
+        public void Draw(Rect position, string text, bool isHover, bool isActive, bool on, bool hasKeyboardFocus)
+        {
+            GUI.DrawStyleState(position, new GUIContent(text), this, isHover, isActive, on, hasKeyboardFocus);
+        }
+
+        public void Draw(Rect position, Texture image, bool isHover, bool isActive, bool on, bool hasKeyboardFocus)
+        {
+            GUI.DrawStyleState(position, new GUIContent(image), this, isHover, isActive, on, hasKeyboardFocus);
+        }
+
+        public void Draw(Rect position, GUIContent content, bool isHover, bool isActive, bool on, bool hasKeyboardFocus)
+        {
+            GUI.DrawStyleState(position, content, this, isHover, isActive, on, hasKeyboardFocus);
+        }
+
+        /// <summary>Background only (no content), for the state picked from the flags.</summary>
+        public void Draw(Rect position, bool isHover, bool isActive, bool on, bool hasKeyboardFocus)
+        {
+            GUI.DrawStyleState(position, GUIContent.none, this, isHover, isActive, on, hasKeyboardFocus);
+        }
+
+        public void Draw(Rect position, GUIContent content, int id)
+        {
+            GUI.DrawStyleState(position, content, this, GuiState.HotControl == id, false, false, GuiState.KeyboardControl == id);
+        }
+
+        public void Draw(Rect position, GUIContent content, int id, bool on)
+        {
+            GUI.DrawStyleState(position, content, this, GuiState.HotControl == id, false, on, GuiState.KeyboardControl == id);
         }
     }
 

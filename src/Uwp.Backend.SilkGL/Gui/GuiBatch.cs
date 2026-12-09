@@ -44,6 +44,15 @@ namespace Uwp.Backend.SilkGL.Gui
 
         /// <summary>Whole texture, row 0 at the bottom (Unity convention): top edge samples v = 1.</summary>
         public static GuiUv Full => new GuiUv(0f, 1f, 1f, 0f);
+
+        /// <summary>
+        /// UV for a normalized source region with (0,0) at the bottom-left (Unity sourceRect). The top edge of the
+        /// quad samples the region's top (v = y + height), matching <see cref="Full"/>.
+        /// </summary>
+        public static GuiUv FromTextureRect(float x, float y, float width, float height)
+        {
+            return new GuiUv(x, y + height, x + width, y);
+        }
     }
 
     internal sealed class GuiBatch

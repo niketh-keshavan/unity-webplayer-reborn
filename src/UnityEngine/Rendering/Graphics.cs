@@ -28,6 +28,94 @@ namespace UnityEngine
             if (offsets == null) throw new ArgumentNullException("offsets");
             RenderHooks.Draw.BlitMultiTap(source, dest, mat, offsets);
         }
+
+        // ---- DrawTexture: screen-space quads (top-left pixels). Drawn only while the GUI/2D pass records a
+        // Repaint event (Unity: call from OnGUI only in EventType.Repaint). Outside that pass the hook is a no-op.
+        // UNVERIFIED: a custom Material and the pass index are accepted but ignored; the texture is drawn with
+        // the GUI texture shader. The colour argument uses Unity's neutral value (0.5 = unchanged), see NeutralTint.
+
+        private static readonly Rect FullSource = new Rect(0f, 0f, 1f, 1f);
+        private static readonly Color NeutralColor = new Color(0.5f, 0.5f, 0.5f, 0.5f);
+
+        public static void DrawTexture(Rect screenRect, Texture texture)
+        {
+            DrawTextureCore(screenRect, texture, FullSource, 0, 0, 0, 0, NeutralColor);
+        }
+
+        public static void DrawTexture(Rect screenRect, Texture texture, Material mat)
+        {
+            DrawTextureCore(screenRect, texture, FullSource, 0, 0, 0, 0, NeutralColor);
+        }
+
+        public static void DrawTexture(Rect screenRect, Texture texture, Material mat, int pass)
+        {
+            DrawTextureCore(screenRect, texture, FullSource, 0, 0, 0, 0, NeutralColor);
+        }
+
+        public static void DrawTexture(Rect screenRect, Texture texture, int leftBorder, int rightBorder, int topBorder, int bottomBorder)
+        {
+            DrawTextureCore(screenRect, texture, FullSource, leftBorder, rightBorder, topBorder, bottomBorder, NeutralColor);
+        }
+
+        public static void DrawTexture(Rect screenRect, Texture texture, int leftBorder, int rightBorder, int topBorder, int bottomBorder, Material mat)
+        {
+            DrawTextureCore(screenRect, texture, FullSource, leftBorder, rightBorder, topBorder, bottomBorder, NeutralColor);
+        }
+
+        public static void DrawTexture(Rect screenRect, Texture texture, int leftBorder, int rightBorder, int topBorder, int bottomBorder, Material mat, int pass)
+        {
+            DrawTextureCore(screenRect, texture, FullSource, leftBorder, rightBorder, topBorder, bottomBorder, NeutralColor);
+        }
+
+        public static void DrawTexture(Rect screenRect, Texture texture, Rect sourceRect, int leftBorder, int rightBorder, int topBorder, int bottomBorder)
+        {
+            DrawTextureCore(screenRect, texture, sourceRect, leftBorder, rightBorder, topBorder, bottomBorder, NeutralColor);
+        }
+
+        public static void DrawTexture(Rect screenRect, Texture texture, Rect sourceRect, int leftBorder, int rightBorder, int topBorder, int bottomBorder, Material mat)
+        {
+            DrawTextureCore(screenRect, texture, sourceRect, leftBorder, rightBorder, topBorder, bottomBorder, NeutralColor);
+        }
+
+        public static void DrawTexture(Rect screenRect, Texture texture, Rect sourceRect, int leftBorder, int rightBorder, int topBorder, int bottomBorder, Material mat, int pass)
+        {
+            DrawTextureCore(screenRect, texture, sourceRect, leftBorder, rightBorder, topBorder, bottomBorder, NeutralColor);
+        }
+
+        public static void DrawTexture(Rect screenRect, Texture texture, Rect sourceRect, int leftBorder, int rightBorder, int topBorder, int bottomBorder, Color color)
+        {
+            DrawTextureCore(screenRect, texture, sourceRect, leftBorder, rightBorder, topBorder, bottomBorder, color);
+        }
+
+        public static void DrawTexture(Rect screenRect, Texture texture, Rect sourceRect, int leftBorder, int rightBorder, int topBorder, int bottomBorder, Color color, Material mat)
+        {
+            DrawTextureCore(screenRect, texture, sourceRect, leftBorder, rightBorder, topBorder, bottomBorder, color);
+        }
+
+        public static void DrawTexture(Rect screenRect, Texture texture, Rect sourceRect, int leftBorder, int rightBorder, int topBorder, int bottomBorder, Color color, Material mat, int pass)
+        {
+            DrawTextureCore(screenRect, texture, sourceRect, leftBorder, rightBorder, topBorder, bottomBorder, color);
+        }
+
+        private static void DrawTextureCore(Rect screenRect, Texture texture, Rect sourceRect,
+                                            int leftBorder, int rightBorder, int topBorder, int bottomBorder, Color color)
+        {
+            if (texture == null) return;
+            if (Event.current == null || Event.current.type != EventType.Repaint) return;
+
+            Color tint = NeutralTint(color);
+            foreach (TexturePatch patch in GuiTextureMath.Slice9(screenRect, sourceRect, texture.width, texture.height,
+                                                                 leftBorder, rightBorder, topBorder, bottomBorder))
+            {
+                RenderHooks.Gui.DrawTextureUv(patch.Screen, texture, patch.Uv, tint);
+            }
+        }
+
+        /// <summary>Maps the documented neutral colour (0.5, 0.5, 0.5, 0.5) to an unmodified tint of 1. UNVERIFIED scaling.</summary>
+        internal static Color NeutralTint(Color c)
+        {
+            return new Color(Math.Min(1f, c.r * 2f), Math.Min(1f, c.g * 2f), Math.Min(1f, c.b * 2f), Math.Min(1f, c.a * 2f));
+        }
     }
 
     /// <summary>Immediate-mode geometry. Vertices recorded between Begin/End are flushed to the backend on End().</summary>
