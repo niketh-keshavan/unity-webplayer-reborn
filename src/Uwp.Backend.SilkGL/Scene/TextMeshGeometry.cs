@@ -42,6 +42,20 @@ internal readonly struct TextMeshSpec
     public TextAlignment Alignment { get; }
     public Color Color { get; }
     public bool RichText { get; }
+
+    /// <summary>True when every property that affects the glyph geometry is equal.</summary>
+    public bool Equals(TextMeshSpec o) =>
+        string.Equals(Text, o.Text, StringComparison.Ordinal)
+        && FontSize == o.FontSize
+        && FontStyle == o.FontStyle
+        && CharacterSize == o.CharacterSize
+        && LineSpacing == o.LineSpacing
+        && TabSize == o.TabSize
+        && OffsetZ == o.OffsetZ
+        && Anchor == o.Anchor
+        && Alignment == o.Alignment
+        && Color.r == o.Color.r && Color.g == o.Color.g && Color.b == o.Color.b && Color.a == o.Color.a
+        && RichText == o.RichText;
 }
 
 /// <summary>Interleaved triangle list: x, y, z, u, v, r, g, b, a per vertex, six vertices per glyph quad.</summary>
@@ -95,6 +109,8 @@ internal static class TextMeshGeometry
         if (!(spec.CharacterSize > 0f) || spec.Color.a <= 0f || string.IsNullOrEmpty(spec.Text))
             return new TextMeshGeometryResult(Array.Empty<float>());
 
+        // Known gap (#113 follow-up): richText only strips the tags. The 2D GUIText pass (GlGuiBackend.DrawRichText)
+        // honours <b>, <i>, <color> and <size>; a 3D label with a bold span renders in the base style and color.
         string text = spec.RichText ? GuiRichText.StripTags(spec.Text) : spec.Text;
         if (string.IsNullOrEmpty(text)) return new TextMeshGeometryResult(Array.Empty<float>());
 
@@ -166,16 +182,68 @@ internal sealed class TextMeshDrawItem
     public int QuadCount => Geometry.QuadCount;
 }
 
+/// <summary>
+/// Glyph geometry per TextMesh, reused across frames while the spec and the atlas are unchanged. Geometry is in
+/// model space, so a moving TextMesh does not invalidate it. Entries for TextMeshes not visited in a pass are dropped
+/// at the end of that pass, so destroyed objects do not stay alive.
+/// </summary>
+internal sealed class TextMeshGeometryCache
+{
+    private sealed class Entry
+    {
+        public Entry(TextMeshSpec spec, FontAtlas atlas, TextMeshGeometryResult geometry)
+        {
+            Spec = spec;
+            Atlas = atlas;
+            Geometry = geometry;
+        }
+
+        public TextMeshSpec Spec { get; }
+        public FontAtlas Atlas { get; }
+        public TextMeshGeometryResult Geometry { get; }
+    }
+
+    private readonly Dictionary<TextMesh, Entry> _entries = new Dictionary<TextMesh, Entry>(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<TextMesh> _visited = new HashSet<TextMesh>(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Number of TextMeshes with cached geometry.</summary>
+    public int Count => _entries.Count;
+
+    public void BeginPass() => _visited.Clear();
+
+    public TextMeshGeometryResult Resolve(TextMesh owner, TextMeshSpec spec, FontAtlas atlas)
+    {
+        _visited.Add(owner);
+        if (_entries.TryGetValue(owner, out Entry? e) && ReferenceEquals(e.Atlas, atlas) && e.Spec.Equals(spec))
+            return e.Geometry;
+
+        TextMeshGeometryResult geometry = TextMeshGeometry.Build(atlas, spec);
+        _entries[owner] = new Entry(spec, atlas, geometry);
+        return geometry;
+    }
+
+    public void EndPass()
+    {
+        var stale = new List<TextMesh>();
+        foreach (TextMesh key in _entries.Keys)
+            if (!_visited.Contains(key)) stale.Add(key);
+        foreach (TextMesh key in stale) _entries.Remove(key);
+        _visited.Clear();
+    }
+}
+
 /// <summary>Collects the drawable TextMeshes of a scene: enabled, active, on the camera's layers, with text.</summary>
 internal static class TextMeshDrawList
 {
+    /// <param name="cache">Optional geometry cache. Pass the same instance every frame to avoid rebuilding glyph quads.</param>
     public static List<TextMeshDrawItem> Build(IEnumerable<TextMesh> meshes, FontAtlasCache fonts,
-                                               Camera? camera, float[]? shimView)
+                                               Camera? camera, float[]? shimView, TextMeshGeometryCache? cache = null)
     {
         if (meshes == null) throw new ArgumentNullException(nameof(meshes));
         if (fonts == null) throw new ArgumentNullException(nameof(fonts));
 
         var items = new List<TextMeshDrawItem>();
+        cache?.BeginPass();
         foreach (TextMesh tm in meshes)
         {
             if (tm == null || tm.gameObject == null || !tm.gameObject.activeInHierarchy) continue;
@@ -191,7 +259,9 @@ internal static class TextMeshDrawList
 
             // Shim Font objects carry no font data, so every TextMesh uses the bundled face (see FontAtlasCache).
             FontAtlas atlas = fonts.Get(spec.FontStyle, TextMeshGeometry.EffectivePixelSize(spec.FontSize));
-            TextMeshGeometryResult geometry = TextMeshGeometry.Build(atlas, spec);
+            TextMeshGeometryResult geometry = cache != null
+                ? cache.Resolve(tm, spec, atlas)
+                : TextMeshGeometry.Build(atlas, spec);
             if (geometry.QuadCount == 0) continue;
 
             Vector3 p = tm.transform.position;
@@ -199,6 +269,7 @@ internal static class TextMeshDrawList
                 : shimView[8] * p.x + shimView[9] * p.y + shimView[10] * p.z + shimView[11];
             items.Add(new TextMeshDrawItem(SceneMath.FromShim(tm.transform.localToWorldMatrix), atlas, geometry, depth));
         }
+        cache?.EndPass();
         return items;
     }
 

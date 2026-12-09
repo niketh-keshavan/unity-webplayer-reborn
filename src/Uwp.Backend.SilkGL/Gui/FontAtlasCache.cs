@@ -32,6 +32,12 @@ namespace Uwp.Backend.SilkGL.Gui
             _onEvict = onEvict;
         }
 
+        /// <summary>
+        /// Raised after an atlas leaves the cache. Several GL consumers (the 2D GUI pass and the 3D TextMesh pass) can
+        /// share one cache and each release its own texture for the evicted key.
+        /// </summary>
+        public event Action<(bool Bold, int Size)>? Evicted;
+
         public int Count => _atlases.Count;
         public int Capacity => _maxEntries;
 
@@ -62,6 +68,7 @@ namespace Uwp.Backend.SilkGL.Gui
                 _lru.RemoveLast();
                 _atlases.Remove(evictedKey);
                 _onEvict?.Invoke(evictedKey);
+                Evicted?.Invoke(evictedKey);
             }
 
             FontAtlas atlas = FontAtlas.Create(bold ? _bold : _regular, size, bold);

@@ -52,28 +52,31 @@ void main() {
     private readonly Dictionary<(bool Bold, int Size), uint> _textures = new Dictionary<(bool, int), uint>();
     private readonly List<uint> _pendingTextureDeletes = new List<uint>();
 
-    public GlTextMeshRenderer()
+    /// <param name="fonts">
+    /// Glyph atlas cache. Pass the one the GUI pass uses so each font is baked once and both passes see the same
+    /// LRU. The cache is not owned here; this renderer only releases the GL textures it uploaded from it.
+    /// </param>
+    public GlTextMeshRenderer(FontAtlasCache fonts)
     {
-        Fonts = new FontAtlasCache(DefaultAssets.RegularFontBytes, DefaultAssets.BoldFontBytes,
-                                   FontAtlasCache.DefaultCapacity, OnAtlasEvicted);
+        _fonts = fonts ?? throw new ArgumentNullException(nameof(fonts));
+        _fonts.Evicted += OnAtlasEvicted;
     }
 
-    /// <summary>Glyph atlases used by TextMesh layout. Shared in spirit with the GUI pass; owned here.</summary>
-    public FontAtlasCache Fonts { get; }
+    private readonly FontAtlasCache _fonts;
 
     /// <summary>Draws the items for one camera. Items must already be sorted back to front.</summary>
     public void Draw(GL gl, IReadOnlyList<TextMeshDrawItem> items, float[] viewProj)
     {
-        if (items.Count == 0) return;
-        EnsureResources(gl);
-
-        gl.Enable(EnableCap.Blend);
-        gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
-        gl.DepthMask(false);
-        gl.Disable(EnableCap.CullFace);
-
         try
         {
+            if (items.Count == 0) return;
+            EnsureResources(gl);
+
+            gl.Enable(EnableCap.Blend);
+            gl.BlendFunc(BlendingFactor.SrcAlpha, BlendingFactor.OneMinusSrcAlpha);
+            gl.DepthMask(false);
+            gl.Disable(EnableCap.CullFace);
+
             _program!.Use();
             _program.SetInt("uTexture", 0);
             _program.SetMat4RowMajor("uViewProj", viewProj);
@@ -108,6 +111,7 @@ void main() {
 
     public void Dispose()
     {
+        _fonts.Evicted -= OnAtlasEvicted;
         GL? gl = _gl;
         if (gl != null)
         {

@@ -20,6 +20,8 @@
     <ProjectReference Include="..\..\src\Uwp.Cli\Uwp.Cli.csproj" />
     <ProjectReference Include="..\..\src\Uwp.Runtime\Uwp.Runtime.csproj" />
     <ProjectReference Include="..\..\src\Uwp.Backend.SilkGL\Uwp.Backend.SilkGL.csproj" />
+    <!-- Offscreen TextMesh render check, run as a child process by TextMeshRenderTests (#113). -->
+    <ProjectReference Include="..\TextMeshRenderCheck\TextMeshRenderCheck.csproj" />
   </ItemGroup>
 
   <ItemGroup>
