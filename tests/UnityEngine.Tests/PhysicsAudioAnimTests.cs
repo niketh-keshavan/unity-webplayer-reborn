@@ -9,8 +9,12 @@ using Xunit;
 
 namespace UnityEngine.Tests
 {
-    public class PhysicsQueryTests
+    public class PhysicsQueryTests : IDisposable
     {
+        private readonly PhysicsTestCleanup _cleanup = new PhysicsTestCleanup();
+
+        public void Dispose() => _cleanup.Dispose();
+
         // Each test places its colliders in a unique X band so the static registry does not interfere.
         private static BoxCollider MakeBox(float x, float y, float z, float sx, float sy, float sz)
         {
@@ -171,8 +175,12 @@ namespace UnityEngine.Tests
         }
     }
 
-    public class RigidbodyTests
+    public class RigidbodyTests : IDisposable
     {
+        private readonly PhysicsTestCleanup _cleanup = new PhysicsTestCleanup();
+
+        public void Dispose() => _cleanup.Dispose();
+
                 [Fact]
         public void Properties_RoundTrip()
         {
@@ -243,8 +251,12 @@ namespace UnityEngine.Tests
         }
     }
 
-    public class CharacterControllerTests
+    public class CharacterControllerTests : IDisposable
     {
+        private readonly PhysicsTestCleanup _cleanup = new PhysicsTestCleanup();
+
+        public void Dispose() => _cleanup.Dispose();
+
         [Theory]
         [InlineData("kinematic")]
         [InlineData("bepu")]

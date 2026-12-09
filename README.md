@@ -1,21 +1,22 @@
 # unity-webplayer-silicon
 
-A reimplementation of the Unity Web Player, written in C# on .NET 10.
+An open-source reimplementation of the Unity Web Player in C# (.NET 10).
 
-It reads `.unity3d` bundles that you supply, loads the game's managed assemblies on a
-modern .NET runtime, and provides its own `UnityEngine` API surface. No Unity binaries
-are used or included. The project is not affiliated with Unity Technologies.
+Point it at a `.unity3d` bundle and it unpacks the assets, loads the game's managed assemblies on modern .NET, and runs them against a clean-room `UnityEngine` shim with OpenGL, OpenAL, and BepuPhysics backends. No Unity binaries are used or included, and this project is not affiliated with Unity Technologies.
 
-## Status
+> Cross-platform across macOS, Windows, and Linux (despite the `silicon` name — see [#128](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues/128)).
 
-The bundle container, serialized-file, and managed hosting layers work on the sample bundles.
-The renderer has no window output yet. Progress is tracked in
-[issues](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues) and
-[milestones](https://github.com/niketh-keshavan/unity-webplayer-silicon/milestones).
+## What works right now
+
+- **Bundle & asset loading:** Legacy `UnityWeb`/`UnityRaw` and `UnityFS` bundles, TypeTree/SerializedFile decoding, meshes, textures, shaders, audio clips, and multi-level loading.
+- **Managed runtime:** Hosts game DLLs on .NET 10 with `MonoBehaviour` lifecycle, coroutines, messaging, and `UnityEngine` / `UnityEngine.UI` shims.
+- **Windowed playback & CLI:** `uwp play` opens a Silk.NET OpenGL window with input, OpenAL audio, and BepuPhysics v2 (or built-in kinematic) physics. `uwp screenshot` and `uwp run-headless` let you render frames or step the loop without a window.
+
+Compatibility varies by game—missing `UnityEngine` APIs and shader/rendering quirks are tracked in [issues](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues) and [milestones](https://github.com/niketh-keshavan/unity-webplayer-silicon/milestones).
 
 ## Building
 
-You need the .NET 10 SDK.
+Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```sh
 dotnet build UnityWebPlayerPort.sln
@@ -30,71 +31,49 @@ export DOTNET_ROOT="$(brew --prefix dotnet@10)/libexec"
 export PATH="$(brew --prefix dotnet@10)/bin:$PATH"
 ```
 
-Real-bundle tests need game files in a `testdata/` directory at the repository root.
-Without them those tests are reported as skipped, and CI runs everything else.
+Tests that depend on real game files look for a local `testdata/` directory at the repo root and are skipped if it isn't there.
 
-## Command-line tool
+## Quick start
 
-`dotnet build` produces the `uwp` command as a managed assembly. Run it with `dotnet`:
-
-```sh
-dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll --help
-```
-
-| Command | Purpose |
-|---------|---------|
-| `list <bundle>` | List the files in a bundle |
-| `inspect <bundle>` | Show the header and file table (plus storage blocks for UnityFS bundles) |
-| `extract <bundle> [-o DIR]` | Extract files (default: `<bundle>_extracted`) |
-| `dump-scene <bundle> [--json] [--file NAME]` | Dump scene objects from the serialized files |
-| `api-audit <bundle> [--json] [--markdown PATH]` | List the `UnityEngine` types and members the game references |
-| `shim-check <bundle> [--json]` | Check which game references the shim can bind |
-| `run-headless <bundle> [--frames N] [--level N] [--json] [--verbose]` | Boot a level without a window and run N frames |
-
-Examples:
+`dotnet build` outputs the `uwp` CLI to `src/Uwp.Cli/bin/Debug/net10.0/uwp.dll`:
 
 ```sh
-uwp() { dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll "$@"; }
-
-uwp list path/to/game.unity3d
-uwp extract path/to/game.unity3d -o extracted/
-uwp run-headless path/to/game.unity3d --frames 60
+dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll play path/to/game.unity3d
 ```
 
-`api-audit --markdown` writes one section per bundle, delimited by `uwp-api-audit:begin`/`end`
-marker comments. Re-running on the same bundle file name replaces that section in place.
+### CLI commands
 
-## Layout
+| Command | What it does |
+|---|---|
+| `play <bundle> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--physics bepu\|kinematic] [--verbose]` | Launch the game in a window |
+| `screenshot <bundle> [--frames N] [-o out.png] [--level N] [--width W] [--height H] [--fps N] [--physics bepu\|kinematic] [--verbose]` | Run N frames and save a PNG |
+| `run-headless <bundle> [--frames N] [--level N] [--json] [--physics bepu\|kinematic] [--verbose]` | Boot a level and step N frames without a window |
+| `list <bundle>` | List files inside a bundle |
+| `inspect <bundle>` | Print bundle header, storage blocks, and file table |
+| `extract <bundle> [-o DIR]` | Extract bundle contents (defaults to `<bundle>_extracted`) |
+| `dump-scene <bundle> [--json] [--file NAME]` | Dump decoded scene objects from serialized files |
+| `api-audit <bundle> [--json] [--markdown PATH]` | List `UnityEngine` types and members referenced by the game |
+| `shim-check <bundle> [--json]` | Check which referenced game APIs the current shim can bind |
 
-- `src/Uwp.Formats`: bundle containers, decompression, SerializedFile and TypeTree readers.
-- `src/Uwp.Runtime`: assembly hosting and the player loop.
-- `src/UnityEngine`: the `UnityEngine` API surface shim.
-- `src/Uwp.Cli`: the `uwp` command.
-- `src/Uwp.Backend.SilkGL`: OpenGL backend (skeleton).
-- `tests/`: `Uwp.Formats.Tests` and `UnityEngine.Tests`.
-- `docs/`: format notes.
+## Repo layout
 
-## Legal policy
+- `src/Uwp.Formats` — `.unity3d` containers, LZMA/LZ4 decompression, SerializedFile & TypeTree readers
+- `src/Uwp.Runtime` — assembly hosting, binding rewriter, and player loop
+- `src/UnityEngine` — `UnityEngine` API shim
+- `src/UnityEngine.UI` — `UnityEngine.UI` shim
+- `src/Uwp.Backend.SilkGL` — Silk.NET OpenGL renderer, windowing, input, and IMGUI/UI drawing
+- `src/Uwp.Backend.OpenAL` — OpenAL audio backend
+- `src/Uwp.Backend.Bepu` — BepuPhysics v2 physics backend
+- `src/Uwp.Cli` — the `uwp` CLI
+- `tests/` — unit and integration tests (`Uwp.Formats.Tests`, `UnityEngine.Tests`, `Uwp.Backend.SilkGL.Tests`, `Uwp.Backend.OpenAL.Tests`, `Uwp.Backend.Bepu.Tests`)
+- `docs/` — reverse-engineered format notes
 
-- The repository contains no Unity binaries, no Unity runtime DLLs, and no game files.
-  Bundles you supply stay on your machine. `testdata/`, `*.unity3d`, `*.asset`, and
-  `extracted/` are gitignored.
-- Nothing is copied from Unity's proprietary runtime, and nothing hooks it. The format notes
-  come from observed bytes and public documentation.
-- Other open-source projects were read for cross-checking only. Check a project's license
-  before quoting from it.
-- "Unity" is a trademark of Unity Technologies.
+## Clean-room policy & credits
 
-## Credits
+No Unity binaries, runtime DLLs, or proprietary code are included or hooked. `testdata/`, `*.unity3d`, `*.asset`, and `extracted/` are gitignored so game files stay local. Format notes in [docs/format-notes.md](docs/format-notes.md) come from inspecting bundle bytes and public documentation, cross-checked against AssetStudio, AssetRipper, UnityPackFF, OpenFusion, quickbms (`unity3d_webplayer.bms`), and UFunPlayer (behavioral reference only).
 
-Format knowledge draws on AssetStudio, AssetRipper, UnityPackFF, OpenFusion, the quickbms
-`unity3d_webplayer.bms` script, and UFunPlayer (as a behavioral reference only). See
-[docs/format-notes.md](docs/format-notes.md) for how each is used.
+"Unity" is a trademark of Unity Technologies.
 
-## Contributing
+## Contributing & license
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## License
-
-AGPL-3.0. See [LICENSE](LICENSE).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Licensed under AGPL-3.0 — see [LICENSE](LICENSE).

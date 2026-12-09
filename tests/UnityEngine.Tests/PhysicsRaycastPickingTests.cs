@@ -20,10 +20,9 @@ namespace UnityEngine.Tests
         public static PhysicsBackendScope Use(string name)
         {
             IPhysicsBackend previous = PhysicsRuntime.Backend;
-            // Each parameterized run builds its scene at the same coordinates, so drop the colliders and
-            // rigidbodies registered by earlier runs. Otherwise they answer the queries too.
-            PhysicsRegistry.Colliders.Clear();
-            PhysicsRegistry.Rigidbodies.Clear();
+            // Earlier runs' colliders and rigidbodies are destroyed by their own PhysicsTestCleanup, so the
+            // registry holds only this run's objects. Do not clear the shared lists here: that would hide
+            // live objects from other classes' leak guard.
             switch (name)
             {
                 case "kinematic":
@@ -45,8 +44,12 @@ namespace UnityEngine.Tests
         }
     }
 
-    public class PhysicsRaycastPickingTests
+    public class PhysicsRaycastPickingTests : IDisposable
     {
+        private readonly PhysicsTestCleanup _cleanup = new PhysicsTestCleanup();
+
+        public void Dispose() => _cleanup.Dispose();
+
         private sealed class MouseRecorder : MonoBehaviour
         {
             public readonly List<string> Events = new List<string>();

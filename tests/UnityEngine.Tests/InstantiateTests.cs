@@ -82,8 +82,12 @@ namespace UnityEngine.Tests
         public void DrawLine(Vector3 start, Vector3 end, Color color, float duration) { }
     }
 
-    public class InstanceTests
+    public class InstanceTests : IDisposable
     {
+        private readonly PhysicsTestCleanup _cleanup = new PhysicsTestCleanup();
+
+        public void Dispose() => _cleanup.Dispose();
+
         public InstanceTests()
         {
             Scheduler.Reset();

@@ -1,59 +1,27 @@
 # Contributing
 
-Thanks for looking at this. The project is small, and the rules below are short.
+Thanks for helping out! A few ground rules to keep things clean and easy to review:
 
-## Before you start
+## Clean-room & game files
 
-- Work is tracked in [issues](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues).
-  Check there before you start, and open an issue for anything bigger than a bug fix or a
-  doc change.
-- When you pick up an issue, add the `in progress` label so nobody else starts on it.
-  Remove the label if you stop.
-- If you find an unrelated bug while working, open a new issue for it (what happens, how to
-  reproduce, where you found it) and link it from your PR. Fix it in the same PR only if it
-  blocks the work you are doing.
+- **No proprietary code or binaries.** Don't paste code from Unity's runtime or other projects. Describe formats from observed bytes or public docs, and note where any new format facts in [docs/format-notes.md](docs/format-notes.md) came from (mark unconfirmed details `[verify]`).
+- **Don't commit game files.** `testdata/`, `*.unity3d`, `*.asset`, and `extracted/` are gitignored—keep it that way.
 
-## Repository rules
-
-- Do not paste code from Unity's runtime, Unity's binaries, or from any other project.
-  Describe formats from observed bytes or public documentation.
-- Do not commit game files, bundles, or extracted assets. `testdata/`, `*.unity3d`,
-  `*.asset`, and `extracted/` are gitignored. Keep it that way.
-- If you add a format fact, add it to `docs/format-notes.md` with a note on where it came
-  from. Mark anything unconfirmed with `[verify]`.
-
-## Building and testing
+## Building & testing
 
 ```sh
-dotnet build UnityWebPlayerPort.sln
+dotnet build UnityWebPlayerPort.sln --no-restore -warnaserror
 dotnet test UnityWebPlayerPort.sln
 ```
 
-Keep the build free of warnings and the tests green. Real-bundle tests run only when a
-local `testdata/` directory exists. Say in the PR whether you ran them.
+CI runs with `-warnaserror` on .NET 10 (`nullable` enabled via `Directory.Build.props`). Keep warnings at zero and tests green. If you ran tests against local bundles in `testdata/`, mention that in your PR.
 
-## Code
+## Code & PRs
 
-- Target `net10.0` with nullable reference types on. These come from `Directory.Build.props`.
-- Keep the shim faithful to Unity's public API. If a behavior is unknown, say so in a
-  comment and in the PR instead of guessing silently.
-- Add tests with the change. Synthetic bundles are preferred over real game data.
-
-## Pull requests
-
-- Branch from `main`. Keep one topic per PR.
-- Describe what changed and how you tested it. Link the issue.
-- Commits should describe the change in the subject line.
-- Label PRs and issues using the repository's labels:
-  - **PR review status**: add `needs review` when opening a PR or after addressing review
-    feedback. Reviewers apply `changes requested` when issues must be fixed before merge, or
-    `looks good` when reviewed with no blocking issues.
-  - **Categorization** (issues and PRs): apply the relevant milestone (`M1`–`M5`), area
-    (`runtime`, `loader`, `renderer`, `gui`, `interop`, `game-compat`, `docs`), and type
-    (`bug 🐜`, `enhancement`, `duplicate`) labels. For issues tied to a milestone, also set
-    the GitHub milestone (`Pre-M0`, `M0`–`M5`).
+- Keep the `UnityEngine` shim faithful to Unity's public API. If a behavior isn't confirmed yet, leave a short comment instead of guessing silently.
+- Add tests for new behavior—synthetic bundles are preferred over real game data so CI can run them.
+- Branch from `main`, keep PRs focused on one topic, and link any related [issues](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues).
 
 ## License
 
-By contributing, you agree that your contributions are licensed under AGPL-3.0, the same as
-the rest of the project.
+By contributing, you agree that your changes are licensed under AGPL-3.0, same as the rest of the repo.

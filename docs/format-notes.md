@@ -1,31 +1,18 @@
-# Unity `.unity3d` container format specification
+# Unity `.unity3d` format notes
 
-Working specification. Sections 1 to 7 cover the bundle container and are tested
-against sample bundles. Section 9 covers the serialized-file layer. Items marked
-`[verify]` are not confirmed yet.
+Working notes on the `.unity3d` bundle container (sections 1–7) and `SerializedFile` / TypeTree formats (section 9). Items marked `[verify]` still need confirmation against real bundles.
 
-## 0. Scope and conventions
+## 0. Conventions
 
-This document was written from observed byte layouts and from reading public
-prose descriptions of the format. It contains no code copied from any
-project. Reference projects are listed in section 11 for cross-checking only.
-Do not paste code from them into this repository. Check each project's
-license before quoting anything from it.
+Notes are based on observed bundle bytes and public documentation; reference projects in section 11 were used for cross-checking only.
 
-Conventions used below:
-
-- `u8`, `u16`, `u32`, `u64`: unsigned integers. `i32`, `i64`: signed two's
-  complement integers.
+- `u8`, `u16`, `u32`, `u64`: unsigned integers. `i32`, `i64`: signed two's complement integers.
 - `BE` / `LE`: big-endian / little-endian byte order.
-- `C-string`: a sequence of non-zero bytes followed by one `0x00` terminator.
-  The terminator is counted in the byte length of the field.
-- `[verify]`: a point this spec has not yet confirmed against real sample
-  bundles. Every `[verify]` item needs a sample-backed test before it is
-  treated as settled.
-- All offsets are byte offsets from the start of the file unless stated
-  otherwise.
+- `C-string`: non-zero bytes followed by `0x00` (the terminator counts toward byte length).
+- `[verify]`: not yet confirmed against a real sample bundle.
+- All offsets are from the start of the file unless noted otherwise.
 
-### Endianness summary
+### Endianness gotchas
 
 | Field | Byte order |
 |---|---|
@@ -35,10 +22,7 @@ Conventions used below:
 | Per-block flags (section 4.2) | BE |
 | Legacy UnityWeb 8-byte uncompressed-size field (section 2.4) | **LE** |
 | LZMA property dictionary size (inside the 5-byte properties) | **LE** |
-| LZ4 / LZ4HC block internals | Defined by the LZ4 block format (little-endian internals; the container does not reorder them) |
-
-The LE exceptions are easy to miss. Treat them as a checklist when writing
-the reader.
+| LZ4 / LZ4HC block internals | Little-endian (container does not reorder) |
 
 ---
 
@@ -581,7 +565,7 @@ includes `mainData`, needs more samples.
 
 When a bundle's `mainData` is unreadable (corrupt or outside supported SerializedFile versions 5 to 22),
 the loader reports the parse failure instead of a bare "no levels" error. Legacy Unity 2.x bundles
-(`shadows.unity3d` 2.0.2f2 v5, `ff__big__beta...main.unity3d` 2.5.5b4 v7) are now supported (section 9b).
+(`shadows.unity3d` 2.0.2f2 v5, `ff__big__beta...main.unity3d` 2.5.5b4 v7) are now supported (section 9.2).
 
 The directory listing (section 2.5 or 4.3) is the source of truth for a given
 bundle. Do not infer contents from these names alone.
@@ -597,10 +581,10 @@ tables, and externals. Versions 5, 6, 7, 8 and 9 are checked against real bundle
 newer versions are written from documentation and still need samples.
 
 All files seen so far carry type trees. If a sample without type trees turns
-up, its layout will need a per-version type database. AssetRipper has the most
-complete one; use it for cross-checking, not as code to copy.
+up, it will need a per-version type database (AssetRipper is the main reference
+for cross-checking those).
 
-### 9c. TextMesh (class 102) serialized fields
+### 9.1 TextMesh (class 102) serialized fields
 
 Observed by reading class 102 objects of the testdata bundles with the shim's SerializedFile reader (no
 external source). The union of keys seen: `m_GameObject` (PPtr), `m_Text` (string), `m_OffsetZ`,
@@ -632,7 +616,7 @@ testdata bundles (424,040 packed values in 4.x bundles):
 
 ---
 
-### 9b. Unity 2.x SerializedFile layout (formats 5, 6, 7)
+### 9.2 Unity 2.x SerializedFile layout (formats 5, 6, 7)
 
 Evidence: `mainData` from three bundles. Shadows Demo (Unity 2.0.2f2, v5, 73954 bytes), Turner
 `main.unity3d` (2.5.5b4, v7, 84519 bytes), Tropical Skiing (2.6.1f3, v6, 41171 bytes). Offsets are
@@ -700,7 +684,7 @@ set `0x4000`), and strings are **not** 4-byte padded after their character array
   normal `MetaFlag & 0x4000` rule govern alignment. With that fix, all 393 objects in `shadows` `mainData`
   and all 143 objects in `sharedassets-1.assets` decode with exact byte consumption (0 errors, 0 under-reads).
 
-### 9d. Legacy ParticleAnimator TypeTree (class 12)
+### 9.3 Legacy ParticleAnimator TypeTree (class 12)
 
 Evidence: the TypeTree of `sharedassets1.assets` in `www.kongregate.com__boxgame.unity3d` (SerializedFile format 8,
 Unity 3.2.0f4), read from the node strings. The sample bundle is local only; the names below are the observed
@@ -719,19 +703,17 @@ serialized names. Field order after the `m_GameObject` PPtr:
 | `stopSimulation` | bool | not in the shim |
 | `autodestruct` | bool | `autodestruct` |
 
-The packed `rgba` decoding is described in section 9c. Simulation is not implemented.
+The packed `rgba` decoding is described in section 9.1. Simulation is not implemented.
 
 ---
 
-## 9a. Per-version runtime routing
+### 9.4 Per-version runtime routing
 
-UFunPlayer (mtdcmz, GPL-3; behavioral reference only, no code or binaries used)
-ships one original `webplayer_win.dll` per Unity major release in its
-`Runtime` folder and picks one from the bundle header's `unityVersion` string
-(for example `3.5.7f6`) before loading. That is evidence that web content is
-**not** forward-compatible across majors. A reimplemented player has to route the
-same way, but it routes to its own parsers and shim profiles, not to a
-proprietary runtime.
+UFunPlayer (mtdcmz, GPL-3; behavioral reference only) ships one original
+`webplayer_win.dll` per Unity major release in its `Runtime` folder and picks
+one from the bundle header's `unityVersion` string (e.g. `3.5.7f6`) before
+loading. Web content is **not** forward-compatible across majors, so our player
+routes to matching parsers and shim profiles the same way.
 
 Routing key: parse `unityRevision` (the legacy `unityVersion` field is a `N.x.x` placeholder; verified) as `major.minor.patch<type><n>`. If it is
 missing or unparsable (some v1/v2 legacy headers), fall back to the
@@ -763,58 +745,36 @@ decides:
 Unknown or future versions route to the nearest lower known profile and log a
 warning.
 
-## 10. Open questions and verification plan
+## 10. Open questions and verification status
 
 **Settled by real samples (2026-12-07; 2.6.1f3, 3.4.1f5, 4.1.2f1, 4.3.4f1):**
 
-- Q1: a legacy `UnityWeb` payload is **one** LZMA stream (13-byte alone header) for the whole file. The level table entries are **cumulative** `(compressedEnd, uncompressedEnd)` checkpoints relative to the payload start, and the last entry equals the full stream. Do not sum them. Confirmed on angry-bots (4 levels) and lego (26 levels).
-- Q2 (v2/v3): directory offsets are absolute in the decompressed stream. The first file starts right after the directory (v3: at `fileInfoHeaderSize`). Entries may be 4-byte aligned.
+- Legacy `UnityWeb` payload is **one** LZMA stream (13-byte alone header) for the whole file. The level table entries are **cumulative** `(compressedEnd, uncompressedEnd)` checkpoints relative to the payload start, and the last entry equals the full stream. Do not sum them. Confirmed on angry-bots (4 levels) and lego (26 levels).
+- Legacy v2/v3 directory offsets are absolute in the decompressed stream. The first file starts right after the directory (v3: at `fileInfoHeaderSize`). Entries may be 4-byte aligned.
 - `UnityWeb`/`UnityRaw` v6 (UnityFS layout) writes one padding byte after `flags` before BlocksInfo; `UnityFS` does not. Confirmed on the LEGO DC Mighty Micros bundle (5.3.3f1): `flags = 0x143`, LZ4HC BlocksInfo at 48 after a 47-byte header, one LZMA storage block.
-- Legacy header `unityVersion` is a placeholder (`2.x.x`/`3.x.x`). Route on `unityRevision` (§9a). SerializedFile v6 has no version string.
+- Legacy header `unityVersion` is a placeholder (`2.x.x`/`3.x.x`). Route on `unityRevision` (section 9.4). SerializedFile v6 has no version string.
 - SerializedFile < 13: the object record's `typeId` is the **class id** (scripts use negative ids, e.g. -1, -14), not a type-table index. v<9 metadata sits at `fileSize - metadataSize`, with the endian byte first.
 - Childless non-primitive TypeTree nodes (empty `GameManager`/`LevelGameManager` roots) occur and must be read as empty structs.
-- Q3 to Q8 are still open: no UnityFS or flagged samples yet.
 
-Each item is tied to a sample bundle.
+**Still open (need UnityFS / flagged samples):**
 
-1. **Legacy level-to-payload mapping (section 2.2):** Does the level table
-   describe one LZMA stream or several segments? Check on a multi-level
-   `UnityWeb` sample.
-2. **Legacy directory offsets (section 2.5):** For v3+, confirm that offsets are
-   absolute in the decompressed stream and never fall inside the
-   fileInfoHeaderSize region.
-3. **v6/v7 alignment rules (section 3.3):** Test all four combinations of
-   version (6, 7) and flag (0x80, 0x200).
-4. **BlockInfoNeedPaddingAtStart (section 3.4):** Find a sample with 0x200 set
-   and confirm the padding.
-5. **OldWebPluginCompatibility (section 3.5):** Find a sample with 0x100 set
-   and record its layout.
-6. **Node flag 0x04 (section 4.3):** Confirm that it marks serialized files
-   across samples.
-7. **Directory without 0x40 (section 4.1):** Find a sample with 0x40 clear and
-   document where the directory lives.
-8. **Raw blocks with a compressing codec (section 5.4):** Measure how often it
-   happens.
-
-Sample list needed from the maintainer: at least 3 real
-bundles from different Unity versions. Name the expected versions and signatures
-for each.
+1. **v6/v7 alignment rules (section 3.3):** Test all four combinations of version (6, 7) and flag (0x80, 0x200).
+2. **BlockInfoNeedPaddingAtStart (section 3.4):** Find a sample with `0x200` set and confirm the padding.
+3. **OldWebPluginCompatibility (section 3.5):** Find a sample with `0x100` set and record its layout.
+4. **Node flag 0x04 (section 4.3):** Confirm that it marks serialized files across samples.
+5. **Directory without 0x40 (section 4.1):** Find a sample with `0x40` clear and document where the directory lives.
+6. **Raw blocks with a compressing codec (section 5.4):** Measure how often it happens.
 
 ---
 
 ## 11. References
 
-These projects were read to cross-check this spec. No code was copied. Check
-each project's license before quoting it.
+Cross-checked against these projects (no code copied):
 
-- **AssetStudio**: C# asset extractor. Its bundle reader is the usual
-  reference for the UnityFS header and BlocksInfo handling.
-- **AssetRipper**: Asset extraction and conversion tool. Its per-version type
-  database is the reference for section 9.
-- **quickbms**: Generic extractor with a `unity3d_webplayer.bms` script. It
-  covers the legacy `UnityWeb` / `UnityRaw` path.
-- **UnityPackFF**: Unity package and bundle format notes.
-- **OpenFusion**: Format research notes for Unity bundles.
+- **AssetStudio** — C# asset extractor; reference for UnityFS header and BlocksInfo handling.
+- **AssetRipper** — Asset extraction/conversion; reference for per-version type databases (section 9).
+- **quickbms** (`unity3d_webplayer.bms`) — legacy `UnityWeb` / `UnityRaw` path.
+- **UnityPackFF** — Unity package and bundle format notes.
+- **OpenFusion** — Format research notes for Unity bundles.
 
-When a reference and a sample disagree, the sample wins. Record the
-disagreement in section 10.
+When a reference and a sample bundle disagree, the sample wins. Record disagreements in section 10.
