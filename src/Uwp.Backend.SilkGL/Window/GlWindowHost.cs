@@ -187,14 +187,14 @@ public sealed class GlWindowHost
             InitializeWindow(window);
 
             GL gl;
-            WindowInputSource source;
-            (gl, input, source) = SetUpWindow(window);
+            // The hidden window gets no device input, so its WindowInputSource is not installed. Input comes from the
+            // loop's headless source (PlayerOptions.HeldKeys and KeyPresses), which Boot installed.
+            (gl, input, _) = SetUpWindow(window);
 
             int width = _options.Width;
             int height = _options.Height;
             Screen.Host = new WindowScreenHost(window, input, offscreen: true);
             Screen.SetSize(width, height);
-            Input.SetSource(source);
 
             using var session = new RenderSession(gl, width, height, _loop);
             using var target = new OffscreenTarget(gl, width, height);
@@ -203,7 +203,6 @@ public sealed class GlWindowHost
             int ran = 0;
             for (; ran < frames && !_loop.QuitRequested; ran++)
             {
-                source.Capture();
                 _loop.Step();
                 target.Bind();
                 session.Render();

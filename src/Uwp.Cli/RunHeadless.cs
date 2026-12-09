@@ -21,7 +21,7 @@ namespace Uwp.Cli;
 /// </summary>
 public static class RunHeadlessCommand
 {
-    public const string Usage = "uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--verbose]";
+    public const string Usage = "uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--press KEY@FRAME[:HOLD]]... [--verbose]";
 
     private const int DefaultFrames = 60;
     private const int MaxLogLinesShown = 50;
@@ -39,6 +39,7 @@ public static class RunHeadlessCommand
         bool json = false;
         bool verbose = false;
         string physics = "bepu";
+        var presses = new List<ScriptedKeyPress>();
 
         for (int i = 1; i < args.Length; i++)
         {
@@ -56,6 +57,20 @@ public static class RunHeadlessCommand
                     break;
                 case "--physics":
                     stderr.WriteLine("Error: --physics needs a value: bepu or kinematic.");
+                    stderr.WriteLine($"Usage: {Usage}");
+                    return 1;
+                case "--press" when i + 1 < args.Length:
+                    if (!ScriptedKeyPress.TryParse(args[++i], out ScriptedKeyPress? keyPress, out string? pressError))
+                    {
+                        stderr.WriteLine($"Error: --press {pressError}");
+                        stderr.WriteLine($"Usage: {Usage}");
+                        return 1;
+                    }
+
+                    presses.Add(keyPress!);
+                    break;
+                case "--press":
+                    stderr.WriteLine("Error: --press needs a value, for example Return@400:6.");
                     stderr.WriteLine($"Usage: {Usage}");
                     return 1;
                 case "--frames" when i + 1 < args.Length && int.TryParse(args[i + 1], out frames) && frames >= 0:
@@ -122,6 +137,7 @@ public static class RunHeadlessCommand
         var loop = new PlayerLoop(new PlayerOptions
         {
             Echo = verbose ? line => stdout.WriteLine($"  {line}") : null,
+            KeyPresses = presses,
         });
 
         try

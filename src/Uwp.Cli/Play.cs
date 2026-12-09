@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -30,7 +31,7 @@ public static class PlayCommand
         ArgumentNullException.ThrowIfNull(stdout);
         ArgumentNullException.ThrowIfNull(stderr);
 
-        if (!PlayerArgs.TryParse(args, Usage, allowOutput: false, out PlayerArgs parsed, stderr))
+        if (!PlayerArgs.TryParse(args, Usage, allowOutput: false, allowPress: false, out PlayerArgs parsed, stderr))
         {
             return 1;
         }
@@ -59,6 +60,7 @@ public static class PlayCommand
             ScreenHeight = a.Height,
             FrameDeltaSeconds = 1f / a.Fps,
             Echo = a.Verbose ? line => stdout.WriteLine($"  {line}") : null,
+            KeyPresses = a.KeyPresses,
         });
 
         var host = new GlWindowHost(loop, new GlWindowOptions
@@ -161,7 +163,10 @@ internal sealed class PlayerArgs
     public bool Verbose { get; set; }
     public string Physics { get; set; } = "bepu";
 
-    public static bool TryParse(string[] args, string usage, bool allowOutput, out PlayerArgs parsed, TextWriter stderr)
+    /// <summary>Scripted key presses from repeated <c>--press KEY@FRAME[:HOLD]</c> (screenshot only).</summary>
+    public List<ScriptedKeyPress> KeyPresses { get; } = new();
+
+    public static bool TryParse(string[] args, string usage, bool allowOutput, bool allowPress, out PlayerArgs parsed, TextWriter stderr)
     {
         parsed = new PlayerArgs();
         string? bundle = null;
@@ -186,6 +191,13 @@ internal sealed class PlayerArgs
                     string mode = args[++i];
                     if (mode is not ("bepu" or "kinematic")) return Fail($"--physics must be 'bepu' or 'kinematic', not '{mode}'.");
                     parsed.Physics = mode;
+                    break;
+                case "--press":
+                    if (!allowPress) return Fail("unknown option '--press'.");
+                    if (i + 1 >= args.Length) return Fail("--press needs a value, for example Return@400:6.");
+                    if (!ScriptedKeyPress.TryParse(args[++i], out ScriptedKeyPress? keyPress, out string? pressError))
+                        return Fail($"--press {pressError}");
+                    parsed.KeyPresses.Add(keyPress!);
                     break;
                 case "--level" or "--width" or "--height" or "--fps" or "--frames" or "-o" or "--output":
                     if (arg is "-o" or "--output" && !allowOutput)

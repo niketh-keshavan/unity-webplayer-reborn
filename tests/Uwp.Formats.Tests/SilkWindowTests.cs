@@ -535,7 +535,7 @@ public class SilkWindowTests
         Assert.Equal(0, CliApp.Run(new[] { "--help" }, helpOut, helpErr));
         string help = helpOut.ToString();
         Assert.Contains("uwp play <bundle.unity3d> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--verbose]", help);
-        Assert.Contains("uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--level N] [--width W] [--height H] [--fps N] [--verbose]", help);
+        Assert.Contains("uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--verbose]", help);
     }
 
     [Fact]
