@@ -38,6 +38,9 @@ public sealed record PlayerOptions
     /// <summary>Keys reported as held for every frame.</summary>
     public IReadOnlyList<KeyCode> HeldKeys { get; init; } = Array.Empty<KeyCode>();
 
+    /// <summary>Keys held only on their scripted steps (see <see cref="ScriptedKeyPress"/>), counted from Boot.</summary>
+    public IReadOnlyList<ScriptedKeyPress> KeyPresses { get; init; } = Array.Empty<ScriptedKeyPress>();
+
     /// <summary>Upper bound on stored log records (the total count is always kept).</summary>
     public int MaxLogRecords { get; init; } = 2000;
 
@@ -407,7 +410,7 @@ public sealed class PlayerLoop
     {
         Application.SetHost(new HeadlessApplicationHost(this));
         Application.SetLevelLoader(new HeadlessLevelLoader(this));
-        Input.SetSource(new HeadlessInputSource(_options.HeldKeys));
+        Input.SetSource(new HeadlessInputSource(_options.HeldKeys, _options.KeyPresses, () => _frame));
         Debug.Sink = new HeadlessDebugSink(_diag);
     }
 

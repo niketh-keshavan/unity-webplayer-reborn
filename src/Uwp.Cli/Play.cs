@@ -1,6 +1,7 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -30,7 +31,7 @@ public static class PlayCommand
         ArgumentNullException.ThrowIfNull(stdout);
         ArgumentNullException.ThrowIfNull(stderr);
 
-        if (!PlayerArgs.TryParse(args, Usage, allowOutput: false, out PlayerArgs parsed, stderr))
+        if (!PlayerArgs.TryParse(args, Usage, PlayerArgOptions.Display, out PlayerArgs parsed, stderr))
         {
             return 1;
         }
@@ -59,6 +60,7 @@ public static class PlayCommand
             ScreenHeight = a.Height,
             FrameDeltaSeconds = 1f / a.Fps,
             Echo = a.Verbose ? line => stdout.WriteLine($"  {line}") : null,
+            KeyPresses = a.KeyPresses,
         });
 
         var host = new GlWindowHost(loop, new GlWindowOptions
@@ -148,7 +150,22 @@ internal sealed class OpenedBundle : IDisposable
     }
 }
 
-/// <summary>Option parsing shared by <c>play</c> and <c>screenshot</c>.</summary>
+/// <summary>Which optional options a command accepts on top of the common ones (bundle, --level, --frames, --physics, --verbose).</summary>
+[Flags]
+internal enum PlayerArgOptions
+{
+    None = 0,
+    /// <summary>--width, --height, --fps (window size and rate).</summary>
+    Display = 1,
+    /// <summary>-o, --output.</summary>
+    Output = 2,
+    /// <summary>--press KEY@FRAME[:HOLD].</summary>
+    Press = 4,
+    /// <summary>--json.</summary>
+    Json = 8,
+}
+
+/// <summary>Option parsing shared by <c>play</c>, <c>screenshot</c> and <c>run-headless</c>.</summary>
 internal sealed class PlayerArgs
 {
     public string BundlePath { get; set; } = string.Empty;
@@ -159,12 +176,34 @@ internal sealed class PlayerArgs
     public int? Frames { get; set; }
     public string? Output { get; set; }
     public bool Verbose { get; set; }
+    public bool Json { get; set; }
     public string Physics { get; set; } = "bepu";
 
-    public static bool TryParse(string[] args, string usage, bool allowOutput, out PlayerArgs parsed, TextWriter stderr)
+    /// <summary>Scripted key presses from repeated <c>--press KEY@FRAME[:HOLD]</c> (screenshot and run-headless).</summary>
+    public List<ScriptedKeyPress> KeyPresses { get; } = new();
+
+    /// <summary>
+    /// Writes one stderr line when some presses fall after the last step of a <paramref name="frames"/>-step run.
+    /// Such a press can never fire, so without this a mistyped FRAME runs to completion with no sign of it.
+    /// </summary>
+    public static void WarnPressesPastFrames(IReadOnlyList<ScriptedKeyPress> presses, int frames, TextWriter stderr)
+    {
+        ArgumentNullException.ThrowIfNull(presses);
+        ArgumentNullException.ThrowIfNull(stderr);
+        List<ScriptedKeyPress> late = presses.Where(p => p.Frame > frames).ToList();
+        if (late.Count == 0) return;
+        stderr.WriteLine($"Warning: {late.Count} --press frame(s) are past --frames {frames} and will never fire; " +
+                         $"first is {late[0].Key}@{late[0].Frame}.");
+    }
+
+    public static bool TryParse(string[] args, string usage, PlayerArgOptions options, out PlayerArgs parsed, TextWriter stderr)
     {
         parsed = new PlayerArgs();
         string? bundle = null;
+        bool allowDisplay = options.HasFlag(PlayerArgOptions.Display);
+        bool allowOutput = options.HasFlag(PlayerArgOptions.Output);
+        bool allowPress = options.HasFlag(PlayerArgOptions.Press);
+        bool allowJson = options.HasFlag(PlayerArgOptions.Json);
 
         bool Fail(string message)
         {
@@ -181,14 +220,27 @@ internal sealed class PlayerArgs
                 case "--verbose":
                     parsed.Verbose = true;
                     break;
+                case "--json":
+                    if (!allowJson) return Fail("unknown option '--json'.");
+                    parsed.Json = true;
+                    break;
                 case "--physics":
                     if (i + 1 >= args.Length) return Fail("--physics needs a value.");
                     string mode = args[++i];
                     if (mode is not ("bepu" or "kinematic")) return Fail($"--physics must be 'bepu' or 'kinematic', not '{mode}'.");
                     parsed.Physics = mode;
                     break;
+                case "--press":
+                    if (!allowPress) return Fail("unknown option '--press'.");
+                    if (i + 1 >= args.Length) return Fail("--press needs a value, for example Return@400:6.");
+                    if (!ScriptedKeyPress.TryParse(args[++i], out ScriptedKeyPress? keyPress, out string? pressError))
+                        return Fail($"--press {pressError}");
+                    parsed.KeyPresses.Add(keyPress!);
+                    break;
                 case "--level" or "--width" or "--height" or "--fps" or "--frames" or "-o" or "--output":
                     if (arg is "-o" or "--output" && !allowOutput)
+                        return Fail($"unknown option '{arg}'.");
+                    if ((arg is "--width" or "--height" or "--fps") && !allowDisplay)
                         return Fail($"unknown option '{arg}'.");
                     if (i + 1 >= args.Length)
                         return Fail($"{arg} needs a value.");

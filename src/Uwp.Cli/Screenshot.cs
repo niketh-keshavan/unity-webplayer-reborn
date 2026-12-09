@@ -7,15 +7,16 @@ using Uwp.Backend.SilkGL.Window;
 namespace Uwp.Cli;
 
 /// <summary>
-/// Implements <c>uwp screenshot &lt;bundle.unity3d&gt; [--frames N] [-o out.png] [--level N] [--width W] [--height H] [--fps N] [--verbose]</c>:
+/// Implements <c>uwp screenshot &lt;bundle.unity3d&gt; [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--verbose]</c>:
 /// runs N fixed steps in a hidden window (OpenGL 3.3 core, FBO target), reads the final frame back and writes a PNG.
+/// Scripted <c>--press</c> keys are fed to the headless input source on their steps (see <see cref="ScriptedKeyPress"/>).
 /// <para>
 /// Security note: managed game assemblies from the bundle execute in-process with the caller's privileges. Only run trusted bundles.
 /// </para>
 /// </summary>
 public static class ScreenshotCommand
 {
-    public const string Usage = "uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--level N] [--width W] [--height H] [--fps N] [--verbose]";
+    public const string Usage = "uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--verbose]";
 
     private const int DefaultFrames = 60;
 
@@ -25,12 +26,14 @@ public static class ScreenshotCommand
         ArgumentNullException.ThrowIfNull(stdout);
         ArgumentNullException.ThrowIfNull(stderr);
 
-        if (!PlayerArgs.TryParse(args, Usage, allowOutput: true, out PlayerArgs parsed, stderr))
+        const PlayerArgOptions options = PlayerArgOptions.Display | PlayerArgOptions.Output | PlayerArgOptions.Press;
+        if (!PlayerArgs.TryParse(args, Usage, options, out PlayerArgs parsed, stderr))
         {
             return 1;
         }
 
         parsed.Frames ??= DefaultFrames;
+        PlayerArgs.WarnPressesPastFrames(parsed.KeyPresses, parsed.Frames.Value, stderr);
         string output = parsed.Output ?? Path.GetFileNameWithoutExtension(parsed.BundlePath) + "-screenshot.png";
         string fullOutput = Path.GetFullPath(output);
         string? dir = Path.GetDirectoryName(fullOutput);

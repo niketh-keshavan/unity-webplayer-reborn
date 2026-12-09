@@ -24,17 +24,44 @@ internal sealed class HeadlessDebugSink : IDebugSink
     }
 }
 
-/// <summary>Input with a fixed set of held keys and no pointer, touch or sensor activity.</summary>
+/// <summary>
+/// Input with a fixed set of held keys, plus scripted presses that are held only on their steps (<paramref name="frame"/>
+/// returns the current 1-based step). No pointer, touch or sensor activity.
+/// </summary>
 internal sealed class HeadlessInputSource : IInputSource
 {
     private readonly HashSet<KeyCode> _held;
+    private readonly IReadOnlyList<ScriptedKeyPress> _presses;
+    private readonly Func<int>? _frame;
 
-    public HeadlessInputSource(IEnumerable<KeyCode> heldKeys)
+    /// <param name="frame">Current 1-based step. Required when <paramref name="presses"/> is non-empty: without it a press
+    /// could never be matched to a step, so it would silently do nothing.</param>
+    public HeadlessInputSource(IEnumerable<KeyCode> heldKeys, IReadOnlyList<ScriptedKeyPress>? presses = null, Func<int>? frame = null)
     {
         _held = new HashSet<KeyCode>(heldKeys);
+        _presses = presses ?? Array.Empty<ScriptedKeyPress>();
+        if (_presses.Count > 0 && frame is null)
+        {
+            throw new ArgumentException("A frame provider is required when scripted key presses are given.", nameof(frame));
+        }
+
+        _frame = frame;
     }
 
-    public bool IsKeyHeld(KeyCode key) => _held.Contains(key);
+    public bool IsKeyHeld(KeyCode key) => _held.Contains(key) || IsScriptedHeld(key);
+
+    private bool IsScriptedHeld(KeyCode key)
+    {
+        if (_presses.Count == 0) return false;
+        int frame = _frame!();
+        foreach (ScriptedKeyPress press in _presses)
+        {
+            if (press.Key == key && frame >= press.Frame && frame - press.Frame < press.HoldFrames) return true;
+        }
+
+        return false;
+    }
+
     public float MouseX => 0f;
     public float MouseY => 0f;
     public float MouseDeltaX => 0f;

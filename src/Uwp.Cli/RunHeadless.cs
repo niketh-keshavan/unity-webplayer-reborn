@@ -21,7 +21,7 @@ namespace Uwp.Cli;
 /// </summary>
 public static class RunHeadlessCommand
 {
-    public const string Usage = "uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--verbose]";
+    public const string Usage = "uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--press KEY@FRAME[:HOLD]]... [--verbose]";
 
     private const int DefaultFrames = 60;
     private const int MaxLogLinesShown = 50;
@@ -33,67 +33,19 @@ public static class RunHeadlessCommand
         ArgumentNullException.ThrowIfNull(stdout);
         ArgumentNullException.ThrowIfNull(stderr);
 
-        string? bundlePath = null;
-        int frames = DefaultFrames;
-        int level = 0;
-        bool json = false;
-        bool verbose = false;
-        string physics = "bepu";
-
-        for (int i = 1; i < args.Length; i++)
+        if (!PlayerArgs.TryParse(args, Usage, PlayerArgOptions.Press | PlayerArgOptions.Json, out PlayerArgs parsed, stderr))
         {
-            string arg = args[i];
-            switch (arg)
-            {
-                case "--json":
-                    json = true;
-                    break;
-                case "--verbose":
-                    verbose = true;
-                    break;
-                case "--physics" when i + 1 < args.Length && args[i + 1] is "bepu" or "kinematic":
-                    physics = args[++i];
-                    break;
-                case "--physics":
-                    stderr.WriteLine("Error: --physics needs a value: bepu or kinematic.");
-                    stderr.WriteLine($"Usage: {Usage}");
-                    return 1;
-                case "--frames" when i + 1 < args.Length && int.TryParse(args[i + 1], out frames) && frames >= 0:
-                    i++;
-                    break;
-                case "--level" when i + 1 < args.Length && int.TryParse(args[i + 1], out level) && level >= 0:
-                    i++;
-                    break;
-                case "--frames" or "--level":
-                    stderr.WriteLine($"Error: {arg} needs a non-negative integer value.");
-                    stderr.WriteLine($"Usage: {Usage}");
-                    return 1;
-                default:
-                    if (arg.StartsWith('-'))
-                    {
-                        stderr.WriteLine($"Error: unknown option '{arg}'.");
-                        stderr.WriteLine($"Usage: {Usage}");
-                        return 1;
-                    }
-
-                    if (bundlePath is not null)
-                    {
-                        stderr.WriteLine($"Error: unexpected argument '{arg}'.");
-                        stderr.WriteLine($"Usage: {Usage}");
-                        return 1;
-                    }
-
-                    bundlePath = arg;
-                    break;
-            }
-        }
-
-        if (bundlePath is null)
-        {
-            stderr.WriteLine("Error: run-headless requires a <bundle.unity3d> argument.");
-            stderr.WriteLine($"Usage: {Usage}");
             return 1;
         }
+
+        string bundlePath = parsed.BundlePath;
+        int frames = parsed.Frames ?? DefaultFrames;
+        int level = parsed.Level;
+        bool json = parsed.Json;
+        bool verbose = parsed.Verbose;
+        string physics = parsed.Physics;
+        List<ScriptedKeyPress> presses = parsed.KeyPresses;
+        PlayerArgs.WarnPressesPastFrames(presses, frames, stderr);
 
         if (!File.Exists(bundlePath))
         {
@@ -122,6 +74,7 @@ public static class RunHeadlessCommand
         var loop = new PlayerLoop(new PlayerOptions
         {
             Echo = verbose ? line => stdout.WriteLine($"  {line}") : null,
+            KeyPresses = presses,
         });
 
         try
