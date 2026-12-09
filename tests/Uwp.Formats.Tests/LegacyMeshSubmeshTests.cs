@@ -19,6 +19,8 @@ namespace Uwp.Formats.Tests;
 /// triangles sit in m_IndexBuffer as 16-bit triangle strips described by m_SubMeshes, and the loader ignored them,
 /// so the submesh had no indices and drew nothing.
 /// </summary>
+// The BOXGAME frustum test loads a level into the static object registry; serialize with the other headless-load classes.
+[Collection("PlayerLoop")]
 public class LegacyMeshSubmeshTests
 {
     private static TypeTreeObject Obj(string type, params (string Key, object? Value)[] fields)
@@ -199,6 +201,12 @@ public class LegacyMeshSubmeshTests
     public void BoxGame_Level1_player_skinned_mesh_has_triangles_inside_the_camera_frustum()
     {
         string path = TestBundles.Require(Bundle);
+        // Other tests in this collection leave their objects registered; start from an empty registry.
+        foreach (UE.Object o in UnityEngine.Internal.ObjectRegistry.Snapshot())
+        {
+            if (!o.m_IsDestroyed) UnityEngine.Internal.ObjectLifetime.DestroyNow(o);
+        }
+
         var loop = new PlayerLoop(new PlayerOptions
         {
             KeyPresses = new List<ScriptedKeyPress>
@@ -212,7 +220,7 @@ public class LegacyMeshSubmeshTests
 
         UE.SkinnedMeshRenderer? player = UnityEngine.Internal.ObjectRegistry
             .OfType<UE.SkinnedMeshRenderer>()
-            .FirstOrDefault(r => r.enabled && r.gameObject.activeInHierarchy && r.sharedMesh != null
+            .FirstOrDefault(r => !r.m_IsDestroyed && r.enabled && r.gameObject.activeInHierarchy && r.sharedMesh != null
                                  && r.sharedMesh.vertexCount == 487);
         Assert.NotNull(player);
 

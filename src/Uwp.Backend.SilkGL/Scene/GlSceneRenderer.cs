@@ -386,33 +386,70 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         float cameraDepth = shimView[8] * cx + shimView[9] * cy + shimView[10] * cz + shimView[11];
 
         int subCount = Math.Min(gpu.Submeshes.Length, Math.Max(1, mesh.subMeshCount));
-        for (int s = 0; s < subCount; s++)
+        int[] subsets = renderer is MeshRenderer meshRenderer ? meshRenderer.SubsetIndices : Array.Empty<int>();
+        foreach ((int s, int m) in PlanSubmeshes(subsets, subCount, mats.Length))
         {
             if (gpu.Submeshes[s].IndexCount == 0) continue;
-            Material? mat = mats.Length == 0 ? null : mats[Math.Min(s, mats.Length - 1)];
-
-            SceneShaderInfo info;
-            if (replacementShader != null)
-            {
-                if (!string.IsNullOrEmpty(replacementTag))
-                {
-                    if (mat == null || string.IsNullOrEmpty(mat.GetTag(replacementTag, false)))
-                        continue;
-                }
-                int queue = mat != null ? mat.renderQueue : 2000;
-                info = SceneShaderMap.Classify(replacementShader.shaderName, queue);
-            }
-            else
-            {
-                info = mat == null
-                    ? SceneShaderMap.Classify(null, 2000)
-                    : SceneShaderMap.Classify(mat.shader == null ? null : mat.shader.shaderName, mat.renderQueue);
-            }
-
-            DrawItem item = new DrawItem(gpu.Submeshes[s], mat, info, model, normal, cameraDepth, mirrored);
-            if (info.IsTransparent) transparent.Add(item);
-            else opaque.Add(item);
+            AddSubmesh(gpu, s, m < 0 ? null : mats[m], model, normal, cameraDepth, mirrored, replacementShader, replacementTag, opaque, transparent);
         }
+    }
+
+    /// <summary>
+    /// Which (submesh, material index) pairs a renderer draws. With a static-batch subset list (#188) entry i selects
+    /// submesh subsets[i] drawn with material i; out-of-range or repeated submeshes are dropped, so no submesh is drawn
+    /// twice by one renderer. Without a list every submesh s is drawn with material min(s, last). Material index is -1
+    /// when the renderer has no materials. Pure, so the planning is testable without GL.
+    /// </summary>
+    internal static List<(int Submesh, int Material)> PlanSubmeshes(int[] subsets, int subCount, int materialCount)
+    {
+        var plan = new List<(int Submesh, int Material)>();
+        if (subsets.Length > 0)
+        {
+            var drawn = new HashSet<int>();
+            for (int i = 0; i < subsets.Length; i++)
+            {
+                int s = subsets[i];
+                if (s < 0 || s >= subCount || !drawn.Add(s)) continue;
+                plan.Add((s, materialCount == 0 ? -1 : Math.Min(i, materialCount - 1)));
+            }
+
+            return plan;
+        }
+
+        for (int s = 0; s < subCount; s++)
+        {
+            plan.Add((s, materialCount == 0 ? -1 : Math.Min(s, materialCount - 1)));
+        }
+
+        return plan;
+    }
+
+    private static void AddSubmesh(GpuMesh gpu, int s, Material? mat, float[] model, float[] normal, float cameraDepth,
+                                   bool mirrored, Shader? replacementShader, string? replacementTag,
+                                   List<DrawItem> opaque, List<DrawItem> transparent)
+    {
+
+        SceneShaderInfo info;
+        if (replacementShader != null)
+        {
+            if (!string.IsNullOrEmpty(replacementTag))
+            {
+                if (mat == null || string.IsNullOrEmpty(mat.GetTag(replacementTag, false)))
+                    return;
+            }
+            int queue = mat != null ? mat.renderQueue : 2000;
+            info = SceneShaderMap.Classify(replacementShader.shaderName, queue);
+        }
+        else
+        {
+            info = mat == null
+                ? SceneShaderMap.Classify(null, 2000)
+                : SceneShaderMap.Classify(mat.shader == null ? null : mat.shader.shaderName, mat.renderQueue);
+        }
+
+        DrawItem item = new DrawItem(gpu.Submeshes[s], mat, info, model, normal, cameraDepth, mirrored);
+        if (info.IsTransparent) transparent.Add(item);
+        else opaque.Add(item);
     }
 
     internal static void CollectLights(out float[] lightPos, out float[] lightColor, out float[] lightSpotDir, out int count)

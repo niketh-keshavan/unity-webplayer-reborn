@@ -227,6 +227,14 @@ internal static class BuiltinComponentFactory
         {
             binder.Set(shim, member, TreeValues.Get(raw, rawName));
         }
+
+        if (shim is UE.MeshRenderer meshRenderer)
+        {
+            // Static batching: each material picks one submesh of the combined mesh (#188).
+            meshRenderer.SubsetIndices = TreeValues.Items(TreeValues.Get(raw, "m_SubsetIndices"))
+                .Select(v => TreeValues.Int(v, -1))
+                .ToArray();
+        }
     }
 
     private static Dictionary<int, Spec> Build()

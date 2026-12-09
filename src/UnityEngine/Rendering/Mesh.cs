@@ -541,6 +541,12 @@ namespace UnityEngine
 
     public partial class MeshRenderer : Renderer
     {
+        /// <summary>
+        /// Static-batch submesh selection (TypeTree m_SubsetIndices): entry i is the submesh of the (combined) mesh
+        /// drawn with material i. Empty when the renderer draws every submesh of its mesh.
+        /// </summary>
+        internal int[] SubsetIndices { get; set; } = Array.Empty<int>();
+
         internal override Mesh BoundsMesh()
         {
             MeshFilter filter = GetComponent<MeshFilter>();
