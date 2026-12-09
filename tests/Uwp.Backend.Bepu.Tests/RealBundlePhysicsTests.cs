@@ -1,6 +1,7 @@
 // Real-bundle smoke tests for the Bepu backend. Each runs the same path as `uwp run-headless` (in-process) and checks
 // that the Bepu backend is the installed one, that it mirrored scene objects, and that no exception was raised from
 // the physics phase. Skipped when testdata/ is absent.
+using System;
 using System.IO;
 using System.Text.Json;
 using Uwp.Cli;
@@ -20,13 +21,26 @@ namespace Uwp.Backend.Bepu.Tests
             string path = BundleFixtures.Require(RigidbodyBundle);
             var stdout = new StringWriter();
             var stderr = new StringWriter();
+            IPhysicsBackend previous = PhysicsRuntime.Backend;
 
-            int rc = RunHeadlessCommand.Run(new[] { "run-headless", path, "--frames", "120", "--json" }, stdout, stderr);
+            try
+            {
+                int rc = RunHeadlessCommand.Run(new[] { "run-headless", path, "--frames", "120", "--json" }, stdout, stderr);
 
-            Assert.Equal(0, rc);
-            var backend = Assert.IsType<BepuPhysicsBackend>(PhysicsRuntime.Backend);
-            Assert.True(backend.MirroredObjectCount > 0, "the scene's colliders and rigidbodies were not mirrored");
-            AssertNoPhysicsExceptions(stdout.ToString());
+                Assert.Equal(0, rc);
+                var backend = Assert.IsType<BepuPhysicsBackend>(PhysicsRuntime.Backend);
+                Assert.True(backend.MirroredObjectCount > 0, "the scene's colliders and rigidbodies were not mirrored");
+                // The simulation must actually have stepped and moved bodies, not just mirrored them.
+                Assert.True(backend.StepCount > 0, "the Bepu simulation never stepped");
+                Assert.True(backend.MovedBodyCount > 0, "no mirrored body ever moved");
+                AssertNoPhysicsExceptions(stdout.ToString());
+            }
+            finally
+            {
+                // RunHeadless leaves the backend it installed in place; restore so no mirror leaks past this test.
+                (PhysicsRuntime.Backend as IDisposable)?.Dispose();
+                PhysicsRuntime.Backend = previous;
+            }
         }
 
         [SkippableFact]

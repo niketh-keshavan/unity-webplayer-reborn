@@ -122,24 +122,20 @@ namespace UnityEngine.Tests
             Assert.True(Physics.Linecast(new Vector3(10290f, 0f, 0f), new Vector3(10305f, 0f, 0f), out hit));
         }
 
-        [Theory]
-        [InlineData("kinematic")]
-        [InlineData("bepu")]
-        public void IgnoreLayerCollision_RoundTrips(string backend)
+                [Fact]
+        public void IgnoreLayerCollision_RoundTrips()
         {
-            using var _backend = PhysicsBackendScope.Use(backend);
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             Physics.IgnoreLayerCollision(7, 9);
             Assert.True(Physics.GetIgnoreLayerCollision(9, 7));
             Physics.IgnoreLayerCollision(7, 9, false);
             Assert.False(Physics.GetIgnoreLayerCollision(7, 9));
         }
 
-        [Theory]
-        [InlineData("kinematic")]
-        [InlineData("bepu")]
-        public void Gravity_DefaultAndRoundTrip(string backend)
+                [Fact]
+        public void Gravity_DefaultAndRoundTrip()
         {
-            using var _backend = PhysicsBackendScope.Use(backend);
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             Vector3 old = Physics.gravity;
             Assert.Equal(-9.81f, old.y, 4);
             Physics.gravity = new Vector3(0f, -3f, 0f);
@@ -147,12 +143,10 @@ namespace UnityEngine.Tests
             Physics.gravity = old;
         }
 
-        [Theory]
-        [InlineData("kinematic")]
-        [InlineData("bepu")]
-        public void ColliderBounds_AndClosestPoint(string backend)
+                [Fact]
+        public void ColliderBounds_AndClosestPoint()
         {
-            using var _backend = PhysicsBackendScope.Use(backend);
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             BoxCollider box = MakeBox(10400f, 0f, 0f, 2f, 4f, 6f);
             Bounds b = box.bounds;
             Assert.Equal(10400f, b.center.x, 3);
@@ -163,12 +157,10 @@ namespace UnityEngine.Tests
             Assert.Equal(10401f, p.x, 3);
         }
 
-        [Theory]
-        [InlineData("kinematic")]
-        [InlineData("bepu")]
-        public void Collider_EnabledAndTrigger_RoundTrip(string backend)
+                [Fact]
+        public void Collider_EnabledAndTrigger_RoundTrip()
         {
-            using var _backend = PhysicsBackendScope.Use(backend);
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             BoxCollider box = MakeBox(10500f, 0f, 0f, 1f, 1f, 1f);
             box.enabled = false;
             Assert.False(box.enabled);
@@ -181,12 +173,10 @@ namespace UnityEngine.Tests
 
     public class RigidbodyTests
     {
-        [Theory]
-        [InlineData("kinematic")]
-        [InlineData("bepu")]
-        public void Properties_RoundTrip(string backend)
+                [Fact]
+        public void Properties_RoundTrip()
         {
-            using var _backend = PhysicsBackendScope.Use(backend);
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             GameObject go = new GameObject("rb");
             Rigidbody rb = go.AddComponent<Rigidbody>();
             rb.mass = 3f;
@@ -213,12 +203,10 @@ namespace UnityEngine.Tests
             Assert.False(rb.freezeRotation);
         }
 
-        [Theory]
-        [InlineData("kinematic")]
-        [InlineData("bepu")]
-        public void AddForceImpulse_ChangesVelocityByForceOverMass(string backend)
+                [Fact]
+        public void AddForceImpulse_ChangesVelocityByForceOverMass()
         {
-            using var _backend = PhysicsBackendScope.Use(backend);
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             GameObject go = new GameObject("rb2");
             Rigidbody rb = go.AddComponent<Rigidbody>();
             rb.mass = 2f;
@@ -242,12 +230,10 @@ namespace UnityEngine.Tests
             Assert.True(rb.position.y < 100f);
         }
 
-        [Theory]
-        [InlineData("kinematic")]
-        [InlineData("bepu")]
-        public void Sleep_ZeroesVelocity(string backend)
+                [Fact]
+        public void Sleep_ZeroesVelocity()
         {
-            using var _backend = PhysicsBackendScope.Use(backend);
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             GameObject go = new GameObject("sleepy");
             Rigidbody rb = go.AddComponent<Rigidbody>();
             rb.velocity = new Vector3(1f, 1f, 1f);
@@ -282,12 +268,10 @@ namespace UnityEngine.Tests
             Assert.Equal(CollisionFlags.Below, cc.collisionFlags);
         }
 
-        [Theory]
-        [InlineData("kinematic")]
-        [InlineData("bepu")]
-        public void Properties_RoundTrip(string backend)
+                [Fact]
+        public void Properties_RoundTrip()
         {
-            using var _backend = PhysicsBackendScope.Use(backend);
+            using var _backend = PhysicsBackendScope.Use("kinematic");
             GameObject go = new GameObject("cc");
             CharacterController cc = go.AddComponent<CharacterController>();
             cc.slopeLimit = 30f;

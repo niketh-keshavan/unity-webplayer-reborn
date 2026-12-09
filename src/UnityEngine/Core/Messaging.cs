@@ -209,7 +209,11 @@ namespace UnityEngine.Internal
             bool was = go.activeInHierarchy;
             go.m_ActiveSelf = value;
             bool now = go.activeInHierarchy;
-            if (was != now) Propagate(go, now);
+            if (was != now)
+            {
+                Propagate(go, now);
+                PhysicsRegistry.Touch(); // active state changes what physics mirrors include
+            }
         }
 
         /// <summary>Walks a subtree whose hierarchy-active state just changed.</summary>

@@ -43,6 +43,10 @@ namespace Uwp.Backend.Bepu
         private const float Eps = 1e-8f;
         private const float DefaultFriction = 0.6f;     // Unity's default PhysicMaterial friction
         private const float MaxRecoveryVelocity = 2f;
+        /// <summary>Contacts are only reported when the colliders actually touch or penetrate. Bepu's
+        /// speculative margin produces manifold points for pairs up to SpeculativeMargin apart; points
+        /// separated by more than this tolerance are not reported as contacts.</summary>
+        internal const float ContactDepthTolerance = 1e-3f;
         private static readonly SpringSettings Springs = new SpringSettings(30f, 1f);
         private const int VelocityIterations = 8;
         private const int SubstepCount = 1;
@@ -76,8 +80,13 @@ namespace Uwp.Backend.Bepu
             public NVec3[] TriNormals;
             /// <summary>Colliders in Bepu child order. Length 0 for a Rigidbody with no colliders (phantom).</summary>
             public Collider[] Owners = Array.Empty<Collider>();
-            /// <summary>Child origins in body space (dynamic: relative to the centre-of-mass origin).</summary>
+            /// <summary>Child shape origins in body space (dynamic: relative to the centre-of-mass origin).</summary>
             public NVec3[] ChildPositions = Array.Empty<NVec3>();
+            /// <summary>Child shape orientations in body space (frame rotation * collider rotation * capsule axis).</summary>
+            public NQuat[] ChildRotations = Array.Empty<NQuat>();
+            /// <summary>Per-child bounding radius around the child shape origin (exact for boxes, spheres and
+            /// capsules via the shape maths; used as the sweep hit and contact fallback for hulls and meshes).</summary>
+            public float[] ChildBoundRadii = Array.Empty<float>();
             public Rigidbody Rb;
             public Transform Frame;
             /// <summary>Body origin offset in frame space (dynamic compound centre, or hull centre for single shapes).</summary>
@@ -105,7 +114,26 @@ namespace Uwp.Backend.Bepu
         private readonly Dictionary<int, Entry> _statics = new Dictionary<int, Entry>();
         private readonly Dictionary<int, Entry> _bodies = new Dictionary<int, Entry>();
         private readonly List<PhysicsContact> _contacts = new List<PhysicsContact>();
+        private readonly List<Entry> _velocityDrivenKinematic = new List<Entry>();
+        // Reused sync scratch: the rescan is O(registry) and must not allocate per query or step.
+        private readonly List<Desired> _desiredList = new List<Desired>();
+        private readonly Stack<Desired> _desiredPool = new Stack<Desired>();
+        private readonly Dictionary<Rigidbody, List<Collider>> _rbOwners = new Dictionary<Rigidbody, List<Collider>>();
+        private readonly List<Rigidbody> _rbOrder = new List<Rigidbody>();
+        private readonly HashSet<object> _desiredKeys = new HashSet<object>();
+        private readonly List<object> _staleEntries = new List<object>();
+        private int _registryVersion;
         private bool _disposed;
+
+        /// <summary>Number of Step calls that ran the simulation (tests and diagnostics).</summary>
+        internal long StepCount { get; private set; }
+        /// <summary>Number of dynamic body poses that changed during a Step (tests and diagnostics).</summary>
+        internal long MovedBodyCount { get; private set; }
+        /// <summary>Number of full registry rescans performed (tests and diagnostics).</summary>
+        internal int RegistryScanCount { get; private set; }
+
+        /// <summary>True after Dispose (tests and diagnostics).</summary>
+        internal bool IsDisposed => _disposed;
 
         public BepuPhysicsBackend()
         {
@@ -147,18 +175,21 @@ namespace Uwp.Backend.Bepu
         public void Overlap(Vector3 center, float radius, int layerMask, Collider source, List<Collider> results)
         {
             Sync();
-            var ctx = new QueryContext { Backend = this, LayerMask = layerMask, Source = source, Origin = center, Direction = UVec3.zero, Colliders = results };
+            float r = Math.Max(radius, 1e-4f);
+            var ctx = new QueryContext { Backend = this, LayerMask = layerMask, Source = source, Origin = center, Direction = UVec3.zero, Radius = r, Colliders = results };
             // A zero-velocity sphere sweep reports every shape it starts inside as a hit at t = 0.
             var zero = new SweepHandler { Ctx = ctx, Scale = 0f, Overlap = true };
-            SweepShape(new BSphere(Math.Max(radius, 1e-4f)), N(center), NVec3.Zero, 1f, ref zero);
+            SweepShape(new BSphere(r), N(center), NVec3.Zero, 1f, ref zero);
         }
 
         public void Step(float dt)
         {
             if (dt <= 0f) return;
             Sync();
+            StepCount++;
 
             UVec3 gravity = Physics.gravity;
+            _velocityDrivenKinematic.Clear();
             foreach (Entry e in _entries.Values)
             {
                 if (!e.IsBody) continue;
@@ -167,6 +198,16 @@ namespace Uwp.Backend.Bepu
                     // Rigidbody owns the velocity between steps; the solver result is written back below.
                     e.Rb.PrepareSimulatedVelocity(dt, gravity);
                     BodyReferenceOf(e).Velocity = new BodyVelocity(N(e.Rb.velocity), N(e.Rb.angularVelocity));
+                }
+                else if (e.Rb != null && Near(BodyPoseFromTransform(e), e.LastPosition, e.LastOrientation)
+                         && (e.Rb.velocity != UVec3.zero || e.Rb.angularVelocity != UVec3.zero))
+                {
+                    // Unity 3.x/4.x integrates a kinematic Rigidbody's script-set velocity into the pose
+                    // when the script did not teleport it (moving platforms, kinematic projectiles). The
+                    // integrated pose is written back to the transform after the step; a script-set
+                    // position wins on the next step (the transform pose no longer matches).
+                    BodyReferenceOf(e).Velocity = new BodyVelocity(N(e.Rb.velocity), N(e.Rb.angularVelocity));
+                    _velocityDrivenKinematic.Add(e);
                 }
                 else
                 {
@@ -185,6 +226,11 @@ namespace Uwp.Backend.Bepu
                 BodyReference body = BodyReferenceOf(e);
                 RigidPose pose = body.Pose;
                 BodyVelocity vel = body.Velocity;
+                if ((pose.Position - e.LastPosition).LengthSquared() > PoseEpsilon * PoseEpsilon
+                    || Math.Abs(NQuat.Dot(pose.Orientation, e.LastOrientation)) < 1f - 1e-6f)
+                {
+                    MovedBodyCount++;
+                }
                 // Body origin = frame origin + frame rotation * centre offset (see BuildBody).
                 NVec3 framePos = pose.Position - Rotate(pose.Orientation, e.Offset);
                 e.Frame.position = U(framePos);
@@ -193,13 +239,24 @@ namespace Uwp.Backend.Bepu
                 e.LastPosition = pose.Position;
                 e.LastOrientation = pose.Orientation;
             }
+
+            foreach (Entry e in _velocityDrivenKinematic)
+            {
+                BodyReference body = BodyReferenceOf(e);
+                RigidPose pose = body.Pose;
+                NVec3 framePos = pose.Position - Rotate(pose.Orientation, e.Offset);
+                e.Frame.position = U(framePos);
+                e.Frame.rotation = U(pose.Orientation);
+                e.LastPosition = pose.Position;
+                e.LastOrientation = pose.Orientation;
+            }
         }
 
         // ---- IContactReporter ----------------------------------------------------------------
 
-        /// <summary>Clears contacts and fills them with the contact points of the last Step. Trigger pairs
-        /// report only penetrating points (depth > 0); other pairs report every manifold point, including
-        /// speculative ones (negative Separation).</summary>
+        /// <summary>Clears contacts and fills them with the contact points of the last Step. Only pairs
+        /// that actually touch or penetrate are reported (separation within ContactDepthTolerance), for
+        /// trigger and non-trigger pairs alike, so query-style consumers do not see speculative points.</summary>
         public void GetContacts(List<PhysicsContact> contacts)
         {
             contacts.Clear();
@@ -219,17 +276,31 @@ namespace Uwp.Backend.Bepu
         /// <summary>Brings the Bepu world in line with PhysicsRegistry and the transforms:
         /// adds new colliders/bodies, removes destroyed or disabled ones, rebuilds shapes when the shape
         /// description changes, and teleports statics and dynamic bodies whose transform moved.
-        /// Kinematic bodies are not teleported here; Step drives them so they keep pushing (see DriveKinematic).</summary>
+        /// Kinematic bodies are not teleported here; Step drives them so they keep pushing (see DriveKinematic).
+        /// The full rescan is skipped while PhysicsRegistry.Version is unchanged (nothing registered,
+        /// destroyed, enabled/disabled, activated/deactivated or reshaped since the last sync), so
+        /// query-heavy frames on an unchanged scene do not pay the O(registry) scan.</summary>
         internal void Sync()
         {
             PhysicsRegistry.PruneDestroyed();
-            var desired = BuildDesiredList();
-            var keys = new HashSet<object>();
-            foreach (Desired d in desired) keys.Add(d.Key);
-
-            foreach (object key in new List<object>(_entries.Keys))
+            if (_registryVersion == PhysicsRegistry.Version)
             {
-                if (!keys.Contains(key)) Remove(_entries[key]);
+                return; // nothing the mirror cares about changed; poses of statics/dynamics only move with a dirty version
+            }
+            RegistryScanCount++;
+
+            List<Desired> desired = BuildDesiredList();
+            _desiredKeys.Clear();
+            foreach (Desired d in desired) _desiredKeys.Add(d.Key);
+
+            _staleEntries.Clear();
+            foreach (object key in _entries.Keys)
+            {
+                if (!_desiredKeys.Contains(key)) _staleEntries.Add(key);
+            }
+            foreach (object key in _staleEntries)
+            {
+                Remove(_entries[key]);
             }
 
             foreach (Desired d in desired)
@@ -251,61 +322,69 @@ namespace Uwp.Backend.Bepu
                     Refresh(e);
                 }
             }
+
+            foreach (Desired d in desired) _desiredPool.Push(d);
+            _registryVersion = PhysicsRegistry.Version;
+        }
+
+        private Desired RentDesired(object key, Kind kind, Rigidbody rb, Transform frame, Collider[] owners)
+        {
+            Desired d = _desiredPool.Count > 0 ? _desiredPool.Pop() : new Desired();
+            d.Key = key;
+            d.Kind = kind;
+            d.Rb = rb;
+            d.Frame = frame;
+            d.Owners = owners;
+            _desiredList.Add(d);
+            return d;
         }
 
         private List<Desired> BuildDesiredList()
         {
-            var list = new List<Desired>();
-            var rbOwners = new Dictionary<Rigidbody, List<Collider>>();
-            var rbOrder = new List<Rigidbody>();
+            _desiredList.Clear();
+            _rbOwners.Clear();
+            _rbOrder.Clear();
 
-            foreach (Rigidbody rb in PhysicsRegistry.Rigidbodies.ToArray())
+            foreach (Rigidbody rb in PhysicsRegistry.Rigidbodies)
             {
-                if (!RigidbodyLive(rb) || rbOwners.ContainsKey(rb)) continue;
-                rbOwners[rb] = new List<Collider>();
-                rbOrder.Add(rb);
+                if (!RigidbodyLive(rb) || _rbOwners.ContainsKey(rb)) continue;
+                _rbOwners[rb] = new List<Collider>();
+                _rbOrder.Add(rb);
             }
 
-            foreach (Collider c in PhysicsRegistry.Colliders.ToArray())
+            foreach (Collider c in PhysicsRegistry.Colliders)
             {
                 if (!ColliderLive(c)) continue;
                 Rigidbody rb = c.attachedRigidbody;
                 bool nonConvexMesh = c is MeshCollider mc && !mc.convex;
-                if (rb != null && rbOwners.ContainsKey(rb))
+                if (rb != null && _rbOwners.ContainsKey(rb))
                 {
                     if (nonConvexMesh)
                     {
                         // Non-convex meshes cannot be compound children. They follow their transform as a kinematic body.
-                        list.Add(new Desired { Key = c, Kind = Kind.Kinematic, Owners = new Collider[] { c } });
+                        RentDesired(c, Kind.Kinematic, null, null, new Collider[] { c });
                     }
                     else
                     {
-                        rbOwners[rb].Add(c);
+                        _rbOwners[rb].Add(c);
                     }
                 }
                 else if (c is CharacterController)
                 {
-                    list.Add(new Desired { Key = c, Kind = Kind.Kinematic, Owners = new Collider[] { c } });
+                    RentDesired(c, Kind.Kinematic, null, null, new Collider[] { c });
                 }
                 else
                 {
-                    list.Add(new Desired { Key = c, Kind = Kind.Static, Owners = new Collider[] { c } });
+                    RentDesired(c, Kind.Static, null, null, new Collider[] { c });
                 }
             }
 
-            foreach (Rigidbody rb in rbOrder)
+            foreach (Rigidbody rb in _rbOrder)
             {
-                list.Add(new Desired
-                {
-                    Key = rb,
-                    Kind = rb.isKinematic ? Kind.Kinematic : Kind.Dynamic,
-                    Rb = rb,
-                    Frame = rb.transform,
-                    Owners = rbOwners[rb].ToArray(),
-                });
+                RentDesired(rb, rb.isKinematic ? Kind.Kinematic : Kind.Dynamic, rb, rb.transform, _rbOwners[rb].ToArray());
             }
 
-            return list;
+            return _desiredList;
         }
 
         private static bool RigidbodyLive(Rigidbody rb)
@@ -347,11 +426,14 @@ namespace Uwp.Backend.Bepu
                 if (d.Frame != null)
                 {
                     // Child pose relative to the body frame: a change here changes the compound layout.
+                    // Rotation is part of the layout too (a rotated child changes the compound shape).
                     NVec3 wp = N(c.transform.TransformPoint(UVec3.zero));
                     NQuat wr = N(c.transform.rotation);
                     NQuat fr = N(d.Frame.rotation);
                     NVec3 rel = Rotate(NQuat.Conjugate(fr), wp - N(d.Frame.position));
+                    NQuat relRot = NQuat.Conjugate(fr) * wr;
                     AddVector(ref h, rel);
+                    AddQuaternion(ref h, relRot);
                 }
             }
             return h.ToHashCode();
@@ -362,6 +444,14 @@ namespace Uwp.Backend.Bepu
             h.Add(Quantize(v.X));
             h.Add(Quantize(v.Y));
             h.Add(Quantize(v.Z));
+        }
+
+        private static void AddQuaternion(ref HashCode h, NQuat q)
+        {
+            h.Add(Quantize(q.X));
+            h.Add(Quantize(q.Y));
+            h.Add(Quantize(q.Z));
+            h.Add(Quantize(q.W));
         }
 
         private static int Quantize(float f) => (int)Math.Round(f * 1000f);
@@ -429,7 +519,9 @@ namespace Uwp.Backend.Bepu
 
             var builder = new BCompoundBuilder(_pool, _sim.Shapes, e.Owners.Length);
             float weight = mass / e.Owners.Length;
-            var childRel = new NVec3[e.Owners.Length];
+            var childPosePos = new NVec3[e.Owners.Length];
+            var childPoseRot = new NQuat[e.Owners.Length];
+            var childBound = new float[e.Owners.Length];
             for (int i = 0; i < e.Owners.Length; i++)
             {
                 Collider c = e.Owners[i];
@@ -437,11 +529,16 @@ namespace Uwp.Backend.Bepu
                 NVec3 wp = N(c.transform.TransformPoint(ToU(s.Center)));
                 NQuat wr = N(c.transform.rotation) * s.AxisRot;
                 NQuat invFr = NQuat.Conjugate(fr);
+                // relPos is the child shape origin in frame space: the shape is already centred on the
+                // collider's shape centre (s.Center for boxes/spheres/capsules, the hull centre for hulls).
                 NVec3 relPos = Rotate(invFr, wp - fp);
                 NQuat relRot = invFr * wr;
-                NVec3 relHull;
-                AddChild(ref builder, s, relPos, relRot, weight, out relHull);
-                childRel[i] = relPos;
+                RigidPose childPose;
+                NVec3 hullOffset;
+                AddChild(ref builder, s, relPos, relRot, weight, out childPose, out hullOffset);
+                childPosePos[i] = childPose.Position;
+                childPoseRot[i] = childPose.Orientation;
+                childBound[i] = BoundRadius(s, hullOffset);
             }
 
             BodyInertia bodyInertia;
@@ -462,8 +559,14 @@ namespace Uwp.Backend.Bepu
             e.Offset = dynamic ? center : NVec3.Zero;
             e.BaseMass = mass;
             e.BaseInertia = bodyInertia;
-            e.ChildPositions = new NVec3[childRel.Length];
-            for (int i = 0; i < childRel.Length; i++) e.ChildPositions[i] = childRel[i] - e.Offset;
+            e.ChildPositions = new NVec3[childPosePos.Length];
+            e.ChildRotations = new NQuat[childPoseRot.Length];
+            e.ChildBoundRadii = childBound;
+            for (int i = 0; i < childPosePos.Length; i++)
+            {
+                e.ChildPositions[i] = childPosePos[i] - e.Offset;
+                e.ChildRotations[i] = childPoseRot[i];
+            }
 
             RigidPose pose = new RigidPose(fp + Rotate(fr, e.Offset), fr);
             AddBody(e, pose, bodyInertia, N(rb.velocity), N(rb.angularVelocity));
@@ -690,7 +793,7 @@ namespace Uwp.Backend.Bepu
                 }
                 case ShapeKind.Mesh:
                 {
-                    BMeshShape mesh = BuildMesh(s, out triNormals);
+                    BMeshShape mesh = BuildMesh(s, out triNormals, out _);
                     return _sim.Shapes.Add(mesh);
                 }
                 default:
@@ -698,39 +801,69 @@ namespace Uwp.Backend.Bepu
             }
         }
 
-        private void AddChild(ref BCompoundBuilder builder, ShapeDesc s, NVec3 relPos, NQuat relRot, float weight, out NVec3 hullOffset)
+        /// <summary>Adds one compound child. relPos is the child shape origin in frame space (the collider's
+        /// shape centre is already baked into it) and relRot the shape orientation in frame space. Hull
+        /// shapes return their centre offset: Bepu's hull is centred on its own points, so the child shape
+        /// origin sits at hullOffset (in shape space) from the collider's shape centre.</summary>
+        private void AddChild(ref BCompoundBuilder builder, ShapeDesc s, NVec3 relPos, NQuat relRot, float weight,
+                              out RigidPose childPose, out NVec3 hullOffset)
         {
             hullOffset = NVec3.Zero;
-            RigidPose pose;
             switch (s.Kind)
             {
                 case ShapeKind.Sphere:
                 {
                     var shape = new BSphere(Math.Max(s.Dims.X, 1e-4f));
-                    pose = new RigidPose(relPos + Rotate(relRot, s.Center), relRot);
-                    builder.Add(shape, pose, weight);
+                    childPose = new RigidPose(relPos, relRot);
+                    builder.Add(shape, childPose, weight);
                     break;
                 }
                 case ShapeKind.Capsule:
                 {
                     var shape = new BCapsule(Math.Max(s.Dims.X, 1e-4f), Math.Max(s.Dims.Y, 0f));
-                    pose = new RigidPose(relPos + Rotate(relRot, s.Center), relRot);
-                    builder.Add(shape, pose, weight);
+                    childPose = new RigidPose(relPos, relRot);
+                    builder.Add(shape, childPose, weight);
                     break;
                 }
                 case ShapeKind.Hull:
                 {
                     BHull hull = BuildHull(s, out hullOffset);
-                    pose = new RigidPose(relPos + Rotate(relRot, s.Center + hullOffset), relRot);
-                    builder.Add(hull, pose, weight);
+                    childPose = new RigidPose(relPos + Rotate(relRot, hullOffset), relRot);
+                    builder.Add(hull, childPose, weight);
                     break;
                 }
                 default:
                 {
                     var shape = new BBox(Math.Max(s.Dims.X, 1e-4f), Math.Max(s.Dims.Y, 1e-4f), Math.Max(s.Dims.Z, 1e-4f));
-                    pose = new RigidPose(relPos + Rotate(relRot, s.Center), relRot);
-                    builder.Add(shape, pose, weight);
+                    childPose = new RigidPose(relPos, relRot);
+                    builder.Add(shape, childPose, weight);
                     break;
+                }
+            }
+        }
+
+        /// <summary>Bounding radius of a child shape around its origin. Used to attribute sweep hits and
+        /// contact points to a child collider when no exact shape test is used (hulls, meshes).</summary>
+        private static float BoundRadius(ShapeDesc s, NVec3 hullOffset)
+        {
+            switch (s.Kind)
+            {
+                case ShapeKind.Sphere:
+                    return Math.Max(s.Dims.X, 1e-4f);
+                case ShapeKind.Capsule:
+                    return Math.Max(s.Dims.Y, 0f) * 0.5f + Math.Max(s.Dims.X, 1e-4f);
+                case ShapeKind.Box:
+                    return s.Dims.Length() * 0.5f;
+                default:
+                {
+                    float r = 0f;
+                    Vector3[] verts = s.Mesh != null ? s.Mesh.vertices : Array.Empty<Vector3>();
+                    for (int i = 0; i < verts.Length; i++)
+                    {
+                        NVec3 p = N(UVec3.Scale(verts[i], U(s.Scale))) - hullOffset;
+                        r = Math.Max(r, p.Length());
+                    }
+                    return r;
                 }
             }
         }
@@ -748,7 +881,7 @@ namespace Uwp.Backend.Bepu
             return hull;
         }
 
-        private BMeshShape BuildMesh(ShapeDesc s, out NVec3[] triNormals)
+        private BMeshShape BuildMesh(ShapeDesc s, out NVec3[] triNormals, out int poolTakenLength)
         {
             UVec3[] verts = s.Mesh.vertices;
             var triList = new List<int>();
@@ -757,10 +890,19 @@ namespace Uwp.Backend.Bepu
                 int[] tris = s.Mesh.GetTriangles(sm);
                 if (tris != null) triList.AddRange(tris);
             }
-            int count = triList.Count / 3;
+            // First pass: count the triangles with in-range indices. The mesh shape returns the buffer it
+            // was given to the pool by size class, so the take must be the exact number of stored triangles.
+            int valid = 0;
+            for (int i = 0; i + 2 < triList.Count; i += 3)
+            {
+                if ((uint)triList[i] < (uint)verts.Length && (uint)triList[i + 1] < (uint)verts.Length
+                    && (uint)triList[i + 2] < (uint)verts.Length) valid++;
+            }
+            int take = Math.Max(valid * 2, 2);
+            poolTakenLength = take;
             Buffer<BTriangle> buffer;
-            _pool.Take(Math.Max(count * 2, 2), out buffer);
-            var normals = new List<NVec3>(count);
+            _pool.Take(take, out buffer);
+            var normals = new List<NVec3>(valid + 1);
             int used = 0;
             for (int i = 0; i + 2 < triList.Count; i += 3)
             {
@@ -787,8 +929,19 @@ namespace Uwp.Backend.Bepu
                 normals.Add(NVec3.Zero);
             }
             triNormals = normals.ToArray();
-            Buffer<BTriangle> sliced = buffer.Slice(0, Math.Max(used * 2, 2));
-            return new BMeshShape(sliced, s.Scale, _pool);
+            // The mesh shape owns the buffer handed to it and returns it to the pool by size class, so the
+            // slice given to it must be exactly what was taken.
+            return new BMeshShape(buffer, s.Scale, _pool);
+        }
+
+        /// <summary>Test hook: builds a mesh shape for a raw UnityEngine.Mesh and returns the exact length
+        /// taken from the BufferPool (exposes the skipped-triangle slice discipline to tests).</summary>
+        internal int MeshPoolTakeLengthForTest(UnityEngine.Mesh mesh)
+        {
+            var s = new ShapeDesc { Kind = ShapeKind.Mesh, Mesh = mesh, Scale = NVec3.One };
+            BMeshShape shape = BuildMesh(s, out _, out int taken);
+            _sim.Shapes.RecursivelyRemoveAndDispose(_sim.Shapes.Add(shape), _pool);
+            return taken;
         }
 
         /// <summary>World pose of a collider's shape origin. Statics and standalone bodies use this directly.</summary>
@@ -808,6 +961,7 @@ namespace Uwp.Backend.Bepu
             public Collider Source;
             public Vector3 Origin;
             public Vector3 Direction;
+            public float Radius;
             public List<RaycastHit> Hits;
             public List<Collider> Colliders;
         }
@@ -865,20 +1019,22 @@ namespace Uwp.Backend.Bepu
 
             public void OnHit(ref float maximumT, float t, in NVec3 hitLocation, in NVec3 hitNormal, BCollidableRef collidable)
             {
-                Collider owner = Ctx.Backend.OwnerOf(collidable, 0);
+                // ISweepHitHandler carries no child index, so attribute the hit to the compound child
+                // whose shape is nearest the reported hit location (single-collider bodies resolve directly).
+                Collider owner = Ctx.Backend.ChildAt(collidable, hitLocation);
                 if (owner == null || Overlap) return;
                 AddHit(Ctx, owner, t * Scale, U(hitLocation), U(hitNormal));
             }
 
             public void OnHitAtZeroT(ref float maximumT, BCollidableRef collidable)
             {
-                Collider owner = Ctx.Backend.OwnerOf(collidable, 0);
-                if (owner == null) return;
                 if (Overlap)
                 {
-                    if (Ctx.Colliders != null && !Ctx.Colliders.Contains(owner)) Ctx.Colliders.Add(owner);
+                    Ctx.Backend.CollectOverlappingChildren(collidable, Ctx);
                     return;
                 }
+                Collider owner = Ctx.Backend.ChildAt(collidable, N(Ctx.Origin));
+                if (owner == null) return;
                 AddHit(Ctx, owner, 0f, Ctx.Origin, -Ctx.Direction);
             }
         }
@@ -926,13 +1082,134 @@ namespace Uwp.Backend.Bepu
             _sim.Sweep(capsule, pose, velocity, 1f, _pool, ref handler);
         }
 
-        /// <summary>Lookup from a Bepu collidable to the owning collider, or null for phantoms and unknown handles.</summary>
+        /// <summary>Lookup from a Bepu collidable to the owning collider, or null for phantoms and unknown handles.
+        /// For compound bodies the child index selects the child collider; for single-collider bodies it is 0.</summary>
         internal Collider OwnerOf(BCollidableRef c, int childIndex)
         {
             Entry e = EntryOf(c);
             if (e == null || e.Owners.Length == 0) return null;
             int i = e.Owners.Length == 1 ? 0 : Math.Clamp(childIndex, 0, e.Owners.Length - 1);
             return e.Owners[i];
+        }
+
+        /// <summary>Resolves the child collider nearest a world point (the hit location of a sweep, or a contact
+        /// point). Single-collider bodies and statics resolve directly; compounds use the child's world shape.</summary>
+        internal Collider ChildAt(BCollidableRef c, NVec3 worldPoint)
+        {
+            Entry e = EntryOf(c);
+            if (e == null || e.Owners.Length == 0) return null;
+            if (e.Owners.Length == 1) return e.Owners[0];
+            BodyReference body = BodyReferenceOf(e);
+            RigidPose bodyPose = body.Pose;
+            Collider best = e.Owners[0];
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < e.Owners.Length; i++)
+            {
+                RigidPose childPose = ChildWorldPose(e, i, bodyPose);
+                float d = SurfaceDistance(e.Owners[i], childPose, worldPoint, e.ChildBoundRadii[i]);
+                if (d < bestDistance)
+                {
+                    bestDistance = d;
+                    best = e.Owners[i];
+                }
+            }
+            return best;
+        }
+
+        /// <summary>Fills an OverlapSphere result for one collidable: compounds report each child collider
+        /// that overlaps the query sphere (with the per-child query filters applied), not just the first owner.</summary>
+        private void CollectOverlappingChildren(BCollidableRef c, QueryContext ctx)
+        {
+            Entry e = EntryOf(c);
+            if (e == null || e.Owners.Length == 0) return;
+            if (e.Owners.Length == 1)
+            {
+                AddOverlapResult(ctx, e.Owners[0]);
+                return;
+            }
+            RigidPose bodyPose = BodyReferenceOf(e).Pose;
+            NVec3 center = N(ctx.Origin);
+            for (int i = 0; i < e.Owners.Length; i++)
+            {
+                if (!AllowQuery(c, i, ctx.LayerMask, ctx.Source)) continue;
+                RigidPose childPose = ChildWorldPose(e, i, bodyPose);
+                if (OutsideDistance(e.Owners[i], childPose, center, e.ChildBoundRadii[i]) < ctx.Radius)
+                {
+                    AddOverlapResult(ctx, e.Owners[i]);
+                }
+            }
+        }
+
+        private static void AddOverlapResult(QueryContext ctx, Collider owner)
+        {
+            if (ctx.Colliders == null) return;
+            if (!ctx.Colliders.Contains(owner)) ctx.Colliders.Add(owner);
+        }
+
+        private static RigidPose ChildWorldPose(Entry e, int i, RigidPose bodyPose)
+        {
+            return new RigidPose(
+                bodyPose.Position + Rotate(bodyPose.Orientation, e.ChildPositions[i]),
+                bodyPose.Orientation * e.ChildRotations[i]);
+        }
+
+        /// <summary>Signed distance from a point to a child shape's surface: negative when inside. Hulls and
+        /// meshes fall back to their bounding radius around the shape origin.</summary>
+        private static float SurfaceDistance(Collider c, RigidPose pose, NVec3 point, float boundRadius)
+        {
+            ShapeDesc s = Describe(c);
+            switch (s.Kind)
+            {
+                case ShapeKind.Sphere:
+                    return (point - pose.Position).Length() - Math.Max(s.Dims.X, 1e-4f);
+                case ShapeKind.Capsule:
+                    return DistanceToSegment(point, pose, s.Dims) - Math.Max(s.Dims.X, 1e-4f);
+                case ShapeKind.Box:
+                {
+                    NVec3 local = Rotate(NQuat.Conjugate(pose.Orientation), point - pose.Position);
+                    float dx = Math.Abs(local.X) - Math.Max(s.Dims.X * 0.5f, 1e-4f);
+                    float dy = Math.Abs(local.Y) - Math.Max(s.Dims.Y * 0.5f, 1e-4f);
+                    float dz = Math.Abs(local.Z) - Math.Max(s.Dims.Z * 0.5f, 1e-4f);
+                    float outside = NVec3.Max(new NVec3(dx, dy, dz), NVec3.Zero).Length();
+                    return outside > 0f ? outside : Math.Max(Math.Max(dx, dy), dz);
+                }
+                default:
+                    return (point - pose.Position).Length() - boundRadius;
+            }
+        }
+
+        /// <summary>Distance from a point to a child shape's surface, clamped to zero when inside.</summary>
+        private static float OutsideDistance(Collider c, RigidPose pose, NVec3 point, float boundRadius)
+        {
+            ShapeDesc s = Describe(c);
+            switch (s.Kind)
+            {
+                case ShapeKind.Sphere:
+                    return Math.Max(0f, (point - pose.Position).Length() - Math.Max(s.Dims.X, 1e-4f));
+                case ShapeKind.Capsule:
+                    return Math.Max(0f, DistanceToSegment(point, pose, s.Dims) - Math.Max(s.Dims.X, 1e-4f));
+                case ShapeKind.Box:
+                {
+                    NVec3 local = Rotate(NQuat.Conjugate(pose.Orientation), point - pose.Position);
+                    float dx = Math.Abs(local.X) - Math.Max(s.Dims.X * 0.5f, 1e-4f);
+                    float dy = Math.Abs(local.Y) - Math.Max(s.Dims.Y * 0.5f, 1e-4f);
+                    float dz = Math.Abs(local.Z) - Math.Max(s.Dims.Z * 0.5f, 1e-4f);
+                    return NVec3.Max(new NVec3(dx, dy, dz), NVec3.Zero).Length();
+                }
+                default:
+                    return Math.Max(0f, (point - pose.Position).Length() - boundRadius);
+            }
+        }
+
+        private static float DistanceToSegment(NVec3 p, RigidPose pose, NVec3 dims)
+        {
+            NVec3 axis = Rotate(pose.Orientation, new NVec3(0f, 1f, 0f));
+            float half = Math.Max(dims.Y, 0f) * 0.5f;
+            NVec3 a = pose.Position - axis * half;
+            NVec3 pa = p - a;
+            NVec3 ba = axis * (half * 2f);
+            float t = Math.Clamp(NVec3.Dot(pa, ba) / Math.Max(ba.LengthSquared(), 1e-12f), 0f, 1f);
+            return (pa - ba * t).Length();
         }
 
         internal NVec3[] TriNormalsOf(BCollidableRef c)
@@ -980,15 +1257,39 @@ namespace Uwp.Backend.Bepu
 
         // ---- contacts --------------------------------------------------------------------------
 
-        /// <summary>Narrowphase pair filter. Pairs need at least one dynamic body (Unity sends no collision
-        /// messages for static/kinematic pairs), trigger-trigger pairs are skipped, and ignored pairs are dropped.</summary>
+        /// <summary>Owns a static/static pair check, phantom bodies and the pair filters for pairs that
+        /// involve no compound (Bepu runs no child-level callback for those). Compound pairs pass here and
+        /// are filtered per child pair in AllowPair below.</summary>
+        internal bool AllowPair(BCollidableRef a, BCollidableRef b)
+        {
+            Entry ea = EntryOf(a), eb = EntryOf(b);
+            if (ea == null || eb == null) return false;
+            if (ea.Owners.Length == 0 || eb.Owners.Length == 0) return false; // phantoms never collide
+            if (ea.Kind == Kind.Static && eb.Kind == Kind.Static) return false; // Bepu never generates these anyway
+            if (ea.Owners.Length == 1 && eb.Owners.Length == 1)
+            {
+                // Without a compound on either side, no child-level filter runs: apply the pair filters here.
+                return PairAllowed(ea, eb, ea.Owners[0], eb.Owners[0]);
+            }
+            return true;
+        }
+
+        /// <summary>Narrowphase child-pair filter: drops trigger-trigger pairs and pairs Unity would not
+        /// collide (static/kinematic pairs without a trigger), plus Physics.IgnoreCollision and layer ignores.</summary>
         internal bool AllowPair(BCollidableRef a, BCollidableRef b, int childA, int childB)
         {
             Collider oa = OwnerOf(a, childA);
             Collider ob = OwnerOf(b, childB);
             if (oa == null || ob == null || oa == ob) return false;
-            Entry ea = EntryOf(a), eb = EntryOf(b);
-            if (ea.Kind != Kind.Dynamic && eb.Kind != Kind.Dynamic) return false;
+            return PairAllowed(EntryOf(a), EntryOf(b), oa, ob);
+        }
+
+        private static bool PairAllowed(Entry ea, Entry eb, Collider oa, Collider ob)
+        {
+            // Unity 3.x/4.x sends no collision messages for static/kinematic pairs, but does send trigger
+            // messages for kinematic+trigger and kinematic+kinematic trigger pairs, so those still report.
+            bool trigger = oa.isTrigger || ob.isTrigger;
+            if (ea.Kind != Kind.Dynamic && eb.Kind != Kind.Dynamic && !trigger) return false;
             if (oa.isTrigger && ob.isTrigger) return false;
             int la = oa.gameObject != null ? oa.gameObject.layer : 0;
             int lb = ob.gameObject != null ? ob.gameObject.layer : 0;
@@ -997,40 +1298,83 @@ namespace Uwp.Backend.Bepu
             return true;
         }
 
-        /// <summary>Records a manifold's contacts (once per step) and sets the pair's material. Triggers return false
-        /// from here, so the solver never applies a constraint: they report overlaps without any response.</summary>
-        internal bool ConfigureManifold<TManifold>(CollidablePair pair, int childA, int childB, ref TManifold manifold,
-                                                   out PairMaterialProperties material)
-            where TManifold : unmanaged, IContactManifold<TManifold>
+        /// <summary>Child-level manifold (compound pairs): sets the pair's material and returns whether the
+        /// child pair should join the pair-level reduction. Trigger children return false (no solver
+        /// constraint) and record their contacts here, because the pair-level callback never sees them.
+        /// Non-trigger children record nothing; their contacts are recorded once at pair level.</summary>
+        internal bool ConfigureManifold(CollidablePair pair, int childA, int childB, ref ConvexContactManifold manifold,
+                                        out PairMaterialProperties material)
         {
             Collider oa = OwnerOf(pair.A, childA);
             Collider ob = OwnerOf(pair.B, childB);
-            float fa = oa != null && oa.sharedMaterial != null ? oa.sharedMaterial.dynamicFriction : DefaultFriction;
-            float fb = ob != null && ob.sharedMaterial != null ? ob.sharedMaterial.dynamicFriction : DefaultFriction;
-            // Unity's default combine mode is Average.
-            material = new PairMaterialProperties((fa + fb) * 0.5f, MaxRecoveryVelocity, Springs);
+            material = PairMaterial(oa, ob);
             if (oa == null || ob == null) return false;
+            if (!oa.isTrigger && !ob.isTrigger) return true;
 
-            bool trigger = oa.isTrigger || ob.isTrigger;
-            NVec3 originA = OriginOf(pair.A, childA);
+            // Trigger child pair: offsets are relative to the child shape pose here.
+            NVec3 originA = ChildShapeOriginOf(pair.A, childA);
             for (int i = 0; i < manifold.Count; i++)
             {
                 manifold.GetContact(i, out NVec3 offset, out NVec3 normal, out float depth, out int featureId);
-                if (trigger && depth <= 0f) continue;
-                // Bepu's manifold normal already points from B towards A (verified by Contacts_NormalPointsFromBTowardsA).
-                _contacts.Add(new PhysicsContact
-                {
-                    A = oa,
-                    B = ob,
-                    Point = U(originA + offset),
-                    Normal = U(normal),
-                    Separation = -depth,
-                });
+                if (depth < -ContactDepthTolerance) continue; // speculative: not actually touching
+                RecordContact(oa, ob, originA + offset, normal, depth);
             }
-            return !trigger;
+            return false;
         }
 
-        private NVec3 OriginOf(BCollidableRef c, int childIndex)
+        /// <summary>Pair-level manifold: sets the pair's material and records the manifold's contacts once.
+        /// Bepu defines the pair-level offsets relative to the collidable's pose position (its nonconvex
+        /// reduction moves compound child offsets into parent space before this callback), so the contact
+        /// origin is the pose position without any child offset. Each contact is attributed to the child
+        /// collider nearest its point.</summary>
+        internal bool ConfigureManifoldPair<TManifold>(CollidablePair pair, ref TManifold manifold,
+                                                       out PairMaterialProperties material)
+            where TManifold : unmanaged, IContactManifold<TManifold>
+        {
+            Collider oa = OwnerOf(pair.A, 0);
+            Collider ob = OwnerOf(pair.B, 0);
+            material = PairMaterial(oa, ob);
+            if (oa == null || ob == null) return false;
+
+            NVec3 originA = PosePositionOf(pair.A);
+            bool anyTrigger = false;
+            for (int i = 0; i < manifold.Count; i++)
+            {
+                manifold.GetContact(i, out NVec3 offset, out NVec3 normal, out float depth, out int featureId);
+                if (depth < -ContactDepthTolerance) continue; // speculative: not actually touching
+                NVec3 point = originA + offset;
+                Collider ca = ChildAt(pair.A, point) ?? oa;
+                Collider cb = ChildAt(pair.B, point) ?? ob;
+                if (ca.isTrigger || cb.isTrigger) anyTrigger = true;
+                RecordContact(ca, cb, point, normal, depth);
+            }
+            return !anyTrigger;
+        }
+
+        private void RecordContact(Collider a, Collider b, NVec3 point, NVec3 normal, float depth)
+        {
+            // Bepu's manifold normal already points from B towards A (verified by Contacts_NormalPointsFromBTowardsA).
+            _contacts.Add(new PhysicsContact
+            {
+                A = a,
+                B = b,
+                Point = U(point),
+                Normal = U(normal),
+                Separation = -depth,
+            });
+        }
+
+        private static PairMaterialProperties PairMaterial(Collider oa, Collider ob)
+        {
+            float fa = oa != null && oa.sharedMaterial != null ? oa.sharedMaterial.dynamicFriction : DefaultFriction;
+            float fb = ob != null && ob.sharedMaterial != null ? ob.sharedMaterial.dynamicFriction : DefaultFriction;
+            // Unity's default combine mode is Average.
+            return new PairMaterialProperties((fa + fb) * 0.5f, MaxRecoveryVelocity, Springs);
+        }
+
+        /// <summary>World pose of a compound child's shape origin: body pose + the child's body-space pose.
+        /// Child-level manifold offsets are relative to the child shape pose, so this is their origin.</summary>
+        private NVec3 ChildShapeOriginOf(BCollidableRef c, int childIndex)
         {
             Entry e = EntryOf(c);
             if (e == null) return NVec3.Zero;
@@ -1042,6 +1386,18 @@ namespace Uwp.Backend.Bepu
             int i = e.ChildPositions.Length == 0 ? -1 : Math.Clamp(childIndex, 0, e.ChildPositions.Length - 1);
             NVec3 local = i >= 0 ? e.ChildPositions[i] : NVec3.Zero;
             return pose.Position + Rotate(pose.Orientation, local);
+        }
+
+        /// <summary>Position of a collidable's pose: static pose for statics, body pose for bodies.</summary>
+        private NVec3 PosePositionOf(BCollidableRef c)
+        {
+            Entry e = EntryOf(c);
+            if (e == null) return NVec3.Zero;
+            if (c.Mobility == CollidableMobility.Static)
+            {
+                return _sim.Statics[c.StaticHandle].Pose.Position;
+            }
+            return BodyReferenceOf(e).Pose.Position;
         }
 
         // ---- helpers ---------------------------------------------------------------------------

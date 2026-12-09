@@ -19,7 +19,7 @@ namespace Uwp.Backend.Bepu
 
         public bool AllowContactGeneration(int workerIndex, CollidableReference a, CollidableReference b, ref float speculativeMargin)
         {
-            return Backend.AllowPair(a, b, 0, 0);
+            return Backend.AllowPair(a, b);
         }
 
         public bool AllowContactGeneration(int workerIndex, CollidablePair pair, int childIndexA, int childIndexB)
@@ -31,7 +31,10 @@ namespace Uwp.Backend.Bepu
                                                         out PairMaterialProperties pairMaterial)
             where TManifold : unmanaged, IContactManifold<TManifold>
         {
-            return Backend.ConfigureManifold(pair, 0, 0, ref manifold, out pairMaterial);
+            // Pair-level manifold: offsets are relative to the collidable's pose (Bepu's nonconvex reduction
+            // moves compound child offsets into parent space before this callback). Contacts are recorded once
+            // here, attributed to the child collider nearest each contact point.
+            return Backend.ConfigureManifoldPair(pair, ref manifold, out pairMaterial);
         }
 
         public bool ConfigureContactManifold(int workerIndex, CollidablePair pair, int childIndexA, int childIndexB,

@@ -31,7 +31,13 @@ namespace UnityEngine
         public float mass
         {
             get { return _mass; }
-            set { _mass = value > 0f ? value : 0.00001f; }
+            set
+            {
+                float m = value > 0f ? value : 0.00001f;
+                if (m == _mass) return;
+                _mass = m;
+                PhysicsRegistry.Touch(); // mirrors update inertia
+            }
         }
 
         public float drag
@@ -55,7 +61,15 @@ namespace UnityEngine
         public bool isKinematic
         {
             get { return _isKinematic; }
-            set { _isKinematic = value; if (value) _velocity = Vector3.zero; }
+            set
+            {
+                if (_isKinematic != value)
+                {
+                    _isKinematic = value;
+                    if (value) _velocity = Vector3.zero;
+                    PhysicsRegistry.Touch(); // mirrors rebuild: body <-> static/kinematic kind changes
+                }
+            }
         }
 
         public bool freezeRotation
@@ -63,15 +77,24 @@ namespace UnityEngine
             get { return (_constraints & RigidbodyConstraints.FreezeRotation) == RigidbodyConstraints.FreezeRotation; }
             set
             {
-                if (value) _constraints |= RigidbodyConstraints.FreezeRotation;
-                else _constraints &= ~RigidbodyConstraints.FreezeRotation;
+                RigidbodyConstraints updated = value
+                    ? _constraints | RigidbodyConstraints.FreezeRotation
+                    : _constraints & ~RigidbodyConstraints.FreezeRotation;
+                if (_constraints == updated) return;
+                _constraints = updated;
+                PhysicsRegistry.Touch();
             }
         }
 
         public RigidbodyConstraints constraints
         {
             get { return _constraints; }
-            set { _constraints = value; }
+            set
+            {
+                if (_constraints == value) return;
+                _constraints = value;
+                PhysicsRegistry.Touch(); // mirrors update frozen axes
+            }
         }
 
         public Vector3 velocity
