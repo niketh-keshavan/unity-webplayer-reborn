@@ -22,7 +22,8 @@ namespace Uwp.Formats.Tests;
 /// <item>Start a level: with <c>topMenu</c> false, pressing "Jump"/"Enter" again selects the level and sets
 /// <c>masterScript.playing</c> to true (<c>LevelManagerScript.FixedUpdate</c>, tail of the method).</item>
 /// <item>Restart: "Escape" in <c>MasterScript.FixedUpdate</c> sets <c>playing</c> to false and
-/// <c>PlayerScript.dying</c> to true, which returns to level select. The level itself is not reloaded.</item>
+/// <c>PlayerScript.dying</c> to true, and leaves <c>topMenu</c> false. The restart therefore lands on level 1's
+/// level select, not on the title screen. The level itself is not reloaded.</item>
 /// </list>
 /// The test drives those inputs through <see cref="ScriptedKeys"/>, one held set per frame.
 /// </para>
@@ -34,6 +35,7 @@ public class BoxgameSmokeTests
     private const int MaxSplashFrames = 1200;
     private const int PressFrames = 6;
     private const int GameplayFrames = 300;
+    private const int MaxEscapeFrames = 120;
 
     /// <summary>Input source the test edits between Steps; keys listed in <see cref="Held"/> are held for the frame.</summary>
     private sealed class ScriptedKeys : IInputSource
@@ -63,22 +65,55 @@ public class BoxgameSmokeTests
             _keys = keys;
         }
 
-        public PlayerLoop Loop => _loop;
+        /// <summary>Frames this driver has stepped, summed over every Run call. Must equal the loop's FramesCompleted.</summary>
+        public int Stepped { get; private set; }
+
+        private void Run(int frames)
+        {
+            Stepped += _loop.Run(frames);
+        }
 
         /// <summary>Holds <paramref name="key"/> for <paramref name="frames"/> frames, then releases it for the same count.</summary>
         public void Press(KeyCode key, int frames)
         {
             _keys.Held.Clear();
             _keys.Held.Add(key);
-            _loop.Run(frames);
+            Run(frames);
             _keys.Held.Clear();
-            _loop.Run(frames);
+            Run(frames);
+        }
+
+        /// <summary>
+        /// Holds <paramref name="key"/>, stepping one frame at a time, until <paramref name="done"/> returns true
+        /// or <paramref name="max"/> frames pass, then releases it. <paramref name="done"/> is checked after each
+        /// frame, so callers read state on the frame that satisfied it.
+        /// </summary>
+        public bool HoldUntil(KeyCode key, Func<bool> done, int max)
+        {
+            _keys.Held.Clear();
+            _keys.Held.Add(key);
+            try
+            {
+                for (int i = 0; i < max; i++)
+                {
+                    int n = _loop.Run(1);
+                    Stepped += n;
+                    if (done()) return true;
+                    if (n == 0) return false;
+                }
+
+                return done();
+            }
+            finally
+            {
+                _keys.Held.Clear();
+            }
         }
 
         public void Idle(int frames)
         {
             _keys.Held.Clear();
-            _loop.Run(frames);
+            Run(frames);
         }
 
         /// <summary>Steps until <paramref name="done"/> returns true or <paramref name="max"/> frames pass.</summary>
@@ -88,23 +123,28 @@ public class BoxgameSmokeTests
             for (int i = 0; i < max; i++)
             {
                 if (done()) return true;
-                if (_loop.Run(1) == 0) return false;
+                int n = _loop.Run(1);
+                Stepped += n;
+                if (n == 0) return false;
             }
 
             return done();
         }
     }
 
-    /// <summary>The live MasterScript instance, or null while none is active.</summary>
-    private static UE.MonoBehaviour? Master() =>
+    /// <summary>The live instance of the named game behaviour, or null while none is active.</summary>
+    private static UE.MonoBehaviour? Live(string typeName) =>
         UE.Object.FindObjectsOfType<UE.MonoBehaviour>()
-            .FirstOrDefault(b => !b.m_IsDestroyed && b.GetType().Name == "MasterScript");
+            .FirstOrDefault(b => !b.m_IsDestroyed && b.GetType().Name == typeName);
+
+    /// <summary>The live MasterScript instance, or null while none is active.</summary>
+    private static UE.MonoBehaviour? Master() => Live("MasterScript");
 
     private static bool Flag(UE.MonoBehaviour? mb, string field)
     {
-        if (mb is null) throw new InvalidOperationException("MasterScript is not live");
+        if (mb is null) throw new InvalidOperationException($"no live behaviour to read '{field}' from");
         FieldInfo f = mb.GetType().GetField(field, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-            ?? throw new InvalidOperationException($"MasterScript has no field '{field}'");
+            ?? throw new InvalidOperationException($"{mb.GetType().Name} has no field '{field}'");
         return Convert.ToBoolean(f.GetValue(mb));
     }
 
@@ -132,7 +172,6 @@ public class BoxgameSmokeTests
             // 1. Splash fades out and loads scene_Main by name (level 1).
             bool onTitle = driver.StepUntil(() => loop.CurrentLevel == 1, MaxSplashFrames);
             Assert.True(onTitle, $"splash never loaded scene_Main within {MaxSplashFrames} frames: {State(loop)}");
-            Assert.Contains(loop.Report().LevelChanges, c => c.LevelIndex == 1 && c.Reason == "LoadLevel");
 
             // 2. Title: MasterScript is live and shows the Play button (topMenu).
             driver.Idle(2);
@@ -153,12 +192,21 @@ public class BoxgameSmokeTests
             Assert.True(Flag(Master(), "playing"), $"gameplay ended without input: {State(loop)}");
             Assert.Equal(1, loop.CurrentLevel);
 
-            // 6. Restart: Escape ends play (playing=false, PlayerScript.dying=true) and returns to level select.
-            driver.Press(KeyCode.Escape, PressFrames);
-            Assert.False(Flag(Master(), "playing"), $"Escape did not end play: {State(loop)}");
+            // 6. Restart. Escape is held one frame at a time until MasterScript reports playing=false, and the
+            // state is read on that frame, before the held key can run the death path. That frame must set
+            // PlayerScript.dying=true and must not reopen the title (topMenu stays false).
+            bool ended = driver.HoldUntil(KeyCode.Escape, () => !Flag(Master(), "playing"), MaxEscapeFrames);
+            Assert.True(ended, $"Escape did not end play within {MaxEscapeFrames} frames: {State(loop)}");
+            UE.MonoBehaviour? player = Live("PlayerScript");
+            Assert.True(player is not null, $"no live PlayerScript on the frame Escape ended play: {State(loop)}");
+            Assert.True(Flag(player, "dying"), $"Escape did not set PlayerScript.dying: {State(loop)}");
+            Assert.False(Flag(Master(), "topMenu"), $"Escape reopened the title menu instead of level select: {State(loop)}");
             Assert.Equal(1, loop.CurrentLevel);
+            driver.Idle(PressFrames);
+            Assert.False(Flag(Master(), "topMenu"), $"title menu reopened after the restart settled: {State(loop)}");
 
-            // 7. Start again from level select; the restarted level plays.
+            // 7. Start again from level select; the restarted level plays. Enter is pressed on its own, after the
+            // Escape leg has fully released, so the single held key cannot both leave a menu and start play.
             driver.Press(KeyCode.Return, PressFrames);
             Assert.True(Flag(Master(), "playing"), $"restart did not start play again: {State(loop)}");
             driver.Idle(GameplayFrames / 3);
@@ -171,7 +219,10 @@ public class BoxgameSmokeTests
                 report.LevelChanges.Select(c => $"{c.Reason}:{c.LevelIndex}").ToArray());
             Assert.Equal(1, report.CurrentLevel);
             Assert.Equal(0, report.ExceptionTotal);
-            Assert.True(report.FramesCompleted >= GameplayFrames, $"run stopped early: {report.FramesCompleted} frames");
+            Assert.False(report.QuitRequested, "the game quit during the smoke run");
+            Assert.True(
+                report.FramesCompleted == driver.Stepped,
+                $"frame count mismatch: loop completed {report.FramesCompleted}, driver stepped {driver.Stepped}");
         }
         finally
         {
