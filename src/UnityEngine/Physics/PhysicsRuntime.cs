@@ -118,14 +118,6 @@ namespace UnityEngine
             if (Colliders.Count + Rigidbodies.Count != before) Touch();
         }
 
-        /// <summary>Drops destroyed colliders and rigidbodies. Registry entries are never removed on
-        /// destroy (queries skip them), so a scene clear is where the lists get pruned.</summary>
-        internal static void PruneDestroyed()
-        {
-            Colliders.RemoveAll(c => (object)c != null && c.m_IsDestroyed);
-            Rigidbodies.RemoveAll(r => (object)r != null && r.m_IsDestroyed);
-        }
-
         internal static void SetIgnore(Collider a, Collider b, bool ignore)
         {
             if (a == null || b == null) return;
