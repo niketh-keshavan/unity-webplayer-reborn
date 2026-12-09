@@ -21,6 +21,22 @@ namespace UnityEngine
         }
 
         public Material material { get; set; }
+
+        /// <summary>Unity delegate type for Font.textureRebuildCallback (nested in Font, as the game binds it).</summary>
+        public delegate void FontTextureRebuildCallback();
+
+        private FontTextureRebuildCallback _textureRebuildCallback;
+
+        /// <summary>
+        /// Callback for font texture rebuilds. Stored only: the shim's glyph atlas lives in the GL backend
+        /// (FontAtlasCache) and does not raise a rebuild event into the Font object, so the callback is never invoked.
+        /// UNVERIFIED: the engine's invocation timing.
+        /// </summary>
+        public FontTextureRebuildCallback textureRebuildCallback
+        {
+            get { return _textureRebuildCallback; }
+            set { _textureRebuildCallback = value; }
+        }
     }
 
     public partial class TextAsset : Object

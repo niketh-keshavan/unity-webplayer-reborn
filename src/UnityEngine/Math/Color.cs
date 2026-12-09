@@ -144,21 +144,6 @@ namespace UnityEngine
         public static implicit operator Vector4(Color c) { return new Vector4(c.r, c.g, c.b, c.a); }
         public static implicit operator Color(Vector4 v) { return new Color(v.x, v.y, v.z, v.w); }
 
-        public static implicit operator Color32(Color c)
-        {
-            return new Color32(ToByte(c.r), ToByte(c.g), ToByte(c.b), ToByte(c.a));
-        }
-
-        public static implicit operator Color(Color32 c)
-        {
-            return new Color(c.r / 255f, c.g / 255f, c.b / 255f, c.a / 255f);
-        }
-
-        private static byte ToByte(float f)
-        {
-            return (byte)Mathf.Clamp(Mathf.RoundToInt(f * 255f), 0, 255);
-        }
-
         public override bool Equals(object other)
         {
             if (!(other is Color)) return false;
@@ -187,6 +172,26 @@ namespace UnityEngine
         public byte a;
 
         public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; }
+
+        /// <summary>
+        /// Unity binds this conversion on Color32 (game MemberRef: Color32.op_Implicit(Color)). Each channel is clamped to [0,1]
+        /// and rounded to the nearest byte. UNVERIFIED: rounding mode (the engine may truncate).
+        /// </summary>
+        public static implicit operator Color32(Color c)
+        {
+            return new Color32(ToByte(c.r), ToByte(c.g), ToByte(c.b), ToByte(c.a));
+        }
+
+        private static byte ToByte(float f)
+        {
+            return (byte)Mathf.Clamp(Mathf.RoundToInt(f * 255f), 0, 255);
+        }
+
+        /// <summary>Unity binds this conversion on Color32 (game MemberRef: Color32.op_Implicit(Color32) : Color).</summary>
+        public static implicit operator Color(Color32 c)
+        {
+            return new Color(c.r / 255f, c.g / 255f, c.b / 255f, c.a / 255f);
+        }
 
         public void Set(byte newR, byte newG, byte newB, byte newA) { r = newR; g = newG; b = newB; a = newA; }
 

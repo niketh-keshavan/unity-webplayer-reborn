@@ -14,8 +14,31 @@ namespace UnityEngine
         internal Vector3 m_LocalScale = Vector3.one;
         internal Transform m_Parent;
         internal readonly List<Transform> m_Children = new List<Transform>();
+        // UNVERIFIED: initial value. Unity documents only that the flag reads true after a change until it is set to false.
+        internal bool m_HasChanged = true;
 
         internal Transform() { }
+
+        /// <summary>
+        /// Marks this transform and its descendants as changed. Called by every pose or parent change.
+        /// UNVERIFIED: whether the engine also flags descendants when only an ancestor moves; the shim does,
+        /// because a child's world pose moves with its parent and NGUI relies on the flag to refresh geometry.
+        /// </summary>
+        private void MarkChanged()
+        {
+            m_HasChanged = true;
+            foreach (Transform child in m_Children) child.MarkChanged();
+        }
+
+        /// <summary>
+        /// Unity: "Has the transform changed since the last time the flag was set to 'false'?" Set by changes to
+        /// position, rotation, scale and parent. Only user code clears it. Setting it true is allowed.
+        /// </summary>
+        public bool hasChanged
+        {
+            get { return m_HasChanged; }
+            set { m_HasChanged = value; }
+        }
 
         // ----- composed world state -----
 
@@ -49,6 +72,7 @@ namespace UnityEngine
                 Vector3 local = (object)m_Parent == null ? value : m_Parent.InverseTransformPoint(value);
                 if (local == m_LocalPosition) return;
                 m_LocalPosition = local;
+                MarkChanged();
                 PhysicsRegistry.Touch(); // pose moves: physics mirrors teleport or rebuild (shape scale/child layout)
             }
         }
@@ -60,6 +84,7 @@ namespace UnityEngine
             {
                 if (value == m_LocalPosition) return;
                 m_LocalPosition = value;
+                MarkChanged();
                 PhysicsRegistry.Touch();
             }
         }
@@ -72,6 +97,7 @@ namespace UnityEngine
                 Quaternion local = (object)m_Parent == null ? value : Quaternion.Inverse(m_Parent.WorldRotation()) * value;
                 if (local == m_LocalRotation) return;
                 m_LocalRotation = local;
+                MarkChanged();
                 PhysicsRegistry.Touch();
             }
         }
@@ -83,6 +109,7 @@ namespace UnityEngine
             {
                 if (value == m_LocalRotation) return;
                 m_LocalRotation = value;
+                MarkChanged();
                 PhysicsRegistry.Touch();
             }
         }
@@ -96,7 +123,7 @@ namespace UnityEngine
         public Vector3 localEulerAngles
         {
             get { return m_LocalRotation.eulerAngles; }
-            set { m_LocalRotation = Quaternion.Euler(value); }
+            set { m_LocalRotation = Quaternion.Euler(value); MarkChanged(); }
         }
 
         public Vector3 localScale
@@ -106,6 +133,7 @@ namespace UnityEngine
             {
                 if (value == m_LocalScale) return;
                 m_LocalScale = value;
+                MarkChanged();
                 PhysicsRegistry.Touch(); // scale changes collider shape dimensions
             }
         }
@@ -306,6 +334,7 @@ namespace UnityEngine
             m_Parent = value;
             if ((object)value != null) value.m_Children.Add(this);
             PhysicsRegistry.Touch();
+            MarkChanged();
 
             if (worldPositionStays)
             {
@@ -335,6 +364,12 @@ namespace UnityEngine
         public Vector3 TransformPoint(Vector3 localPoint)
         {
             return WorldPosition() + WorldRotation() * Vector3.Scale(LossyScale(), localPoint);
+        }
+
+        /// <summary>Unity's float overload: equal to TransformPoint(new Vector3(x, y, z)).</summary>
+        public Vector3 TransformPoint(float x, float y, float z)
+        {
+            return TransformPoint(new Vector3(x, y, z));
         }
 
         public Vector3 InverseTransformPoint(Vector3 worldPoint)
@@ -419,7 +454,11 @@ namespace UnityEngine
 
         private void RotateBy(Quaternion q, Space relativeTo)
         {
-            if (relativeTo == Space.Self) m_LocalRotation = m_LocalRotation * q;
+            if (relativeTo == Space.Self)
+            {
+                m_LocalRotation = m_LocalRotation * q;
+                MarkChanged();
+            }
             else rotation = q * rotation;
         }
 

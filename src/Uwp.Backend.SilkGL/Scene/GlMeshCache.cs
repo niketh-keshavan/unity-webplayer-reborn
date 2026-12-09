@@ -159,7 +159,11 @@ public sealed class GlMeshCache : IDisposable
         return array == null || array.Length == 0 ? null : array;
     }
 
-    private GpuMesh Upload(Mesh mesh, object?[] fp)
+    /// <summary>
+    /// Interleaves position, normal, uv and vertex colour per vertex (FloatsPerVertex floats). A vertex without a
+    /// colour is opaque white. Mesh.colors and Mesh.colors32 both land here, so NGUI/Spine tint reaches the GL stream.
+    /// </summary>
+    internal static float[] PackVertices(Mesh mesh)
     {
         Vector3[] verts = mesh.vertices;
         int n = verts.Length;
@@ -197,6 +201,13 @@ public sealed class GlMeshCache : IDisposable
                 data[o + 11] = 1f;
             }
         }
+        return data;
+    }
+
+    private GpuMesh Upload(Mesh mesh, object?[] fp)
+    {
+        float[] data = PackVertices(mesh);
+        int n = mesh.vertices.Length;
 
         uint vbo = 0;
         int subCount = mesh.subMeshCount;

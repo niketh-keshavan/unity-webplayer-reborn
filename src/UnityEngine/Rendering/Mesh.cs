@@ -85,6 +85,38 @@ namespace UnityEngine
             set { _colors = value; }
         }
 
+        /// <summary>
+        /// Vertex colours as bytes. Stored as the same Color array as colors (one source of truth): setting converts
+        /// to float, getting converts back with rounding to the nearest byte.
+        /// </summary>
+        public Color32[] colors32
+        {
+            get
+            {
+                Color[] src = _colors;
+                if (src == null) return new Color32[0];
+                Color32[] result = new Color32[src.Length];
+                for (int i = 0; i < src.Length; i++) result[i] = src[i];
+                return result;
+            }
+            set
+            {
+                if (value == null) { _colors = null; return; }
+                Color[] dst = new Color[value.Length];
+                for (int i = 0; i < value.Length; i++)
+                {
+                    Color32 c = value[i];
+                    dst[i] = new Color(c.r / 255f, c.g / 255f, c.b / 255f, c.a / 255f);
+                }
+                _colors = dst;
+            }
+        }
+
+        /// <summary>Unity hint that the mesh changes often. The shim uploads on change regardless, so this is a no-op (UNVERIFIED).</summary>
+        public void MarkDynamic()
+        {
+        }
+
         public int subMeshCount
         {
             get { return _submeshes.Count; }
@@ -497,6 +529,12 @@ namespace UnityEngine
         }
 
         public bool castShadows { get; set; }
+
+        /// <summary>
+        /// Stored only. NGUI sets it on its draw calls. The shim's draw order does not read it yet (UNVERIFIED impact:
+        /// overlapping NGUI panels may draw in scene order rather than sortingOrder).
+        /// </summary>
+        public int sortingOrder { get; set; }
 
         public bool receiveShadows { get; set; }
 
