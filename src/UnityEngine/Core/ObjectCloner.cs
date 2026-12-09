@@ -194,6 +194,11 @@ namespace UnityEngine.Internal
             else if (c is AudioSource audio) AudioRuntime.Register(audio);
             else if (c is Animation anim) AnimationRuntime.Register(anim);
             else if (c is Animator animator) AnimationRuntime.Register(animator);
+            else if (c is ParticleEmitter emitter)
+            {
+                emitter.ResetSimulationState();
+                ParticleRuntime.Register(emitter);
+            }
             else if (c is NavMeshAgent agent) NavigationRuntime.Register(agent);
         }
 

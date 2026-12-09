@@ -462,7 +462,7 @@ public class LoaderGapTests
             ["maxEmission"] = 20f,
         };
 
-        var emitter = Assert.IsType<UE.ParticleEmitter>(BuiltinComponentFactory.CreateShell(15, raw, binder));
+        var emitter = Assert.IsType<UE.EllipsoidParticleEmitter>(BuiltinComponentFactory.CreateShell(15, raw, binder));
         BuiltinComponentFactory.Populate(emitter, 15, raw, binder);
 
         Assert.True(emitter.enabled);
@@ -473,6 +473,81 @@ public class LoaderGapTests
         Assert.Equal(3f, emitter.maxEnergy, 3);
         Assert.Equal(10f, emitter.minEmission, 3);
         Assert.Equal(20f, emitter.maxEmission, 3);
+    }
+
+    [Fact]
+    public void BuiltinComponentFactory_hydrates_ellipsoid_emitter_velocity_and_shape_fields()
+    {
+        // Serialized names from the 3.2.0f4 TypeTree (docs/format-notes.md 9.3b).
+        var binder = new ValueBinder(_ => null, (_, _) => { });
+        var raw = new TypeTreeObject
+        {
+            ["worldVelocity"] = new TypeTreeObject { ["x"] = 1f, ["y"] = 2f, ["z"] = 3f },
+            ["localVelocity"] = new TypeTreeObject { ["x"] = 0f, ["y"] = 0f, ["z"] = 4f },
+            ["rndVelocity"] = new TypeTreeObject { ["x"] = 0.5f, ["y"] = 0.5f, ["z"] = 0.5f },
+            ["emitterVelocityScale"] = 0.05f,
+            ["tangentVelocity"] = new TypeTreeObject { ["x"] = 0f, ["y"] = 1f, ["z"] = 0f },
+            ["angularVelocity"] = 90f,
+            ["rndAngularVelocity"] = 10f,
+            ["rndRotation"] = true,
+            ["Simulate in Worldspace?"] = true,
+            ["m_OneShot"] = true,
+            ["m_Ellipsoid"] = new TypeTreeObject { ["x"] = 2f, ["y"] = 1f, ["z"] = 0.5f },
+            ["m_MinEmitterRange"] = 0.25f,
+        };
+
+        var emitter = Assert.IsType<UE.EllipsoidParticleEmitter>(BuiltinComponentFactory.CreateShell(15, raw, binder));
+        BuiltinComponentFactory.Populate(emitter, 15, raw, binder);
+
+        Assert.Equal(new UE.Vector3(1f, 2f, 3f), emitter.worldVelocity);
+        Assert.Equal(new UE.Vector3(0f, 0f, 4f), emitter.localVelocity);
+        Assert.Equal(new UE.Vector3(0.5f, 0.5f, 0.5f), emitter.rndVelocity);
+        Assert.Equal(0.05f, emitter.emitterVelocityScale, 4);
+        Assert.Equal(new UE.Vector3(0f, 1f, 0f), emitter.tangentVelocity);
+        Assert.Equal(90f, emitter.angularVelocity, 3);
+        Assert.Equal(10f, emitter.rndAngularVelocity, 3);
+        Assert.True(emitter.rndRotation);
+        Assert.True(emitter.useWorldSpace);
+        Assert.True(emitter.oneShot);
+        Assert.Equal(new UE.Vector3(2f, 1f, 0.5f), emitter.ellipsoid);
+        Assert.Equal(0.25f, emitter.minEmitterRange, 3);
+    }
+
+    [Fact]
+    public void BuiltinComponentFactory_creates_particle_renderer_for_class_26()
+    {
+        // ParticleRenderer (26) is hydrated, not dropped (#112). UV Animation is a struct of three fields.
+        Assert.True(BuiltinComponentFactory.IsKnown(26));
+        Assert.False(BuiltinComponentFactory.IsQuiet(26));
+
+        var binder = new ValueBinder(_ => null, (_, _) => { });
+        var raw = new TypeTreeObject
+        {
+            ["m_Enabled"] = true,
+            ["m_CastShadows"] = false,
+            ["m_ReceiveShadows"] = true,
+            ["m_CameraVelocityScale"] = 0.1f,
+            ["m_StretchParticles"] = 1,
+            ["m_LengthScale"] = 3f,
+            ["m_VelocityScale"] = 0.2f,
+            ["m_MaxParticleSize"] = 0.5f,
+            ["UV Animation"] = new TypeTreeObject { ["x Tile"] = 4, ["y Tile"] = 2, ["cycles"] = 1.5f },
+        };
+
+        var renderer = Assert.IsType<UE.ParticleRenderer>(BuiltinComponentFactory.CreateShell(26, raw, binder));
+        BuiltinComponentFactory.Populate(renderer, 26, raw, binder);
+
+        Assert.True(renderer.enabled);
+        Assert.False(renderer.castShadows);
+        Assert.True(renderer.receiveShadows);
+        Assert.Equal(0.1f, renderer.cameraVelocityScale, 4);
+        Assert.Equal(UE.ParticleRenderMode.Stretch, renderer.particleRenderMode);
+        Assert.Equal(3f, renderer.lengthScale, 3);
+        Assert.Equal(0.2f, renderer.velocityScale, 3);
+        Assert.Equal(0.5f, renderer.maxParticleSize, 3);
+        Assert.Equal(4, renderer.uvAnimationXTile);
+        Assert.Equal(2, renderer.uvAnimationYTile);
+        Assert.Equal(1.5f, renderer.uvAnimationCycles, 3);
     }
 
     [Fact]

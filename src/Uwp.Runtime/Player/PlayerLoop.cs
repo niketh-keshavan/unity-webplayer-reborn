@@ -280,6 +280,7 @@ public sealed class PlayerLoop
         {
             AnimationRuntime.Tick(dt);
             AudioRuntime.Tick(dt);
+            ParticleRuntime.Tick(dt);
             NavigationRuntime.Tick(dt);
         });
 
@@ -388,6 +389,7 @@ public sealed class PlayerLoop
 
         s_RunInstanceIds.Clear();
         Scheduler.Reset();
+        ParticleRuntime.Reset();
         MousePicking.Reset();
         UnityEngine.PhysicsRuntime.ResetState();
         Time.Reset();

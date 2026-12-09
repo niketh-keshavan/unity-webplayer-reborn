@@ -703,13 +703,16 @@ serialized names. Field order after the `m_GameObject` PPtr:
 | `stopSimulation` | bool | not in the shim |
 | `autodestruct` | bool | `autodestruct` |
 
-The packed `rgba` decoding is described in section 9.1. Simulation is not implemented.
+The packed `rgba` decoding is described in section 9.1. Simulation (forces, damping, size growth, colour keys,
+autodestruct) is in `ParticleAnimator.StepParticle` and `ParticleRuntime` (issue #112 PR 1).
 
 ### 9.3b Legacy EllipsoidParticleEmitter TypeTree (class 15)
 
 Evidence: `sharedassets1.assets` in `www.kongregate.com__boxgame.unity3d` (Unity 3.2.0f4), PathId 6272-6292 (21 objects).
-Scripts access the emitter through `Component.particleEmitter` (e.g. `ParticleScript.Start` calls `Emit()`), so the
-class is hydrated as stored state even though nothing is emitted. Field order after the `m_GameObject` PPtr:
+Scripts access the emitter through `Component.particleEmitter` (e.g. `ParticleScript.Start` calls `Emit()`). The class
+is hydrated as `UnityEngine.EllipsoidParticleEmitter` (PR 1 of #112 simulates it). Field order after the
+`m_GameObject` PPtr, names read from the TypeTree nodes of the sample file (`m_GameObject` is the only PPtr; all others
+are scalars or Vector3f):
 
 | Serialized name | Type | Shim member |
 |---|---|---|
@@ -718,12 +721,35 @@ class is hydrated as stored state even though nothing is emitted. Field order af
 | `minSize`, `maxSize` | float | `minSize`, `maxSize` |
 | `minEnergy`, `maxEnergy` | float | `minEnergy`, `maxEnergy` |
 | `minEmission`, `maxEmission` | float | `minEmission`, `maxEmission` |
-| `worldVelocity`, `localVelocity`, `rndVelocity` | Vector3f | not in the shim |
-| `emitterVelocityScale`, `tangentVelocity`, `angularVelocity`, `rndAngularVelocity`, `rndRotation` | float/Vector3f/bool | not in the shim |
-| `Simulate in Worldspace?` | bool | not in the shim |
-| `m_OneShot`, `m_Ellipsoid`, `m_MinEmitterRange` | bool/Vector3f/float | not in the shim |
+| `worldVelocity`, `localVelocity`, `rndVelocity` | Vector3f | same names |
+| `emitterVelocityScale` | float | `emitterVelocityScale` |
+| `tangentVelocity` | Vector3f | `tangentVelocity` |
+| `angularVelocity`, `rndAngularVelocity` | float | same names |
+| `rndRotation` | bool | `rndRotation` |
+| `Simulate in Worldspace?` | bool | `useWorldSpace` (the space in the name is literal) |
+| `m_OneShot` | bool | `oneShot` |
+| `m_Ellipsoid` | Vector3f | `ellipsoid` |
+| `m_MinEmitterRange` | float | `minEmitterRange` |
 
-`ParticleRenderer` (class 26) stays dropped; drawing legacy particles is tracked separately in issue #112.
+### 9.3c Legacy ParticleRenderer TypeTree (class 26)
+
+Evidence: the same `sharedassets1.assets` (BOXGAME, 3.2.0f4), PathId 8754-8774 (21 objects). `m_Materials` is a
+PPtr array, `UV Animation` is a struct of three fields. Field order after the `m_GameObject` PPtr:
+
+| Serialized name | Type | Shim member |
+|---|---|---|
+| `m_Enabled` | bool | `enabled` (Renderer) |
+| `m_CastShadows`, `m_ReceiveShadows` | bool | `castShadows`, `receiveShadows` |
+| `m_LightmapIndex`, `m_LightmapTilingOffset` | UInt8, Vector4f | not in the shim |
+| `m_Materials` | PPtr&lt;Material&gt; array | `sharedMaterials` |
+| `m_SubsetIndices`, `m_StaticBatchRoot` | UInt32 array, PPtr | not in the shim |
+| `m_CameraVelocityScale` | float | `cameraVelocityScale` |
+| `m_StretchParticles` | int | `particleRenderMode` (int to enum; UNVERIFIED that 0..4 map to Billboard..Mesh in order) |
+| `m_LengthScale`, `m_VelocityScale`, `m_MaxParticleSize` | float | `lengthScale`, `velocityScale`, `maxParticleSize` |
+| `UV Animation` `x Tile`, `y Tile` | int | `uvAnimationXTile`, `uvAnimationYTile` |
+| `UV Animation` `cycles` | float | `uvAnimationCycles` |
+
+Drawing is issue #112 PR 2; the shim holds the state only.
 
 ---
 
