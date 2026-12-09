@@ -31,8 +31,6 @@ internal static class FieldPlanner
     /// <summary>True for types of the UnityEngine shim and of the UnityEngine.UI shim (uGUI, EventSystems).</summary>
     public static bool IsShimType(Type t) => t.Assembly == ShimAssembly || t.Assembly == UiShimAssembly;
 
-    /// <summary>True for shim classes that derive from UnityEngine.Object (MonoBehaviour, Component, uGUI Text, ...).</summary>
-    public static bool IsShimObject(Type t) => IsShimType(t) && typeof(UnityEngine.Object).IsAssignableFrom(t);
 
     /// <summary>
     /// True for the engine's own root classes (MonoBehaviour, Component, ScriptableObject, ...). The field walk stops
@@ -88,9 +86,8 @@ internal static class FieldPlanner
 
         if (IsShimType(f.DeclaringType!))
         {
-            // Shim fields are planned whatever their access: uGUI keeps Unity's serialized names (m_Text, m_Interactable)
-            // as private fields, and auto-property backing fields never match a TypeTree name.
-            return true;
+            // Unity's serialized private shim fields use m_ names; other private implementation fields are not serialized.
+            return f.IsPublic || f.Name.StartsWith("m_", StringComparison.Ordinal);
         }
 
         if (f.IsInitOnly)

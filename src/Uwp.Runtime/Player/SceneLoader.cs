@@ -65,6 +65,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
     private readonly object _materializeLock = new();
     private readonly int _declaredLevelCount;
     private readonly List<SerializedFile> _unnamedLevels = new();
+    private readonly bool _hasUiShimAssembly;
     private readonly Dictionary<string, string> _parseErrors = new(StringComparer.Ordinal);
     private bool _globalsApplied;
 
@@ -112,6 +113,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         _hydrator = hydrator ?? throw new ArgumentNullException(nameof(hydrator));
         _log = log;
         _declaredLevelCount = declaredLevelCount;
+        _hasUiShimAssembly = alc is null || entries.Any(e => Path.GetFileName(e.name).Equals("UnityEngine.UI.dll", StringComparison.OrdinalIgnoreCase));
 
         foreach ((string name, byte[] data) in entries)
         {
@@ -1299,9 +1301,11 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
 
         var index = new Dictionary<string, List<Type>>(StringComparer.Ordinal);
 
-        // Game assemblies first, so a game type wins the fallback when a script names no exact assembly. The uGUI shim
-        // is indexed too: scene scripts such as UnityEngine.UI.Image are MonoScripts of UnityEngine.UI.dll (#96).
-        foreach (Assembly asm in _alc.GameAssemblies.Append(GameAssemblyLoadContext.UiShimAssembly))
+        // Game assemblies first, so a game type wins the fallback when a script names no exact assembly.
+        IEnumerable<Assembly> assemblies = _hasUiShimAssembly
+            ? _alc.GameAssemblies.Append(GameAssemblyLoadContext.UiShimAssembly)
+            : _alc.GameAssemblies;
+        foreach (Assembly asm in assemblies)
         {
             foreach (Type type in AssemblyTypes.GetTypesSafe(asm, _typeLoadErrors))
             {
