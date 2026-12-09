@@ -29,26 +29,34 @@ namespace UnityEngine
         /// Advances every live emitter by dt seconds. An emitter simulates only when it is enabled, its GameObject is
         /// active in the hierarchy, and it is a live scene object (not a prefab asset). Disabled or inactive emitters
         /// freeze with their particles. UNVERIFIED: whether the original freezes or keeps simulating them.
+        /// Walks the list backwards so destroyed entries are removed in place, without copying the list.
         /// </summary>
         internal static void Tick(float dt)
         {
             if (!(dt > 0f)) return;
 
-            s_Emitters.RemoveAll(e => e.m_IsDestroyed);
-            foreach (ParticleEmitter e in s_Emitters.ToArray())
+            for (int i = s_Emitters.Count - 1; i >= 0; i--)
             {
-                if (e.m_IsDestroyed || e.m_IsAsset || !e.enabled) continue;
+                ParticleEmitter e = s_Emitters[i];
+                if (e.m_IsDestroyed)
+                {
+                    s_Emitters.RemoveAt(i);
+                    continue;
+                }
+
+                if (e.m_IsAsset || !e.enabled) continue;
                 if ((object)e.m_GameObject == null || !e.m_GameObject.activeInHierarchy) continue;
 
-                e.Simulate(dt);
-                AutoDestruct(e);
+                // One animator lookup per emitter per tick, shared by the step and the autodestruct check.
+                ParticleAnimator animator = e.GetComponent<ParticleAnimator>();
+                e.Step(dt, animator);
+                AutoDestruct(e, animator);
             }
         }
 
-        private static void AutoDestruct(ParticleEmitter e)
+        private static void AutoDestruct(ParticleEmitter e, ParticleAnimator animator)
         {
             if (e.emit || e.particleCount != 0 || !e.HasEmitted) return;
-            ParticleAnimator animator = e.GetComponent<ParticleAnimator>();
             if (animator is null || !animator.autodestruct) return;
 
             Object.Destroy(e.m_GameObject);

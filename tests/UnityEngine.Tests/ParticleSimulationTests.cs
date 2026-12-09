@@ -4,6 +4,7 @@
 // Ranges are fixed (min == max) wherever a count or value is asserted, so the results do not depend on the shared
 // seeded Random stream, which other test classes reseed.
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using UnityEngine.Internal;
@@ -11,14 +12,34 @@ using Xunit;
 
 namespace UnityEngine.Tests
 {
-    public class ParticleSimulationTests
+    public class ParticleSimulationTests : IDisposable
     {
         private const float Tolerance = 1e-4f;
 
+        // Every GameObject this instance created. xunit makes a new instance per test, so Dispose runs after each
+        // test and leaves ParticleRuntime with no emitters from this test. The assembly is serial (see
+        // PhysicsAudioAnimTests), so the process-wide runtime is never shared with a concurrent test.
+        private readonly List<GameObject> _created = new List<GameObject>();
+
+        public void Dispose()
+        {
+            foreach (GameObject go in _created)
+            {
+                if (!go.m_IsDestroyed)
+                {
+                    Object.DestroyImmediate(go);
+                }
+            }
+
+            _created.Clear();
+            ParticleRuntime.Reset();
+        }
+
         /// <summary>Emitter at the origin that spawns every particle at its own position (ellipsoid collapsed to zero).</summary>
-        private static EllipsoidParticleEmitter PointEmitter(out ParticleAnimator animator, bool withAnimator = false)
+        private EllipsoidParticleEmitter PointEmitter(out ParticleAnimator animator, bool withAnimator = false)
         {
             var go = new GameObject("particle-test");
+            _created.Add(go);
             var emitter = go.AddComponent<EllipsoidParticleEmitter>();
             emitter.ellipsoid = Vector3.zero;
             animator = withAnimator ? go.AddComponent<ParticleAnimator>() : null;
@@ -157,6 +178,84 @@ namespace UnityEngine.Tests
             emitter.maxEmission = 3f;
             emitter.Emit();
             Assert.Equal(3, emitter.particleCount);
+        }
+
+        [Fact]
+        public void Emit_NoArguments_DrawsTheCountFromTheEmissionRange()
+        {
+            var emitter = PointEmitter(out _);
+            emitter.minEmission = 2f;
+            emitter.maxEmission = 4f;
+
+            for (int i = 0; i < 20; i++)
+            {
+                emitter.Emit();
+                Assert.InRange(emitter.particleCount, 2, 4);
+                emitter.ClearParticles();
+            }
+        }
+
+        [Fact]
+        public void Emit_Count_SpawnsExactlyThatManyIgnoringTheEmissionRange()
+        {
+            var emitter = PointEmitter(out _);
+            emitter.minEmission = 50f;
+            emitter.maxEmission = 50f;
+
+            emitter.Emit(7);
+            Assert.Equal(7, emitter.particleCount);
+
+            emitter.Emit(0);
+            Assert.Equal(7, emitter.particleCount);
+        }
+
+        [Fact]
+        public void Emit_Count_NegativeSpawnsNothing()
+        {
+            var emitter = PointEmitter(out _);
+            emitter.Emit(-3);
+            Assert.Equal(0, emitter.particleCount);
+        }
+
+        [Fact]
+        public void Emit_SevenArgs_SetsRotationAndAngularVelocity()
+        {
+            var emitter = PointEmitter(out _);
+            emitter.Emit(new Vector3(1f, 2f, 3f), new Vector3(0f, 4f, 0f), 0.75f, 2.5f, new Color(0f, 1f, 0f, 0.5f), 30f, 90f);
+
+            Assert.Equal(1, emitter.particleCount);
+            Particle p = emitter.particles[0];
+            AssertNear(new Vector3(1f, 2f, 3f), p.position);
+            AssertNear(new Vector3(0f, 4f, 0f), p.velocity);
+            Assert.Equal(0.75f, p.size);
+            Assert.Equal(2.5f, p.energy);
+            Assert.Equal(2.5f, p.startEnergy);
+            Assert.Equal(30f, p.rotation);
+            Assert.Equal(90f, p.angularVelocity);
+            AssertNear(new Color(0f, 1f, 0f, 0.5f), p.color);
+        }
+
+        [Fact]
+        public void Emit_FiveArgs_MatchesSevenArgsWithZeroRotation()
+        {
+            var emitter = PointEmitter(out _);
+            emitter.Emit(Vector3.zero, Vector3.up, 1f, 3f, Color.white);
+
+            Particle p = emitter.particles[0];
+            Assert.Equal(0f, p.rotation);
+            Assert.Equal(0f, p.angularVelocity);
+        }
+
+        [Fact]
+        public void Emit_SevenArgs_RotationAdvancesWithAngularVelocity()
+        {
+            var emitter = PointEmitter(out _);
+            emitter.emit = false;
+            emitter.Emit(Vector3.zero, Vector3.zero, 1f, 10f, Color.white, 30f, 90f);
+
+            emitter.Simulate(0.5f);
+
+            Assert.Equal(75f, emitter.particles[0].rotation, 3); // 30 + 90 * 0.5
         }
 
         [Fact]
@@ -584,6 +683,7 @@ namespace UnityEngine.Tests
             }
 
             var clone = (GameObject)Object.Instantiate(emitter.gameObject);
+            _created.Add(clone);
             var cloneEmitter = clone.GetComponent<EllipsoidParticleEmitter>();
             Assert.NotNull(cloneEmitter);
             Assert.Equal(0, cloneEmitter.particleCount);

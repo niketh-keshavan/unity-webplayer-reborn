@@ -83,7 +83,10 @@ namespace UnityEngine
         /// <summary>Random speed added per axis, drawn uniformly in [-rndVelocity, rndVelocity].</summary>
         public Vector3 rndVelocity { get; set; }
 
-        /// <summary>Fraction of the emitter's speed that new particles inherit (only when useWorldSpace).</summary>
+        /// <summary>
+        /// Fraction of the emitter's speed that new particles inherit. The shim applies it only when useWorldSpace is
+        /// true. UNVERIFIED: the docs give no world-space qualifier for this member; the restriction is the shim's reading.
+        /// </summary>
         public float emitterVelocityScale { get; set; }
 
         /// <summary>Starting speed across the emitter's surface (x and z tangents, y along the normal).</summary>
@@ -140,15 +143,33 @@ namespace UnityEngine
             _spinAxes.Clear();
         }
 
-        /// <summary>Emits a burst of particles, the count drawn from minEmission..maxEmission.</summary>
+        /// <summary>
+        /// Makes the emitter spit out a random number of particles, as set by minEmission and maxEmission (Unity 4.0
+        /// ParticleEmitter.Emit docs). The draw is Random.Range over that interval, rounded to an int.
+        /// </summary>
         public void Emit()
         {
             int count = Math.Max(0, (int)Math.Round(Random.Range(minEmission, maxEmission)));
             SpawnBurst(count, Vector3.zero);
         }
 
-        /// <summary>Emits one particle with the given world-space state.</summary>
+        /// <summary>Emits count particles immediately (Unity 4.0 ParticleEmitter.Emit(int count) docs).</summary>
+        public void Emit(int count)
+        {
+            SpawnBurst(Math.Max(0, count), Vector3.zero);
+        }
+
+        /// <summary>Emits one particle with the given world-space state and no rotation.</summary>
         public void Emit(Vector3 pos, Vector3 velocity, float size, float energy, Color color)
+        {
+            Emit(pos, velocity, size, energy, color, 0f, 0f);
+        }
+
+        /// <summary>
+        /// Emits one particle with the given world-space state (Unity 4.0 ParticleEmitter.Emit overload with rotation
+        /// and angularVelocity). Rotation is in degrees, angularVelocity in degrees per second.
+        /// </summary>
+        public void Emit(Vector3 pos, Vector3 velocity, float size, float energy, Color color, float rotation, float angularVelocity)
         {
             var p = new Particle
             {
@@ -157,8 +178,8 @@ namespace UnityEngine
                 energy = energy,
                 startEnergy = energy,
                 size = size,
-                rotation = 0f,
-                angularVelocity = 0f,
+                rotation = rotation,
+                angularVelocity = angularVelocity,
                 color = color,
             };
             AddParticle(p, Vector3.zero);
@@ -166,6 +187,14 @@ namespace UnityEngine
 
         /// <summary>Advances the emitter and its particles by deltaSeconds: emission, then motion and lifetime.</summary>
         public void Simulate(float deltaTime)
+        {
+            Step(deltaTime, GetComponent<ParticleAnimator>());
+        }
+
+        /// <summary>
+        /// One simulation step with the caller's ParticleAnimator lookup (ParticleRuntime resolves it once per tick).
+        /// </summary>
+        internal void Step(float deltaTime, ParticleAnimator animator)
         {
             if (!(deltaTime > 0f)) return;
 
@@ -211,7 +240,7 @@ namespace UnityEngine
                 _emitRemainder = 0f;
             }
 
-            Advance(deltaTime);
+            Advance(deltaTime, animator);
         }
 
         /// <summary>True once any particle has been spawned by this emitter (used by ParticleAnimator.autodestruct).</summary>
@@ -220,7 +249,11 @@ namespace UnityEngine
             get { return _hasEmitted; }
         }
 
-        /// <summary>Clone support: a MemberwiseClone shares the particle lists, so the copy starts with its own empty state.</summary>
+        /// <summary>
+        /// Clone support. ObjectCloner deep-copies the particle lists before this runs; this clears the copy's
+        /// simulation state (live particles, spin axes, emission carry, burst flag, last position, emitted flag) so the
+        /// clone starts empty.
+        /// </summary>
         internal void ResetSimulationState()
         {
             _particles.Clear();
@@ -305,9 +338,8 @@ namespace UnityEngine
         }
 
         /// <summary>Per-particle step: lifetime, ParticleAnimator forces, motion, then removal of expired particles.</summary>
-        private void Advance(float dt)
+        private void Advance(float dt, ParticleAnimator animator)
         {
-            ParticleAnimator animator = GetComponent<ParticleAnimator>();
             int write = 0;
             for (int read = 0; read < _particles.Count; read++)
             {
