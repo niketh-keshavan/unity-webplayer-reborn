@@ -61,12 +61,18 @@ namespace Uwp.Backend.Bepu.Tests
 
         private static void AssertNoPhysicsExceptions(string json)
         {
+            // Fails on exceptions raised by the physics engine itself (no game frame on the stack). Game scripts
+            // throwing inside their own OnCollision*/OnTrigger* handlers also report origin "Physics" since
+            // messages are dispatched in the physics step; those are game-side and do not fail this test.
             using JsonDocument doc = JsonDocument.Parse(json);
             JsonElement report = doc.RootElement.GetProperty("Report");
             foreach (JsonElement ex in report.GetProperty("Exceptions").EnumerateArray())
             {
                 string origin = ex.GetProperty("Origin").GetString() ?? string.Empty;
-                Assert.False(origin == "Physics", $"physics-sourced exception: {ex.GetProperty("ExceptionType").GetString()}: {ex.GetProperty("Message").GetString()}");
+                string gameFrame = ex.TryGetProperty("GameFrame", out JsonElement gf) ? gf.GetString() ?? string.Empty : string.Empty;
+                bool engineSide = gameFrame.Length == 0 || gameFrame.StartsWith("(engine)", StringComparison.Ordinal);
+                Assert.False(origin == "Physics" && engineSide,
+                    $"physics engine exception: {ex.GetProperty("ExceptionType").GetString()}: {ex.GetProperty("Message").GetString()} at {gameFrame}");
             }
         }
     }

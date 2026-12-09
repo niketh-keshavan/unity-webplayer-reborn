@@ -18,7 +18,7 @@
 
 ## BepuPhysics v2 (physics backend)
 
-- NuGet packages `BepuPhysics` 2.4.0 and its dependency `BepuUtilities` 2.4.0, referenced by `src/Uwp.Backend.Bepu` only. The `UnityEngine` shim does not reference them.
+- NuGet packages `BepuPhysics` 2.5.0-beta.33 and its dependency `BepuUtilities` 2.5.0-beta.33, referenced by `src/Uwp.Backend.Bepu` only. The `UnityEngine` shim does not reference them. A 2.5 prerelease is used because 2.4.0 crashed with an access violation inside its compound contact reduction (`NonconvexReduction.ChooseMostDistinct`) on real bundles; 2.5 carries the upstream collision fixes made since 2.4.0.
 - License: Apache License 2.0 (nuget.org `licenseExpression` Apache-2.0 for both packages; project https://github.com/bepu/bepuphysics2). The license text is not vendored in this repository.
 - AGPL-3.0 compatibility: Apache-2.0 is listed by the FSF as compatible with GPL-3.0, and this repository is AGPL-3.0, so the Bepu packages can be combined into this project. Apache-2.0 requires the license text, and any NOTICE file, to accompany redistributed copies. This is a licence-compatibility reading, not legal advice.
 - Used for: rigid body dynamics, contact generation and sweeps. No Unity or PhysX code is used or derived; behaviour follows the public Unity manual.

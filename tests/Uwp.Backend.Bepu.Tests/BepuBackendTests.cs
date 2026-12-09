@@ -239,6 +239,26 @@ namespace Uwp.Backend.Bepu.Tests
         // ---- kinematic pairs (Unity sends trigger messages for kinematic+trigger) ----------------
 
         [Fact]
+        public void DynamicSphere_ApproachingStaticTrigger_IsNotSlowedBySpeculativeContact()
+        {
+            // The sphere starts 5 cm above a trigger slab (inside Bepu's speculative margin) moving down at
+            // 10 m/s. A trigger never creates a solver constraint, speculative or not, so the step keeps the
+            // full velocity and the sphere enters the slab.
+            using var scene = new BepuScene(Vector3.zero);
+            GameObject slab = StaticBox("spec-trigger", new Vector3(60500f, -1f, 0f), new Vector3(4f, 2f, 4f));
+            slab.GetComponent<BoxCollider>().isTrigger = true;
+            GameObject ball = DynamicSphere("spec-ball", new Vector3(60500f, 0.55f, 0f), 0.5f);
+            Rigidbody rb = ball.GetComponent<Rigidbody>();
+            rb.velocity = new Vector3(0f, -10f, 0f);
+
+            UnityEngine.PhysicsRuntime.Tick(1f / 50f);
+
+            Assert.True(rb.velocity.y < -9.9f, $"trigger slowed the sphere: vy {rb.velocity.y}");
+            Assert.True(ball.transform.position.y < 0.4f, $"sphere stopped at the trigger surface: y {ball.transform.position.y}");
+            Assert.Equal(0, scene.Backend.ConstraintCount);
+        }
+
+        [Fact]
         public void KinematicBody_VsStaticTrigger_ReportsContactWithoutBlocking()
         {
             using var scene = new BepuScene(Vector3.zero);

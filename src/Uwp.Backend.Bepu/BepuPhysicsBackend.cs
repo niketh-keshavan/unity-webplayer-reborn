@@ -135,6 +135,9 @@ namespace Uwp.Backend.Bepu
         /// <summary>True after Dispose (tests and diagnostics).</summary>
         internal bool IsDisposed => _disposed;
 
+        /// <summary>Number of solver constraints in the simulation (tests and diagnostics).</summary>
+        internal int ConstraintCount => _sim.Solver.CountConstraints();
+
         public BepuPhysicsBackend()
         {
             _sim = Simulation.Create(_pool, new BepuNarrowPhase { Backend = this }, new BepuPoseIntegrator(),
@@ -162,7 +165,7 @@ namespace Uwp.Backend.Bepu
             if (radius <= 0f)
             {
                 var handler = new RayHandler { Ctx = ctx };
-                _sim.RayCast(o, d, maxT, ref handler, 0);
+                _sim.RayCast(o, d, maxT, _pool, ref handler, 0);
             }
             else
             {
@@ -980,7 +983,7 @@ namespace Uwp.Backend.Bepu
                 return Ctx.Backend.AllowQuery(collidable, childIndex, Ctx.LayerMask, Ctx.Source);
             }
 
-            public void OnRayHit(in RayData ray, ref float maximumT, float t, in NVec3 normal, BCollidableRef collidable, int childIndex)
+            public void OnRayHit(in RayData ray, ref float maximumT, float t, NVec3 normal, BCollidableRef collidable, int childIndex)
             {
                 Collider owner = Ctx.Backend.OwnerOf(collidable, childIndex);
                 if (owner == null) return;
@@ -1017,7 +1020,7 @@ namespace Uwp.Backend.Bepu
                 return Ctx.Backend.AllowQuery(collidable, childIndex, Ctx.LayerMask, Ctx.Source);
             }
 
-            public void OnHit(ref float maximumT, float t, in NVec3 hitLocation, in NVec3 hitNormal, BCollidableRef collidable)
+            public void OnHit(ref float maximumT, float t, NVec3 hitLocation, NVec3 hitNormal, BCollidableRef collidable)
             {
                 // ISweepHitHandler carries no child index, so attribute the hit to the compound child
                 // whose shape is nearest the reported hit location (single-collider bodies resolve directly).
@@ -1336,19 +1339,28 @@ namespace Uwp.Backend.Bepu
             material = PairMaterial(oa, ob);
             if (oa == null || ob == null) return false;
 
+            // A solver constraint needs a dynamic body on one side, and never involves a trigger. Trigger-ness
+            // is read from every contact's collider, speculative ones included: skipping speculative contacts
+            // first made an approaching trigger pair look solid for the step before it touched.
+            Entry ea = EntryOf(pair.A), eb = EntryOf(pair.B);
+            bool solid = ea != null && eb != null && (ea.Kind == Kind.Dynamic || eb.Kind == Kind.Dynamic);
+            if ((ea != null && ea.Owners.Length == 1 && oa.isTrigger) || (eb != null && eb.Owners.Length == 1 && ob.isTrigger))
+            {
+                solid = false;
+            }
+
             NVec3 originA = PosePositionOf(pair.A);
-            bool anyTrigger = false;
             for (int i = 0; i < manifold.Count; i++)
             {
                 manifold.GetContact(i, out NVec3 offset, out NVec3 normal, out float depth, out int featureId);
-                if (depth < -ContactDepthTolerance) continue; // speculative: not actually touching
                 NVec3 point = originA + offset;
                 Collider ca = ChildAt(pair.A, point) ?? oa;
                 Collider cb = ChildAt(pair.B, point) ?? ob;
-                if (ca.isTrigger || cb.isTrigger) anyTrigger = true;
+                if (ca.isTrigger || cb.isTrigger) solid = false;
+                if (depth < -ContactDepthTolerance) continue; // speculative: not actually touching, not reported
                 RecordContact(ca, cb, point, normal, depth);
             }
-            return !anyTrigger;
+            return solid;
         }
 
         private void RecordContact(Collider a, Collider b, NVec3 point, NVec3 normal, float depth)
