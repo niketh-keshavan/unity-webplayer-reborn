@@ -1001,7 +1001,10 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
             owner.m_Components.Add(component);
         }
 
-        string name = TreeValues.Str(TreeValues.Get(raw, "m_Name"));
+        // A Shader asset is named by the ShaderLab source it declares (what Unity reports as Shader.name), not m_Name.
+        string name = info.ClassId == FA.ClassId.Shader
+            ? BuiltinComponentFactory.ShaderAssetName(raw)
+            : TreeValues.Str(TreeValues.Get(raw, "m_Name"));
         if (name.Length > 0)
         {
             shim.name = name;
