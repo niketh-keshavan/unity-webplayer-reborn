@@ -110,15 +110,15 @@ internal sealed class ParticleDrawList
     private ParticleDrawItem? BuildTrail(in Frame frame, TrailRenderer trail)
     {
         var points = trail.Points;
-        if (points.Count < 2) return null;
+        if (points.Length < 2) return null;
         Material[] mats = trail.EffectiveMaterials;
         Material? mat = mats.Length == 0 ? null : mats[0];
         Color tint = mat != null ? TintOf(mat) : Color.white;
         int first = VertexCount;
-        EnsureVertices(first + (points.Count - 1) * VerticesPerQuad);
+        EnsureVertices(first + (points.Length - 1) * VerticesPerQuad);
         var previous = Edge(frame, trail, 0, tint);
         float depthSum = 0f;
-        for (int i = 1; i < points.Count; i++)
+        for (int i = 1; i < points.Length; i++)
         {
             var next = Edge(frame, trail, i, tint);
             if (previous.Depth > 0f || next.Depth > 0f)
@@ -145,15 +145,18 @@ internal sealed class ParticleDrawList
     {
         var points = trail.Points;
         var point = points[index];
-        Vector3 tangent = points[Math.Min(index + 1, points.Count - 1)].Position - points[Math.Max(0, index - 1)].Position;
+        Vector3 tangent = points[Math.Min(index + 1, points.Length - 1)].Position - points[Math.Max(0, index - 1)].Position;
         Vector3 facing = frame.Camera.orthographic ? -frame.Camera.transform.forward : frame.Position - point.Position;
         Vector3 right = Vector3.Cross(tangent, facing).normalized;
         if (right.sqrMagnitude < 0.001f) right = frame.Right;
-        float age = trail.Age(point);
-        float width = Mathf.Max(0f, Mathf.Lerp(trail.startWidth, trail.endWidth, age));
+        // The legacy trail keys colour, width and texture U along the strip, not by a point's age in seconds:
+        // t = 0 at the head (newest point) and 1 at the tail. Uneven spacing therefore keeps the same gradient
+        // while a point's lifetime only decides when it expires.
+        float t = (points.Length - 1 - index) / (float)(points.Length - 1);
+        float width = Mathf.Max(0f, Mathf.Lerp(trail.startWidth, trail.endWidth, t));
         Vector3 side = right * (width * 0.5f);
-        Color color = trail.EvaluateColor(age) * tint;
-        return (point.Position - side, point.Position + side, age, color, frame.Depth(point.Position));
+        Color color = trail.EvaluateColor(t) * tint;
+        return (point.Position - side, point.Position + side, t, color, frame.Depth(point.Position));
     }
 
     private ParticleDrawItem? BuildRenderer(in Frame frame, ParticleRenderer renderer, Material? mat,

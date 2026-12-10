@@ -1,4 +1,4 @@
-#nullable enable
+﻿#nullable enable
 
 using System;
 using Silk.NET.OpenGL;
@@ -32,6 +32,7 @@ internal sealed class GlSkybox : IDisposable
         uniform vec3 uRightAxis, uUpAxis, uForwardAxis;
         uniform mat4 uInverseProjection;
         uniform int uOrtho;
+        uniform float uRotation;
         uniform vec4 uTint;
         uniform float uExposure;
         uniform sampler2D uRight, uLeft, uUp, uDown, uFront, uBack;
@@ -39,11 +40,15 @@ internal sealed class GlSkybox : IDisposable
         void main() {
             vec3 p = (uInverseProjection * vec4(vNdc, 1.0, 1.0)).xyz;
             vec3 d = uOrtho != 0 ? uForwardAxis : p.x*uRightAxis + p.y*uUpAxis + p.z*uForwardAxis;
+            // _Rotation turns the sky; sampling the unrotated sky needs the inverse turn.
+            float cs = cos(uRotation), sn = sin(uRotation);
+            d = vec3(cs*d.x + sn*d.z, d.y, -sn*d.x + cs*d.z);
             vec3 a = abs(d);
             vec4 c;
             if (a.x >= a.y && a.x >= a.z) {
                 vec2 uv = vec2(d.x > 0.0 ? -d.z : d.z, d.y) / a.x * 0.5 + 0.5;
-                c = d.x > 0.0 ? texture(uRight, uv) : texture(uLeft, uv);
+                // Unity labels the left face +X and the right face -X.
+                c = d.x > 0.0 ? texture(uLeft, uv) : texture(uRight, uv);
             } else if (a.y >= a.z) {
                 vec2 uv = vec2(d.x, d.y > 0.0 ? -d.z : d.z) / a.y * 0.5 + 0.5;
                 c = d.y > 0.0 ? texture(uUp, uv) : texture(uDown, uv);
@@ -93,6 +98,8 @@ internal sealed class GlSkybox : IDisposable
         Axis("uUpAxis", camera.transform.up);
         Axis("uForwardAxis", camera.transform.forward);
         _program.SetInt("uOrtho", camera.orthographic ? 1 : 0);
+        _program.SetFloat("uRotation",
+            (material.HasProperty("_Rotation") ? material.GetFloat("_Rotation") : 0f) * (float)(Math.PI / 180.0));
         Color tint = material.HasProperty("_Tint") ? material.GetColor("_Tint") : new Color(0.5f, 0.5f, 0.5f);
         _program.SetVec4("uTint", tint.r, tint.g, tint.b, tint.a);
         _program.SetFloat("uExposure", material.HasProperty("_Exposure") ? material.GetFloat("_Exposure") : 1f);

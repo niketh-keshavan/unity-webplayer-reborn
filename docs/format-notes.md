@@ -826,7 +826,7 @@ layouts and is decoded.
 
 ---
 
-### 9.3e Unity 4.5 sprite and 2D component type trees
+### 9.3f Unity 4.5 sprite and 2D component type trees
 
 Observed in Nitrome 8bitdoves, Nite Nite and Rockitty 9 Lives (`4.5.0f6`),
 A Dance of Fire and Ice and Soccer Physics (`4.5.2f1`), and Age of Speed Underworld (`4.5.5p5`).
