@@ -73,13 +73,13 @@ namespace UnityEngine
             throw new ExitGUIException();
         }
 
-        /// <summary>Rotates GUI.matrix by angle (degrees) around pivot.</summary>
+        /// <summary>Rotates GUI.matrix by angle (degrees) around pivot. Composition with a pre-existing non-identity matrix is UNVERIFIED.</summary>
         public static void RotateAroundPivot(float angle, Vector2 pivot)
         {
             GUI.matrix = Translate(pivot) * Matrix4x4.Rotate(Quaternion.Euler(0f, 0f, angle)) * Translate(-pivot) * GUI.matrix;
         }
 
-        /// <summary>Scales GUI.matrix by scale around pivot.</summary>
+        /// <summary>Scales GUI.matrix by scale around pivot. Composition with a pre-existing non-identity matrix is UNVERIFIED.</summary>
         public static void ScaleAroundPivot(Vector2 scale, Vector2 pivot)
         {
             GUI.matrix = Translate(pivot) * Matrix4x4.Scale(new Vector3(scale.x, scale.y, 1f)) * Translate(-pivot) * GUI.matrix;

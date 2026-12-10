@@ -371,8 +371,6 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
                     ApplyGlobalManagers();
                 }
 
-                ApplySceneRenderSettings(file);
-
                 var roots = new List<UE.GameObject>();
                 foreach (ObjectInfo info in file.Objects)
                 {
@@ -388,6 +386,9 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
                         Materialize(file, info.PathId);
                     }
                 }
+
+                // Apply after object/asset materialization so a non-null skybox PPtr can resolve before activation.
+                ApplySceneRenderSettings(file);
 
                 var behaviours = new List<UE.MonoBehaviour>();
                 foreach (ObjectInfo info in file.Objects)
@@ -959,7 +960,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
             TypeTreeObject? raw = ReadRaw(file, info);
             if (raw is null)
             {
-                return;
+                continue;
             }
 
             SceneRenderSettings.Apply(raw, BinderFor(file));

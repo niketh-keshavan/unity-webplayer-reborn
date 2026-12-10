@@ -7,6 +7,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace UnityEngine
 {
@@ -129,9 +130,9 @@ namespace UnityEngine
             GuiState.Changed = false;
             try
             {
-                RunPass(true, drawAll, new Event(EventType.Layout));
+                if (!RunPass(true, drawAll, new Event(EventType.Layout))) return;
                 foreach (Event e in inputs)
-                    RunPass(false, drawAll, e);
+                    if (!RunPass(false, drawAll, e)) return;
                 RunPass(false, drawAll, new Event(EventType.Repaint));
             }
             finally
@@ -140,20 +141,27 @@ namespace UnityEngine
             }
         }
 
-        private static void RunPass(bool layout, Action drawAll, Event ev)
+        private static bool RunPass(bool layout, Action drawAll, Event ev)
         {
             GuiState.ResetPass();
             GuiLayoutEngine.BeginPass(layout);
             Event.current = ev;
+            bool completed = true;
             try
             {
                 drawAll();
+            }
+            catch (TargetInvocationException ex) when (ex.InnerException is ExitGUIException)
+            {
+                // ExitGUI is IMGUI control flow: unwind this pass and suppress all remaining passes this frame.
+                completed = false;
             }
             finally
             {
                 GuiLayoutEngine.EndPass();
                 GuiState.ResetPass();
             }
+            return completed;
         }
     }
 }

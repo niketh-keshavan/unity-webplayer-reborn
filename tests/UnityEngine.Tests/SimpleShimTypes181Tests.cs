@@ -41,17 +41,22 @@ namespace UnityEngine.Tests
         public void SystemLanguage_HasTheDocumentedNamesAndEnglishIsReturnedHeadless()
         {
             Assert.Equal(10, (int)SystemLanguage.English);
-            Assert.Equal(39, (int)SystemLanguage.Unknown);
-            Assert.True(Enum.IsDefined(typeof(SystemLanguage), "ChineseSimplified"));
+            Assert.Equal(38, (int)SystemLanguage.Ukrainian);
+            Assert.Equal(39, (int)SystemLanguage.Vietnamese);
+            Assert.Equal(40, (int)SystemLanguage.ChineseSimplified);
+            Assert.Equal(41, (int)SystemLanguage.ChineseTraditional);
+            Assert.Equal(42, (int)SystemLanguage.Hindi);
+            Assert.Equal(43, (int)SystemLanguage.Unknown);
             Assert.True(Enum.IsDefined(typeof(SystemLanguage), "SerboCroatian"));
         }
 
         [Fact]
-        public void FocusType_NativeIsTwoAsPassedByTheBundles()
+        public void FocusType_UsesDocumentedValuesAndKeepsNativeUnverifiedWithoutCollision()
         {
-            Assert.Equal(0, (int)FocusType.Keyboard);
-            Assert.Equal(1, (int)FocusType.Passive);
-            Assert.Equal(2, (int)FocusType.Native);
+            Assert.Equal(1, (int)FocusType.Keyboard);
+            Assert.Equal(2, (int)FocusType.Passive);
+            Assert.NotEqual((int)FocusType.Keyboard, (int)FocusType.Native);
+            Assert.NotEqual((int)FocusType.Passive, (int)FocusType.Native);
         }
 
         [Fact]
@@ -397,6 +402,40 @@ namespace UnityEngine.Tests
                 Vector2 p = GUIUtility.ScreenToGUIPoint(new Vector2(5f, 7f));
                 Assert.Equal(5f, p.x);
                 Assert.Equal((float)Screen.height - 7f, p.y);
+            }
+            finally
+            {
+                GUI.matrix = original;
+            }
+        }
+
+        [Fact]
+        public void RotateAroundPivot_ComposesWithANonIdentityMatrix()
+        {
+            Matrix4x4 original = GUI.matrix;
+            try
+            {
+                GUI.matrix = Matrix4x4.Scale(new Vector3(2f, 2f, 1f));
+                GUIUtility.RotateAroundPivot(90f, Vector2.zero);
+                Vector3 p = GUI.matrix.MultiplyPoint3x4(new Vector3(1f, 0f, 0f));
+                Assert.True(Math.Abs(p.x) < 1e-4f && Math.Abs(p.y - 2f) < 1e-4f, $"got ({p.x}, {p.y})");
+            }
+            finally
+            {
+                GUI.matrix = original;
+            }
+        }
+
+        [Fact]
+        public void ScaleAroundPivot_ComposesWithANonIdentityMatrix()
+        {
+            Matrix4x4 original = GUI.matrix;
+            try
+            {
+                GUI.matrix = Matrix4x4.Scale(new Vector3(2f, 2f, 1f));
+                GUIUtility.ScaleAroundPivot(new Vector2(2f, 3f), new Vector2(10f, 10f));
+                Vector3 p = GUI.matrix.MultiplyPoint3x4(new Vector3(11f, 11f, 0f));
+                Assert.True(Math.Abs(p.x - 34f) < 1e-4f && Math.Abs(p.y - 46f) < 1e-4f, $"got ({p.x}, {p.y})");
             }
             finally
             {

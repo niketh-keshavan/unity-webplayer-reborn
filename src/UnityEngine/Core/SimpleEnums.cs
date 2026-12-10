@@ -55,9 +55,8 @@ namespace UnityEngine
     }
 
     /// <summary>
-    /// Language reported by Application.systemLanguage. Names are the ScriptReference list; numbering is that
-    /// list's order from 0 (UNVERIFIED). The bundles compare Application.systemLanguage against 30 at two sites;
-    /// no member name is confirmed for that value.
+    /// Language reported by Application.systemLanguage. Values follow the public ScriptReference field pages.
+    /// The bundles compare Application.systemLanguage against 30 at two sites; no member name is confirmed for that value.
     /// </summary>
     public enum SystemLanguage
     {
@@ -100,10 +99,11 @@ namespace UnityEngine
         Thai = 36,
         Turkish = 37,
         Ukrainian = 38,
-        Unknown = 39,
-        Vietnamese = 40,
-        ChineseSimplified = 41,
-        ChineseTraditional = 42,
+        Vietnamese = 39,
+        ChineseSimplified = 40,
+        ChineseTraditional = 41,
+        Hindi = 42,
+        Unknown = 43,
     }
 
     /// <summary>Speaker layout used by AudioSettings.speakerMode (UNVERIFIED numbering).</summary>
@@ -120,13 +120,13 @@ namespace UnityEngine
     }
 
     /// <summary>
-    /// Keyboard focus type passed to GUIUtility.GetControlID. The bundles pass 2 at five sites; the
-    /// name-to-value mapping is UNVERIFIED.
+    /// Keyboard focus type passed to GUIUtility.GetControlID. The public ScriptReference documents Keyboard=1 and Passive=2;
+    /// Native is not listed there and remains UNVERIFIED. The bundles' argument 2 is therefore Passive.
     /// </summary>
     public enum FocusType
     {
-        Keyboard = 0,
-        Passive = 1,
-        Native = 2,
+        Native = 0, // UNVERIFIED: reserved non-colliding value; not listed in the ScriptReference.
+        Keyboard = 1,
+        Passive = 2,
     }
 }
