@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.Loader;
+using System.Threading;
 using UnityEngine;
 using UnityEngine.Internal;
 using Uwp.Runtime.Hosting;
@@ -133,6 +134,7 @@ public sealed class PlayerLoop
     private int _currentLevel = -1;
     private string _currentLevelName = string.Empty;
     private bool _booted;
+    private int _hostQuitRequested;
 
     public PlayerLoop(PlayerOptions? options = null)
     {
@@ -148,6 +150,16 @@ public sealed class PlayerLoop
 
     /// <summary>True once game code has called Application.Quit.</summary>
     public bool QuitRequested => Application.quitRequested;
+
+    /// <summary>Requests a main-thread quit; repeated requests coalesce until the host loop polls.</summary>
+    public void RequestQuitFromHost() => Interlocked.Exchange(ref _hostQuitRequested, 1);
+
+    /// <summary>Processes a host quit request on the player-loop thread.</summary>
+    public void PollHostQuitRequest()
+    {
+        if (Interlocked.Exchange(ref _hostQuitRequested, 0) != 0 && !Application.quitRequested)
+            Application.Quit();
+    }
 
     internal int CurrentLevel => _currentLevel;
     internal string CurrentLevelName => _currentLevelName;

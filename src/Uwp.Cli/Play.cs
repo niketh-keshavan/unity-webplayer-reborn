@@ -26,6 +26,12 @@ public static class PlayCommand
 {
     public const string Usage = "uwp play <bundle.unity3d> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--mute] [--verbose]";
 
+    internal static void HandleCancelKeyPress(PlayerLoop loop, ConsoleCancelEventArgs eventArgs)
+    {
+        eventArgs.Cancel = true;
+        loop.RequestQuitFromHost();
+    }
+
     public static int Run(string[] args, TextWriter stdout, TextWriter stderr) =>
         Run(args, stdout, stderr, AudioSession.OpenAL);
 
@@ -93,11 +99,7 @@ public static class PlayCommand
         ConsoleCancelEventHandler? cancelHandler = null;
         if (!offscreen)
         {
-            cancelHandler = (_, eventArgs) =>
-            {
-                eventArgs.Cancel = true;
-                Application.Quit();
-            };
+            cancelHandler = (_, eventArgs) => HandleCancelKeyPress(loop, eventArgs);
             Console.CancelKeyPress += cancelHandler;
         }
         try

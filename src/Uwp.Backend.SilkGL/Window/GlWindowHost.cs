@@ -126,9 +126,12 @@ public sealed class GlWindowHost
             int maxFrames = _options.Frames ?? int.MaxValue;
             Vector2D<int> lastFbSize = fbSize;
 
-            while (!window.IsClosing && frames < maxFrames && !_loop.QuitRequested)
+            while (!window.IsClosing && frames < maxFrames)
             {
+                _loop.PollHostQuitRequest();
+                if (_loop.QuitRequested) break;
                 window.DoEvents();
+
                 if (window.IsClosing) break;
 
                 fbSize = EffectiveFramebufferSize(window);

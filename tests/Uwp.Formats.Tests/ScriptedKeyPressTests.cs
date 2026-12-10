@@ -71,6 +71,21 @@ public class ScriptedKeyPressTests
     }
 
     [Fact]
+    public void CancelKeyPress_QueuesQuitForMainThreadAndCancelsTermination()
+    {
+        var loop = new PlayerLoop();
+        loop.Boot(new FakeSceneLoader());
+        var args = (ConsoleCancelEventArgs)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(ConsoleCancelEventArgs));
+        PlayCommand.HandleCancelKeyPress(loop, args);
+        Assert.True(args.Cancel);
+        Assert.False(loop.QuitRequested);
+        loop.PollHostQuitRequest();
+        Assert.True(loop.QuitRequested);
+        loop.PollHostQuitRequest();
+        Assert.Single(loop.Report().HostEvents);
+    }
+
+    [Fact]
     public void Screenshot_PressWithUnknownKey_ReturnsOneBeforeAnyWindowOpens()
     {
         var (code, stderr) = Invoke(ScreenshotCommand.Run, "screenshot", "missing.unity3d", "--press", "Bogus@3");
