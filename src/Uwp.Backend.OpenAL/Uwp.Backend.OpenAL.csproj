@@ -6,13 +6,12 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\UnityEngine\UnityEngine.csproj" />
+    <ProjectReference Include="..\Uwp.Formats\Uwp.Formats.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Uwp.Backend.OpenAL.Tests" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="NVorbis" Version="0.10.5" />
-    <PackageReference Include="NLayer" Version="1.16.0" />
     <PackageReference Include="Silk.NET.OpenAL" Version="2.23.0" />
   </ItemGroup>
 </Project>

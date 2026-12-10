@@ -10,5 +10,9 @@
     <ProjectReference Include="..\Uwp.Runtime\Uwp.Runtime.csproj" />
     <ProjectReference Include="..\Uwp.Backend.SilkGL\Uwp.Backend.SilkGL.csproj" />
     <ProjectReference Include="..\Uwp.Backend.Bepu\Uwp.Backend.Bepu.csproj" />
+    <ProjectReference Include="..\Uwp.Backend.OpenAL\Uwp.Backend.OpenAL.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Uwp.Formats.Tests" />
   </ItemGroup>
 </Project>

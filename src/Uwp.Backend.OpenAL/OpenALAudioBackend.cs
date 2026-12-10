@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Silk.NET.OpenAL;
+using Uwp.Formats.Audio;
 using UnityEngine;
 
 namespace Uwp.Backend.OpenAL
@@ -12,6 +13,7 @@ namespace Uwp.Backend.OpenAL
         private Device* _device;
         private Context* _context;
         private bool _disposed;
+        private IAudioBackend? _previousBackend;
 
         private readonly Dictionary<AudioClip, uint> _buffers = new Dictionary<AudioClip, uint>();
         private readonly Dictionary<AudioSource, uint> _sources = new Dictionary<AudioSource, uint>();
@@ -21,10 +23,17 @@ namespace Uwp.Backend.OpenAL
         private readonly HashSet<uint> _pendingResume = new HashSet<uint>();
         private bool _globalPaused;
 
-        public bool IsAvailable { get; }
+        private readonly Action<string>? _trace;
+        private int _voicesStarted;
 
-        public OpenALAudioBackend()
+        public bool IsAvailable { get; }
+        public string? FailureReason { get; }
+
+        public OpenALAudioBackend() : this(null) { }
+
+        public OpenALAudioBackend(Action<string>? trace)
         {
+            _trace = trace;
             try
             {
                 _alc = ALContext.GetApi(true);
@@ -33,30 +42,31 @@ namespace Uwp.Backend.OpenAL
                 _device = _alc.OpenDevice(null);
                 if (_device == null)
                 {
+                    FailureReason = "could not open the default OpenAL device";
                     CleanupContext();
-                    IsAvailable = false;
                     return;
                 }
 
                 _context = _alc.CreateContext(_device, null);
                 if (_context == null || !_alc.MakeContextCurrent(_context))
                 {
+                    FailureReason = "could not create or activate an OpenAL context";
                     CleanupContext();
-                    IsAvailable = false;
                     return;
                 }
 
                 IsAvailable = true;
             }
-            catch
+            catch (Exception ex)
             {
+                FailureReason = $"{ex.GetType().Name}: {ex.Message}";
                 CleanupContext();
-                IsAvailable = false;
             }
         }
 
         public void Install()
         {
+            _previousBackend = AudioRuntime.Backend;
             AudioRuntime.Backend = this;
         }
 
@@ -76,7 +86,7 @@ namespace Uwp.Backend.OpenAL
             ApplySourceProperties(alSource, source);
 
             if (_globalPaused) _pendingResume.Add(alSource);
-            else _al.SourcePlay(alSource);
+            else PlayVoice(alSource, source.clip.name);
         }
 
         /// <summary>Continues a paused source from its current offset without rebinding its buffer.</summary>
@@ -138,7 +148,7 @@ namespace Uwp.Backend.OpenAL
 
             _oneShotSources.Add(alSource);
             if (_globalPaused) _pendingResume.Add(alSource);
-            else _al.SourcePlay(alSource);
+            else PlayVoice(alSource, clip.name);
         }
 
         public void UpdateSource(AudioSource source)
@@ -184,6 +194,26 @@ namespace Uwp.Backend.OpenAL
                     _al.DeleteSource(alSource);
                     _oneShotSources.RemoveAt(i);
                 }
+            }
+
+            if (_trace is not null)
+            {
+                int playing = 0;
+                foreach (uint source in _sources.Values)
+                    if (GetState(source) == SourceState.Playing) playing++;
+                foreach (uint source in _oneShotSources)
+                    if (GetState(source) == SourceState.Playing) playing++;
+                _trace($"frame {Time.frameCount}: OpenAL voices playing={playing}, started={_voicesStarted} total");
+            }
+        }
+
+        private void PlayVoice(uint alSource, string clip)
+        {
+            _al!.SourcePlay(alSource);
+            if (_trace is not null && GetState(alSource) == SourceState.Playing)
+            {
+                _voicesStarted++;
+                _trace($"frame {Time.frameCount}: started clip '{clip}'");
             }
         }
 
@@ -310,7 +340,7 @@ namespace Uwp.Backend.OpenAL
 
             if (AudioRuntime.Backend == this)
             {
-                AudioRuntime.Backend = new NullAudioBackend();
+                AudioRuntime.Backend = _previousBackend ?? new NullAudioBackend();
             }
 
             if (IsAvailable && _al != null)

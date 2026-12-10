@@ -2,8 +2,10 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text;
 using Uwp.Formats.Assets;
+using Uwp.Formats.Audio;
 using Uwp.Formats.Serialized;
 using FA = Uwp.Formats.Assets;
 using UE = UnityEngine;
@@ -99,6 +101,8 @@ internal static class BuiltinComponentFactory
     {
         switch (classId)
         {
+            case FA.ClassId.AudioClip:
+                return CreateAudioClip(raw, binder);
             case FA.ClassId.Texture2D:
                 return CreateTexture(raw, binder);
             case FA.ClassId.Material:
@@ -365,6 +369,29 @@ internal static class BuiltinComponentFactory
         }
 
         return colors;
+    }
+
+    // ---- AudioClip -------------------------------------------------------------------------------------------
+
+    private static UE.AudioClip CreateAudioClip(TypeTreeObject raw, ValueBinder binder)
+    {
+        FA.AudioClip clip = FA.AudioClip.Decode(raw);
+        if (clip.AudioData.Length == 0)
+        {
+            // Streamed resource audio is not decoded here; retain a valid object for script references.
+            return new UE.AudioClip();
+        }
+
+        try
+        {
+            DecodedAudio pcm = AudioDecoder.Decode(clip.AudioData);
+            return UE.AudioClip.CreateFromSamples(clip.Name, pcm.Samples, pcm.Channels, pcm.SampleRate);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or NotSupportedException or ArgumentException)
+        {
+            binder.Report($"audio:decode:{clip.Name}", $"AudioClip '{clip.Name}' could not decode: {ex.Message}");
+            return new UE.AudioClip();
+        }
     }
 
     // ---- Texture2D -------------------------------------------------------------------------------------------

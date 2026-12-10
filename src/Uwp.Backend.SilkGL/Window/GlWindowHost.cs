@@ -81,11 +81,15 @@ public sealed class GlWindowHost
     /// <see cref="PlayerBootException"/> if the level cannot load (before any window is created).
     /// Concurrent runs in the same process are serialized so shared shim state is never interleaved.
     /// </summary>
-    public GlRunResult Run(ISceneLoader loader, int level = 0)
+    public GlRunResult Run(ISceneLoader loader, int level = 0) => Run(loader, level, null);
+
+    // Start the CLI audio session before Awake and tear it down before another window can boot.
+    internal GlRunResult Run(ISceneLoader loader, int level, Func<IDisposable>? startSession)
     {
         ArgumentNullException.ThrowIfNull(loader);
         lock (s_runLock)
         {
+            using var session = startSession?.Invoke();
             // The GUI pass drives OnGUI once per frame; Step must not run it too.
             _loop.DeferImguiToRenderer();
             _loop.Boot(loader, level);

@@ -9,6 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Uwp.Runtime" />
+    <InternalsVisibleTo Include="uwp" />
     <InternalsVisibleTo Include="Uwp.Backend.SilkGL" />
     <InternalsVisibleTo Include="Uwp.Backend.OpenAL" />
     <InternalsVisibleTo Include="Uwp.Formats.Tests" />

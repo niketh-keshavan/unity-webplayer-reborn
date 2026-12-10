@@ -10,11 +10,12 @@ using Uwp.Backend.SilkGL.Window;
 using Uwp.Formats.Bundle;
 using Uwp.Runtime.Hosting;
 using Uwp.Runtime.Player;
+using UnityEngine;
 
 namespace Uwp.Cli;
 
 /// <summary>
-/// Implements <c>uwp play &lt;bundle.unity3d&gt; [--level N] [--width W] [--height H] [--fps N] [--frames N] [--verbose]</c>:
+/// Implements <c>uwp play &lt;bundle.unity3d&gt; [--level N] [--width W] [--height H] [--fps N] [--frames N] [--mute] [--verbose]</c>:
 /// opens a window (OpenGL 3.3 core) and runs the level at a fixed 60 Hz until the window closes or the game quits.
 /// <para>
 /// Security note: managed game assemblies from the bundle execute in-process with the caller's privileges
@@ -23,24 +24,36 @@ namespace Uwp.Cli;
 /// </summary>
 public static class PlayCommand
 {
-    public const string Usage = "uwp play <bundle.unity3d> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--verbose]";
+    public const string Usage = "uwp play <bundle.unity3d> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--mute] [--verbose]";
 
-    public static int Run(string[] args, TextWriter stdout, TextWriter stderr)
+    public static int Run(string[] args, TextWriter stdout, TextWriter stderr) =>
+        Run(args, stdout, stderr, AudioSession.OpenAL);
+
+    internal static int Run(string[] args, TextWriter stdout, TextWriter stderr, Func<Action<string>?, IAudioBackend?> openAudio)
     {
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(stdout);
         ArgumentNullException.ThrowIfNull(stderr);
 
-        if (!PlayerArgs.TryParse(args, Usage, PlayerArgOptions.Display, out PlayerArgs parsed, stderr))
+        if (args.Any(arg => arg is "--help" or "-h"))
+        {
+            stdout.WriteLine($"Usage: {Usage}");
+            stdout.WriteLine("  --mute     Do not open an audio device.");
+            stdout.WriteLine("  --verbose  Include per-frame OpenAL voice activity when audio is active.");
+            return 0;
+        }
+
+        if (!PlayerArgs.TryParse(args, Usage, PlayerArgOptions.Display | PlayerArgOptions.Mute, out PlayerArgs parsed, stderr))
         {
             return 1;
         }
 
-        return Execute(parsed, stdout, stderr, offscreen: false, out _);
+        return Execute(parsed, stdout, stderr, offscreen: false, out _, openAudio);
     }
 
     /// <summary>Shared by <c>play</c> and <c>screenshot</c>.</summary>
-    internal static int Execute(PlayerArgs a, TextWriter stdout, TextWriter stderr, bool offscreen, out GlRunResult? runResult)
+    internal static int Execute(PlayerArgs a, TextWriter stdout, TextWriter stderr, bool offscreen, out GlRunResult? runResult,
+        Func<Action<string>?, IAudioBackend?>? openAudio = null)
     {
         runResult = null;
         if (!File.Exists(a.BundlePath))
@@ -74,10 +87,22 @@ public static class PlayCommand
             ScreenshotPath = a.Output,
         });
 
+        Func<IAudioBackend?>? factory = offscreen || a.Mute || openAudio is null ? null
+            : () => openAudio(a.Verbose ? line => stderr.WriteLine($"[audio] {line}") : null);
         GlRunResult result;
+        ConsoleCancelEventHandler? cancelHandler = null;
+        if (!offscreen)
+        {
+            cancelHandler = (_, eventArgs) =>
+            {
+                eventArgs.Cancel = true;
+                Application.Quit();
+            };
+            Console.CancelKeyPress += cancelHandler;
+        }
         try
         {
-            result = host.Run(opened.Loader, a.Level);
+            result = host.Run(opened.Loader, a.Level, () => AudioSession.Start(factory, stderr));
         }
         catch (PlayerBootException ex)
         {
@@ -88,6 +113,10 @@ public static class PlayCommand
         {
             stderr.WriteLine($"Error: {ex.Message}");
             return 1;
+        }
+        finally
+        {
+            if (cancelHandler is not null) Console.CancelKeyPress -= cancelHandler;
         }
 
         runResult = result;
@@ -163,6 +192,8 @@ internal enum PlayerArgOptions
     Press = 4,
     /// <summary>--json.</summary>
     Json = 8,
+    /// <summary>--mute (windowed play only).</summary>
+    Mute = 16,
 }
 
 /// <summary>Option parsing shared by <c>play</c>, <c>screenshot</c> and <c>run-headless</c>.</summary>
@@ -177,6 +208,7 @@ internal sealed class PlayerArgs
     public string? Output { get; set; }
     public bool Verbose { get; set; }
     public bool Json { get; set; }
+    public bool Mute { get; set; }
     public string Physics { get; set; } = "bepu";
 
     /// <summary>Scripted key presses from repeated <c>--press KEY@FRAME[:HOLD]</c> (screenshot and run-headless).</summary>
@@ -219,6 +251,10 @@ internal sealed class PlayerArgs
             {
                 case "--verbose":
                     parsed.Verbose = true;
+                    break;
+                case "--mute":
+                    if (!options.HasFlag(PlayerArgOptions.Mute)) return Fail("unknown option '--mute'.");
+                    parsed.Mute = true;
                     break;
                 case "--json":
                     if (!allowJson) return Fail("unknown option '--json'.");

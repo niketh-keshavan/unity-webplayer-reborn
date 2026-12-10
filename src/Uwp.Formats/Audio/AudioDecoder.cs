@@ -3,9 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using NLayer;
 using NVorbis;
-using UnityEngine;
 
-namespace Uwp.Backend.OpenAL
+namespace Uwp.Formats.Audio
 {
     public enum AudioFormat
     {
@@ -56,12 +55,6 @@ namespace Uwp.Backend.OpenAL
                 AudioFormat.Mp3 => DecodeMp3(stream),
                 _ => throw new NotSupportedException($"Unsupported or unrecognized audio format: {format}")
             };
-        }
-
-        public static AudioClip DecodeToClip(string name, byte[] data, AudioFormat format = AudioFormat.Auto)
-        {
-            DecodedAudio decoded = Decode(data, format);
-            return AudioClip.CreateFromSamples(name ?? string.Empty, decoded.Samples, decoded.Channels, decoded.SampleRate);
         }
 
         public static short[] FloatToPcm16(float[] samples)

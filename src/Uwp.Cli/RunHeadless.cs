@@ -53,6 +53,7 @@ public static class RunHeadlessCommand
             return 1;
         }
 
+        using var audio = AudioSession.Start(null, stderr);
         using BundleFile bundle = BundleReader.Open(bundlePath);
 
         // Denied entries (UnityEngine*, mscorlib, System*) are never read from the bundle.

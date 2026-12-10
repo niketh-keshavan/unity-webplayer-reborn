@@ -45,10 +45,20 @@ dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll play path/to/game.unity3d
 
 | Command | What it does |
 |---|---|
-| `play <bundle> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--physics bepu\|kinematic] [--verbose]` | Launch the game in a window |
+| `play <bundle> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--physics bepu\|kinematic] [--mute] [--verbose]` | Launch the game in a window. `--mute` skips OpenAL; otherwise, an unavailable OpenAL device or library falls back to silence. `--verbose` shows OpenAL voice activity. |
 | `screenshot <bundle> [--frames N] [-o out.png] [--level N] [--width W] [--height H] [--fps N] [--physics bepu\|kinematic] [--verbose]` | Run N frames and save a PNG |
 | `run-headless <bundle> [--frames N] [--level N] [--json] [--physics bepu\|kinematic] [--verbose]` | Boot a level and step N frames without a window |
 | `list <bundle>` | List files inside a bundle |
+
+### Getting sound
+
+`uwp play` uses Silk.NET.OpenAL bindings but does not bundle the native OpenAL library. If it cannot load the native library, it prints one `[audio] OpenAL unavailable (...); continuing silently.` line and continues without sound; pass `--mute` to skip audio initialization intentionally.
+
+- **Windows:** install OpenAL Soft and put `soft_oal.dll` (or `OpenAL32.dll`) next to `uwp.dll` or somewhere on `PATH`. OpenAL Soft provides Windows binaries at [openal-soft.org](https://openal-soft.org/).
+- **macOS:** the system OpenAL framework normally works. If it is unavailable, install OpenAL Soft with `brew install openal-soft`.
+- **Linux:** install your distribution's `libopenal1` or `openal-soft` package.
+
+Native OpenAL Soft packaging is tracked in [#198](https://github.com/niketh-keshavan/unity-webplayer-reborn/issues/198).
 | `inspect <bundle>` | Print bundle header, storage blocks, and file table |
 | `extract <bundle> [-o DIR]` | Extract bundle contents (defaults to `<bundle>_extracted`) |
 | `dump-scene <bundle> [--json] [--file NAME]` | Dump decoded scene objects from serialized files |

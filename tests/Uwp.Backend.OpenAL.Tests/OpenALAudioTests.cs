@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Uwp.Formats.Audio;
 using UnityEngine;
 using Xunit;
 
@@ -104,15 +105,15 @@ namespace Uwp.Backend.OpenAL.Tests
         }
 
         [Fact]
-        public void DecodeToClip_And_FloatToPcm16_ClampCorrectly()
+        public void DecodeWav_And_FloatToPcm16_ClampCorrectly()
         {
             byte[] payload = new byte[] { 0x00, 0x40, 0x00, 0xC0 }; // +16384, -16384
             byte[] wav = BuildWav(1, 1, 44100, 16, payload);
 
-            AudioClip clip = AudioDecoder.DecodeToClip("test", wav);
-            Assert.Equal(2, clip.samples);
-            Assert.Equal(1, clip.channels);
-            Assert.Equal(44100, clip.frequency);
+            DecodedAudio clip = AudioDecoder.Decode(wav);
+            Assert.Equal(2, clip.Samples.Length);
+            Assert.Equal(1, clip.Channels);
+            Assert.Equal(44100, clip.SampleRate);
 
             short[] pcm = AudioDecoder.FloatToPcm16(new[] { 2.0f, -2.0f, 0f });
             Assert.Equal(32767, pcm[0]);
@@ -279,6 +280,28 @@ namespace Uwp.Backend.OpenAL.Tests
             // Caller's stream must still be open and usable.
             ms.Position = 0;
             Assert.True(ms.CanRead);
+        }
+
+        [Fact]
+        public void Dispose_RestoresBackendInstalledBeforeOpenAL()
+        {
+            IAudioBackend original = AudioRuntime.Backend;
+            var prior = new FakeAudioBackend();
+            try
+            {
+                AudioRuntime.Backend = prior;
+                var backend = new OpenALAudioBackend();
+                backend.Install();
+                Assert.Same(backend, AudioRuntime.Backend);
+
+                backend.Dispose();
+
+                Assert.Same(prior, AudioRuntime.Backend);
+            }
+            finally
+            {
+                AudioRuntime.Backend = original;
+            }
         }
 
         [SkippableFact]

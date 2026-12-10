@@ -44,6 +44,7 @@ namespace UnityEngine
             c._channels = channels;
             c._frequency = frequency;
             c._data = interleavedSamples;
+            c.name = name;
             return c;
         }
 
