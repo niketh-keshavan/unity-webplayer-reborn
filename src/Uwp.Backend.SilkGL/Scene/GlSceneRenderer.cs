@@ -32,6 +32,8 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     // Reused per-renderer submesh plan (see PlanSubmeshes); avoids allocating a list for every renderer every frame.
     private readonly List<(int Submesh, int Material)> _plan = new List<(int Submesh, int Material)>();
     private GlTextMeshRenderer? _textMeshes;
+    private readonly SpriteDrawList _spriteDraws = new();
+    private readonly GlParticleRenderer _spriteGl = new();
     private readonly FontAtlasCache _fonts;
     private readonly TextMeshGeometryCache _textGeometry = new TextMeshGeometryCache();
     private readonly ParticleDrawList _particleDraws = new ParticleDrawList();
@@ -174,7 +176,11 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
 
         float[] ambient = { DefaultAmbient.x, DefaultAmbient.y, DefaultAmbient.z };
         List<DrawItem> sortedOpaque = SceneSorting.SortOpaque(opaque, d => d.CameraDepth);
-        List<DrawItem> sortedTransparent = SceneSorting.SortTransparent(transparent, d => d.CameraDepth);
+        List<SpriteDrawItem>? sprites = replacementShader == null ? CollectSpriteDraws(camera, shimView) : null;
+        bool hasSprites = sprites is { Count: > 0 };
+        if (hasSprites)
+            foreach (SpriteDrawItem sprite in sprites!) transparent.Add(new DrawItem(sprite));
+        List<DrawItem> sortedTransparent = SortTransparentDraws(transparent, hasSprites);
 
         gl.Enable(EnableCap.DepthTest);
         gl.DepthFunc(DepthFunction.Lequal);
@@ -192,8 +198,21 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
             _particleGl!.Upload(gl, _particleDraws.Vertices, particleVertices);
             _particleGl.Begin(gl, viewProj);
         }
+        if (hasSprites)
+        {
+            _spriteGl.Upload(gl, SpriteVertices, _spriteDraws.VertexCount);
+            _spriteGl.Begin(gl, viewProj);
+        }
         foreach (DrawItem item in sortedTransparent)
         {
+            if (item.Sprite is SpriteDrawItem sprite)
+            {
+                ApplyBlend(gl, SceneBlendMode.Alpha);
+                gl.Disable(EnableCap.CullFace);
+                _spriteGl.Draw(gl, ctx.Textures.Get(sprite.Texture), sprite.FirstVertex, sprite.VertexCount);
+                gl.Enable(EnableCap.CullFace);
+                continue;
+            }
             ApplyBlend(gl, item.Info.Blend);
             if (item.Particle != null)
             {
@@ -207,6 +226,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
                 Draw(ctx, item, viewProj, ambient, lightPos, lightColor, lightSpotDir, lightCount);
             }
         }
+        if (hasSprites) _spriteGl.End(gl);
         if (particleVertices > 0) _particleGl!.End(gl);
 
         // TextMesh glyph quads: alpha-blended, after the meshes, back to front. Text writes no depth, so it composites
@@ -235,6 +255,17 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         return texts;
     }
 
+    // UNVERIFIED: exact mixed renderer ordering, distance anchor and Unity's final tie-breaker.
+    internal static List<DrawItem> SortTransparentDraws(List<DrawItem> transparent, bool hasSprites) => hasSprites
+        ? transparent.OrderBy(d => d.Sprite?.LayerRank ?? SortingLayers.Rank(0))
+                     .ThenBy(d => d.Sprite?.Order ?? 0).ThenByDescending(d => d.CameraDepth).ToList()
+        : SceneSorting.SortTransparent(transparent, d => d.CameraDepth);
+
+    internal float[] SpriteVertices => _spriteDraws.Vertices;
+
+    internal List<SpriteDrawItem> CollectSpriteDraws(Camera camera, float[] shimView) =>
+        _spriteDraws.Build(ObjectRegistry.OfType<SpriteRenderer>(), camera, shimView);
+
     /// <summary>Releases GL objects. Call on the window thread while the context is current.</summary>
     public void Dispose()
     {
@@ -249,6 +280,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         _textMeshes = null;
         _particleGl?.Dispose();
         _particleGl = null;
+        _spriteGl.Dispose();
         _gl = null;
     }
 
@@ -648,6 +680,15 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
             Particle = particle;
         }
 
+        public DrawItem(SpriteDrawItem sprite) : this()
+        {
+            Sprite = sprite;
+            Model = IdentityMatrix;
+            Normal = IdentityNormal;
+            CameraDepth = sprite.Distance;
+        }
+
+        public SpriteDrawItem? Sprite { get; }
         public GpuSubmesh Submesh { get; }
         public Material? Material { get; }
         public SceneShaderInfo Info { get; }

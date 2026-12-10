@@ -1,4 +1,4 @@
-// UnityEngine types that uGUI (UnityEngine.UI.dll) signatures reference: Sprite, Canvas, RectTransform,
+// UnityEngine types that uGUI (UnityEngine.UI.dll) signatures reference: Canvas, RectTransform,
 // TextGenerator, VerticalWrapMode, and the UnityEvent / UnityAction family. Data-holding only; no rendering or layout.
 
 using System;
@@ -7,12 +7,6 @@ using UnityEngine.Events;
 
 namespace UnityEngine
 {
-    /// <summary>2D image asset. Holds its texture reference; sprite slicing and atlasing are not implemented.</summary>
-    public partial class Sprite : Object
-    {
-        public Texture texture { get; internal set; }
-    }
-
     /// <summary>How a canvas maps its elements to the screen.</summary>
     public enum RenderMode
     {

@@ -6,6 +6,7 @@ using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using Uwp.Backend.SilkGL.Assets;
 using Uwp.Backend.SilkGL.Gui;
+using Uwp.Backend.SilkGL.Textures;
 using UnityEngine;
 using Xunit;
 using GL = Silk.NET.OpenGL.GL;
@@ -145,6 +146,52 @@ namespace Uwp.Backend.SilkGL.Tests
             finally
             {
                 window.Dispose();
+            }
+        }
+
+        [SkippableFact]
+        public void SpriteScenePassSamplesSubrectUprightAndAlphaBlendsTint()
+        {
+            Skip.If(Environment.GetEnvironmentVariable("UWP_GL_SMOKE") != "1", "Set UWP_GL_SMOKE=1.");
+            using IWindow window = TryCreateWindow(out string reason);
+            Skip.If(window == null, "No GL 3.3 context available: " + reason);
+            window.GLContext?.MakeCurrent();
+            using GL gl = GL.GetApi(window);
+            using var cache = new GlTextureCache(gl);
+            using var scene = new GlSceneRenderer();
+            var ctx = new GlContext(gl, cache) { FramebufferWidth = Size, FramebufferHeight = Size };
+            Screen.SetSize(Size, Size);
+            var cameraGo = new GameObject("sprite-pixel-camera");
+            var spriteGo = new GameObject("sprite-pixel-renderer");
+            var texture = new Texture2D(2, 2) { filterMode = FilterMode.Point };
+            Sprite sprite = Sprite.Create(texture, new Rect(1, 0, 1, 2), new Vector2(.5f, .5f), 1);
+            try
+            {
+                texture.SetPixels(new[] { Color.blue, Color.red, Color.blue, Color.green });
+                texture.Apply();
+                var camera = cameraGo.AddComponent<Camera>();
+                camera.orthographic = true;
+                camera.orthographicSize = 1.5f;
+                camera.clearFlags = CameraClearFlags.SolidColor;
+                camera.backgroundColor = Color.black;
+                cameraGo.transform.position = new Vector3(0, 0, -4);
+                var renderer = spriteGo.AddComponent<SpriteRenderer>();
+                renderer.sprite = sprite;
+                renderer.color = new Color(.5f, 1, 1, .5f);
+                Assert.True(scene.DrawCamera(ctx, camera));
+                byte[] top = ReadPixel(gl, 32, 21);
+                byte[] bottom = ReadPixel(gl, 32, 42);
+                byte[] outside = ReadPixel(gl, 5, 32);
+                Assert.Equal(0, top[0]); Assert.InRange(top[1], 127, 128); Assert.Equal(0, top[2]);
+                Assert.InRange(bottom[0], 63, 64); Assert.Equal(0, bottom[1]); Assert.Equal(0, bottom[2]);
+                Assert.Equal(new byte[] { 0, 0, 0 }, new[] { outside[0], outside[1], outside[2] });
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(cameraGo);
+                UnityEngine.Object.DestroyImmediate(spriteGo);
+                UnityEngine.Object.DestroyImmediate(sprite);
+                UnityEngine.Object.DestroyImmediate(texture);
             }
         }
 

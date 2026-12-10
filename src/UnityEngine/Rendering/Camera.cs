@@ -33,6 +33,8 @@ namespace UnityEngine
         private Matrix4x4 _worldToCameraOverride;
         private bool _hasWorldToCameraOverride;
 
+        public bool useOcclusionCulling { get; set; } = true;
+
         public Camera()
         {
             lock (Registry) Registry.Add(this);

@@ -24,6 +24,13 @@ public static class ClassId
     public const int Font = 128;
     public const int GUITexture = 131;
     public const int GUIText = 132;
+    public const int Rigidbody2D = 50;
+    public const int CircleCollider2D = 58;
+    public const int PolygonCollider2D = 60;
+    public const int BoxCollider2D = 61;
+    public const int PhysicsMaterial2D = 62;
+    public const int SpriteRenderer = 212;
+    public const int Sprite = 213;
 }
 
 /// <summary>Dispatches a TypeTree object to its typed core-asset decoder.</summary>
