@@ -525,7 +525,10 @@ namespace UnityEngine
         {
             NextId();
             if (!IsRepaint()) return;
-            DrawStyled(Adjust(position), content, style, false, fillWhenNoBackground: true);
+            // The background-less plate stands in for skin art the shim does not have, so it only makes sense behind
+            // something: an empty label (a HUD that clears its message, often full screen) draws nothing in Unity.
+            bool hasContent = content != null && (content.image != null || !string.IsNullOrEmpty(content.text));
+            DrawStyled(Adjust(position), content, style, false, fillWhenNoBackground: hasContent);
         }
 
         internal static void DrawBox(Rect position, GUIContent content, GUIStyle style)

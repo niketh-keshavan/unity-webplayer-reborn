@@ -571,6 +571,29 @@ namespace UnityEngine.Tests
             }
         }
 
+        [Fact]
+        public void EmptyLabel_DrawsNoPlate_LabelWithText_Does()
+        {
+            // psycop clears its HUD by drawing GUI.Label(full screen, "") every frame; a plate behind it hid the
+            // whole scene in white (#185). An empty label draws nothing in Unity.
+            RecordingGui gui = new RecordingGui();
+            RenderHooks.Gui = gui;
+            try
+            {
+                GuiPass.Run(() => GUI.Label(new Rect(0f, 0f, 800f, 600f), string.Empty));
+                Assert.Empty(gui.Filled);
+                Assert.Empty(gui.Text);
+
+                GuiPass.Run(() => GUI.Label(new Rect(0f, 0f, 80f, 20f), "hi"));
+                Assert.Contains(new Rect(0f, 0f, 80f, 20f), gui.Filled);
+                Assert.Contains("hi", gui.Text);
+            }
+            finally
+            {
+                RenderHooks.Gui = null;
+            }
+        }
+
         // ---- Camera projection (left-handed; camera at z = -10 looking down +Z; 800x600 screen) ----
 
         private static Camera MakeCamera(Vector3 position)

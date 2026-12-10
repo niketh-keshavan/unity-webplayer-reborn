@@ -81,6 +81,9 @@ namespace Uwp.Backend.SilkGL.Gui
         /// <summary>The GL backend, created on first Draw. Null before that.</summary>
         internal GlGuiBackend? Backend => _backend;
 
+        /// <summary>When set, Draw records every GUITexture/GUIText/OnGUI draw (and skipped GUIElements) into it.</summary>
+        public DrawTrace? Trace { get; set; }
+
         /// <summary>Clears cameras (if enabled), then draws GUIElements and the IMGUI pass. Requires GL context current.</summary>
         public void Draw(GlContext ctx)
         {
@@ -101,9 +104,12 @@ namespace Uwp.Backend.SilkGL.Gui
             bool completed = false;
             IGuiBackend previous = RenderHooks.Gui;
             RenderHooks.Gui = backend;
+            DrawTrace? trace = Trace;
+            backend.Trace = trace;
             try
             {
-                DrawGuiElements(backend, logicalH);
+                DrawGuiElements(backend, logicalH, trace);
+                if (trace != null) trace.GuiSource = "OnGUI";
                 if (_runImgui != null)
                 {
                     _runImgui();
@@ -112,6 +118,7 @@ namespace Uwp.Backend.SilkGL.Gui
             }
             finally
             {
+                backend.Trace = null;
                 RenderHooks.Gui = previous;
                 if (completed)
                 {
@@ -221,7 +228,7 @@ namespace Uwp.Backend.SilkGL.Gui
             RenderHooks.Gui = backend;
             try
             {
-                DrawGuiElements(backend, screenHeight);
+                DrawGuiElements(backend, screenHeight, Trace);
                 if (_runImgui != null)
                 {
                     _runImgui();
@@ -252,7 +259,7 @@ namespace Uwp.Backend.SilkGL.Gui
             return new Rect(bottomLeft.x, screenHeight - (bottomLeft.y + bottomLeft.height), bottomLeft.width, bottomLeft.height);
         }
 
-        private static void DrawGuiElements(IGuiBackend backend, float screenHeight)
+        private static void DrawGuiElements(IGuiBackend backend, float screenHeight, DrawTrace? trace)
         {
             // Collect all GUIElements in a single pass so GUITexture and GUIText at equal depth
             // preserve their scene/creation order rather than grouping by type.
@@ -266,13 +273,23 @@ namespace Uwp.Backend.SilkGL.Gui
             {
                 if (element is GUITexture gt)
                 {
-                    if (gt.texture == null) continue;
+                    if (trace != null) trace.GuiSource = "GUITexture " + gt.gameObject.name;
+                    if (gt.texture == null)
+                    {
+                        trace?.GuiSkipped.Add($"GUITexture {gt.gameObject.name}: no texture");
+                        continue;
+                    }
                     Rect r = ToTopLeftOrigin(gt.GetScreenRectForInset(), screenHeight);
-                    backend.DrawTexture(r, gt.texture, gt.color);
+                    backend.DrawTexture(r, gt.texture, gt.DrawTint());
                 }
                 else if (element is GUIText gtext)
                 {
-                    if (string.IsNullOrEmpty(gtext.text)) continue;
+                    if (trace != null) trace.GuiSource = "GUIText " + gtext.gameObject.name;
+                    if (string.IsNullOrEmpty(gtext.text))
+                    {
+                        trace?.GuiSkipped.Add($"GUIText {gtext.gameObject.name}: empty text");
+                        continue;
+                    }
                     Rect bottomLeft = MeasureGuiTextRect(gtext, glBackend);
                     Rect r = ToTopLeftOrigin(bottomLeft, screenHeight);
                     if (glBackend != null)

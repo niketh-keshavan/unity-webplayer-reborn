@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Silk.NET.OpenGL;
 using Uwp.Backend.SilkGL.Gui;
 using UnityEngine;
+using UnityEngine.Internal;
 using GL = Silk.NET.OpenGL.GL;
 using Texture = UnityEngine.Texture;
 
@@ -47,7 +48,54 @@ public sealed class GlFrameRenderer : IGlFrameRenderer, IDisposable
     /// <summary>Runs after all cameras, with the full framebuffer viewport. Null disables the overlay.</summary>
     public Action<GlContext>? GuiOverlay { get; set; }
 
+    /// <summary>
+    /// When set, the next frames record their cameras, renderer decisions and GUI draws into it. The host installs a
+    /// fresh trace for the frame it captures and clears it afterwards.
+    /// </summary>
+    public DrawTrace? Trace { get; set; }
+
     public void RenderFrame(GlContext ctx)
+    {
+        DrawTrace? trace = Trace;
+        _scene.Trace = trace;
+        if (_gui != null) _gui.Trace = trace;
+        if (trace != null) BeginTrace(trace, ctx);
+        try
+        {
+            RenderFrameCore(ctx, trace);
+        }
+        finally
+        {
+            _scene.Trace = null;
+            if (_gui != null) _gui.Trace = null;
+        }
+    }
+
+    private static void BeginTrace(DrawTrace trace, GlContext ctx)
+    {
+        trace.ScreenWidth = Screen.width;
+        trace.ScreenHeight = Screen.height;
+        trace.FramebufferWidth = ctx.FramebufferWidth;
+        trace.FramebufferHeight = ctx.FramebufferHeight;
+        trace.RendererTypes.Clear();
+        foreach (Renderer r in ObjectRegistry.OfType<Renderer>())
+        {
+            string type = r.GetType().Name;
+            trace.RendererTypes[type] = trace.RendererTypes.TryGetValue(type, out int n) ? n + 1 : 1;
+        }
+
+        // Disabled or inactive cameras never reach DrawCamera; list them so "no camera" is distinguishable from
+        // "camera switched off".
+        foreach (Camera c in ObjectRegistry.OfType<Camera>())
+        {
+            if (c.isActiveAndEnabled) continue;
+            CameraTrace ct = DrawTraceRecorder.Camera(c, null);
+            ct.SkipReason = c.gameObject != null && !c.gameObject.activeInHierarchy ? "inactive" : "disabled";
+            trace.Cameras.Add(ct);
+        }
+    }
+
+    private void RenderFrameCore(GlContext ctx, DrawTrace? trace)
     {
         GL gl = ctx.Gl;
         _scene.Context = ctx;
@@ -72,6 +120,7 @@ public sealed class GlFrameRenderer : IGlFrameRenderer, IDisposable
                 if (_scene.DrawCamera(ctx, camera))
                     rendered++;
             }
+            if (trace != null) trace.CamerasRendered = rendered;
 
             if (rendered == 0)
             {
