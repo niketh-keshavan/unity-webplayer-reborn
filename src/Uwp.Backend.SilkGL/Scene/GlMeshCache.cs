@@ -93,6 +93,24 @@ public sealed class GlMeshCache : IDisposable
         return gpu;
     }
 
+    /// <summary>Returns an entry for a mesh whose vertices are rewritten every frame, skipping the per-frame fingerprint.</summary>
+    internal GpuMesh GetDynamic(Mesh mesh, out bool created)
+    {
+        if (mesh == null) throw new ArgumentNullException(nameof(mesh));
+        int id = mesh.GetInstanceID();
+        if (_meshes.TryGetValue(id, out CacheEntry? entry)
+            && entry.MeshRef.TryGetTarget(out Mesh? target) && ReferenceEquals(target, mesh))
+        {
+            created = false;
+            return entry.Gpu;
+        }
+
+        GpuMesh gpu = Upload(mesh, Fingerprint(mesh));
+        _meshes[id] = new CacheEntry(mesh, gpu);
+        created = true;
+        return gpu;
+    }
+
     /// <summary>Forces the next Get to re-upload the mesh.</summary>
     public void Invalidate(Mesh mesh)
     {

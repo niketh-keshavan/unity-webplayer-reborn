@@ -62,6 +62,22 @@ public class SkinnedDrawMeshTests
     }
 
     [Fact]
+    public void Skinned_draw_refresh_seam_receives_deformed_vertices_on_each_frame()
+    {
+        UE.SkinnedMeshRenderer smr = Renderer(withBones: true, out UE.Transform bone);
+        var renderer = new GlSceneRenderer();
+        var refreshed = new System.Collections.Generic.List<UE.Vector3[]>();
+        void Refresh(UE.Mesh mesh) => refreshed.Add(mesh.vertices);
+
+        renderer.SkinnedDrawMesh(smr, out _, Refresh);
+        bone.localPosition = new UE.Vector3(2f, 0f, 0f);
+        renderer.SkinnedDrawMesh(smr, out _, Refresh);
+
+        Assert.Equal(2, refreshed.Count);
+        Assert.Equal(3f, refreshed[1][0].x, 4);
+    }
+
+    [Fact]
     public void No_bones_draws_the_shared_mesh_in_rest_pose()
     {
         UE.SkinnedMeshRenderer smr = Renderer(withBones: false, out _);

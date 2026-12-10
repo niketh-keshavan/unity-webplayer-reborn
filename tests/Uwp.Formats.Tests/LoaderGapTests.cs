@@ -13,6 +13,58 @@ namespace Uwp.Formats.Tests;
 /// <summary>Loader gaps from issue #31: mesh VertexData, DXT/RGB565 textures, quiet built-in classes.</summary>
 public class LoaderGapTests
 {
+    [Fact]
+    public void AnimationClipHydration_keeps_empty_path_position_curves_on_its_own_transform()
+    {
+        var binder = new ValueBinder(_ => null, (_, _) => { });
+        var rawClip = new TypeTreeObject
+        {
+            ["m_Name"] = "RootMotion",
+            ["m_SampleRate"] = 30f,
+            ["m_WrapMode"] = (int)UE.WrapMode.ClampForever,
+            ["m_PositionCurves"] = new List<object?>
+            {
+                new TypeTreeObject
+                {
+                    ["path"] = string.Empty,
+                    ["curve"] = new TypeTreeObject
+                    {
+                        ["m_Curve"] = new List<object?>
+                        {
+                            new TypeTreeObject
+                            {
+                                ["time"] = 0f,
+                                ["value"] = new TypeTreeObject { ["x"] = 0f, ["y"] = 0f, ["z"] = 0f },
+                                ["inSlope"] = new TypeTreeObject { ["x"] = 0f, ["y"] = 0f, ["z"] = 0f },
+                                ["outSlope"] = new TypeTreeObject { ["x"] = 2f, ["y"] = 0f, ["z"] = 0f },
+                            },
+                            new TypeTreeObject
+                            {
+                                ["time"] = 1f,
+                                ["value"] = new TypeTreeObject { ["x"] = 2f, ["y"] = 0f, ["z"] = 0f },
+                                ["inSlope"] = new TypeTreeObject { ["x"] = 2f, ["y"] = 0f, ["z"] = 0f },
+                                ["outSlope"] = new TypeTreeObject { ["x"] = 0f, ["y"] = 0f, ["z"] = 0f },
+                            },
+                        },
+                    },
+                },
+            },
+        };
+        UE.AnimationClip clip = Assert.IsType<UE.AnimationClip>(BuiltinComponentFactory.CreateShell(74, rawClip, binder));
+        BuiltinComponentFactory.Populate(clip, 74, rawClip, binder);
+
+        clip.name = "RootMotion";
+        var gameObject = new UE.GameObject("AnimatedRoot");
+        UE.Animation animation = gameObject.AddComponent<UE.Animation>();
+        animation.AddClip(clip, clip.name);
+        animation.Play(clip.name);
+        UE.AnimationState state = animation[clip.name];
+        state.time = 0.5f;
+        animation.Sample();
+
+        Assert.Equal(1f, gameObject.transform.localPosition.x, precision: 4);
+    }
+
     // ---- TextureCodec ----------------------------------------------------------------------------------------
 
     [Fact]

@@ -358,6 +358,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
 
         foreach (SkinnedMeshRenderer renderer in ObjectRegistry.OfType<SkinnedMeshRenderer>())
         {
+            // updateWhenOffscreen is hydrated for script reads; this GL path has no frustum/offscreen culling yet.
             if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
             if (!LayerIncluded(camera, renderer.gameObject)) continue;
             if (renderer.sharedMesh == null) continue;
@@ -373,7 +374,11 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     /// renderer has bones, bone weights and bind poses, else the shared mesh in rest pose. Exposed to tests so the
     /// draw-path decision can be asserted without a GL context (the GpuMesh is null then).
     /// </summary>
-    internal Mesh? SkinnedDrawMesh(SkinnedMeshRenderer renderer, out GpuMesh? uploaded)
+    internal Mesh? SkinnedDrawMesh(SkinnedMeshRenderer renderer, out GpuMesh? uploaded) =>
+        SkinnedDrawMesh(renderer, out uploaded, null);
+
+    /// <summary>Optional upload seam for verifying the per-frame deformed vertex stream without a GL context.</summary>
+    internal Mesh? SkinnedDrawMesh(SkinnedMeshRenderer renderer, out GpuMesh? uploaded, Action<Mesh>? refreshVertices)
     {
         uploaded = null;
         Mesh? shared = renderer.sharedMesh;
@@ -387,8 +392,16 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
 
         if (_meshes != null)
         {
-            uploaded = _meshes.Get(deformed);
-            _meshes.RefreshVertices(uploaded, deformed);
+            uploaded = _meshes.GetDynamic(deformed, out bool created);
+            if (!created)
+            {
+                if (refreshVertices != null) refreshVertices(deformed);
+                else _meshes.RefreshVertices(uploaded, deformed);
+            }
+        }
+        else
+        {
+            refreshVertices?.Invoke(deformed);
         }
 
         return deformed;

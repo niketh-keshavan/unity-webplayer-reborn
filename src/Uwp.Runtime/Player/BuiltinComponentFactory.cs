@@ -800,7 +800,7 @@ internal static class BuiltinComponentFactory
 
             string path = TreeValues.Str(TreeValues.Get(curveEntry, "path"));
             object? curveNode = TreeValues.Get(curveEntry, "curve");
-            if (curveNode is not IDictionary<string, object?> curve || path.Length == 0)
+            if (curveNode is not IDictionary<string, object?> curve)
             {
                 continue;
             }
