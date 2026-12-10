@@ -332,6 +332,14 @@ internal sealed class ValueBinder
             return true;
         }
 
+        // Some serialized UInt32 values (sorting-layer IDs, for example) are exposed as signed Int32 bit patterns.
+        // Reinterpret only the actual UInt32 representation; signed, wider and floating-point inputs stay checked.
+        if (type == typeof(int) && raw is uint bits32)
+        {
+            value = unchecked((int)bits32);
+            return true;
+        }
+
         if (type.IsPrimitive)
         {
             if (!TreeValues.TryDouble(raw, out double p))

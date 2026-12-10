@@ -80,6 +80,13 @@ internal static class BuiltinComponentFactory
         [ClassPhysicMaterial] = "PhysicMaterial",
         [ClassAnimator] = "Animator",
         [102] = "TextMesh",
+        [FA.ClassId.Sprite] = "Sprite",
+        [FA.ClassId.SpriteRenderer] = "SpriteRenderer",
+        [FA.ClassId.Rigidbody2D] = "Rigidbody2D",
+        [FA.ClassId.CircleCollider2D] = "CircleCollider2D",
+        [FA.ClassId.PolygonCollider2D] = "PolygonCollider2D",
+        [FA.ClassId.BoxCollider2D] = "BoxCollider2D",
+        [FA.ClassId.PhysicsMaterial2D] = "PhysicsMaterial2D",
     };
 
     /// <summary>True when the class is a built-in this factory can create.</summary>
@@ -207,6 +214,12 @@ internal static class BuiltinComponentFactory
             case FA.ClassId.Mesh:
                 PopulateMesh((UE.Mesh)shim, raw, binder);
                 return;
+            case FA.ClassId.Sprite:
+                SpriteSerialization.Populate((UE.Sprite)shim, raw, binder);
+                return;
+            case FA.ClassId.PolygonCollider2D:
+                SpriteSerialization.PopulatePaths((UE.PolygonCollider2D)shim, raw, binder);
+                break;
             case ClassAnimation:
                 foreach (object? item in TreeValues.Items(TreeValues.Get(raw, "m_Animations")))
                 {
@@ -266,6 +279,23 @@ internal static class BuiltinComponentFactory
             ("field of view", "fieldOfView"), ("orthographic", "orthographic"), ("orthographic size", "orthographicSize"));
         Component(FA.ClassId.Light, () => new UE.Light(),
             ("m_Type", "type"), ("m_Color", "color"), ("m_Intensity", "intensity"), ("m_Range", "range"), ("m_SpotAngle", "spotAngle"));
+        Asset(FA.ClassId.Sprite, () => new UE.Sprite());
+        Asset(FA.ClassId.PhysicsMaterial2D, () => new UE.PhysicsMaterial2D(),
+            ("friction", "friction"), ("bounciness", "bounciness"));
+        Component(FA.ClassId.SpriteRenderer, () => new UE.SpriteRenderer(),
+            ("m_Sprite", "sprite"), ("m_Color", "color"), ("m_Materials", "sharedMaterials"),
+            ("m_SortingLayerID", "sortingLayerID"), ("m_SortingOrder", "sortingOrder"),
+            ("m_CastShadows", "castShadows"), ("m_ReceiveShadows", "receiveShadows"));
+        Component(FA.ClassId.Rigidbody2D, () => new UE.Rigidbody2D(),
+            ("m_Mass", "mass"), ("m_LinearDrag", "drag"), ("m_AngularDrag", "angularDrag"),
+            ("m_GravityScale", "gravityScale"), ("m_FixedAngle", "fixedAngle"), ("m_IsKinematic", "isKinematic"),
+            ("m_Interpolate", "interpolation"), ("m_SleepingMode", "sleepMode"), ("m_CollisionDetection", "collisionDetectionMode"));
+        Component(FA.ClassId.BoxCollider2D, () => new UE.BoxCollider2D(),
+            ("m_IsTrigger", "isTrigger"), ("m_Material", "sharedMaterial"), ("m_Size", "size"), ("m_Center", "center"));
+        Component(FA.ClassId.CircleCollider2D, () => new UE.CircleCollider2D(),
+            ("m_IsTrigger", "isTrigger"), ("m_Material", "sharedMaterial"), ("m_Radius", "radius"), ("m_Center", "center"));
+        Component(FA.ClassId.PolygonCollider2D, () => new UE.PolygonCollider2D(),
+            ("m_IsTrigger", "isTrigger"), ("m_Material", "sharedMaterial"));
         Component(FA.ClassId.MeshRenderer, () => new UE.MeshRenderer(),
             ("m_CastShadows", "castShadows"), ("m_ReceiveShadows", "receiveShadows"), ("m_Materials", "sharedMaterials"));
         Component(ClassSkinnedMeshRenderer, () => new UE.SkinnedMeshRenderer(),

@@ -423,7 +423,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         lock (_materializeLock)
         {
             SerializedFile? target = FileFor(from, pptr.FileId);
-            return target is null ? ResolveBuiltinMesh(from, pptr) : Materialize(target, pptr.PathId);
+            return target is null ? ResolveBuiltinResource(from, pptr) : Materialize(target, pptr.PathId);
         }
     }
 
@@ -444,19 +444,21 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
 
     private readonly Dictionary<UE.PrimitiveType, UE.Mesh> _builtinMeshes = new();
 
-    /// <summary>
-    /// Resolves a PPtr into the engine's default resources to a shared primitive mesh. Returns null for anything else
-    /// (including external files that are not built in). Lock: _materializeLock.
-    /// </summary>
-    private UE.Mesh? ResolveBuiltinMesh(SerializedFile from, PPtr pptr)
+    private UE.Material? _defaultSpriteMaterial;
+
+    /// <summary>Fallback for observed built-in resources only. Lock: _materializeLock.</summary>
+    private UE.Object? ResolveBuiltinResource(SerializedFile from, PPtr pptr)
     {
         if (pptr.FileId <= 0 || pptr.FileId > from.Externals.Count) return null;
         FileIdentifier ext = from.Externals[pptr.FileId - 1];
         string key = NormalizeKey(string.IsNullOrEmpty(ext.PathName) ? ext.AssetPath : ext.PathName);
         if (!IsDefaultResourcesKey(key)) return null;
-        if (!s_builtinMeshIds.TryGetValue(pptr.PathId, out UE.PrimitiveType type)) return null;
-
-        return GetBuiltinMesh(type);
+        if (s_builtinMeshIds.TryGetValue(pptr.PathId, out UE.PrimitiveType type)) return GetBuiltinMesh(type);
+        // Unity 4.5 SpriteRenderers in the Nitrome and ADOFAI bundles point here.
+        if (pptr.PathId != 10754) return null;
+        if (_defaultSpriteMaterial == null)
+            _defaultSpriteMaterial = new UE.Material(UE.Shader.Find("Sprites/Default")) { name = "Sprites-Default" };
+        return _defaultSpriteMaterial;
     }
 
     /// <summary>
@@ -524,6 +526,19 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         GlobalManagers globals = GetGlobalManagers();
         _globalsApplied = true;
         UE.LayerMask.ClearLayers();
+        UE.SortingLayers.Clear();
+        foreach (SerializedFile file in _files)
+        {
+            ObjectInfo? tagInfo = file.Objects.FirstOrDefault(o => o.ClassId == ClassTagManager);
+            if (tagInfo is null || ReadRaw(file, tagInfo) is not { } manager) continue;
+            var sortingLayers = TreeValues.Items(TreeValues.Get(manager, "m_SortingLayers"));
+            for (int i = 0; i < sortingLayers.Count; i++)
+            {
+                if (sortingLayers[i] is TypeTreeObject layer && TreeValues.Get(layer, "uniqueID") is uint id)
+                    UE.SortingLayers.Register(unchecked((int)id), TreeValues.Str(TreeValues.Get(layer, "name")), i);
+            }
+            break;
+        }
         for (int i = 0; i < globals.Layers.Count && i < 32; i++)
         {
             if (!string.IsNullOrEmpty(globals.Layers[i]))

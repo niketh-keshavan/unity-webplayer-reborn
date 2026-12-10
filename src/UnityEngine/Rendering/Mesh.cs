@@ -530,10 +530,7 @@ namespace UnityEngine
 
         public bool castShadows { get; set; }
 
-        /// <summary>
-        /// Stored only. NGUI sets it on its draw calls. The shim's draw order does not read it yet (UNVERIFIED impact:
-        /// overlapping NGUI panels may draw in scene order rather than sortingOrder).
-        /// </summary>
+        /// <summary>Order within a sorting layer. Read by the sprite pass; stored only for other renderers.</summary>
         public int sortingOrder { get; set; }
 
         public bool receiveShadows { get; set; }

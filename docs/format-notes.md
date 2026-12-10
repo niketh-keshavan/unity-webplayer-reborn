@@ -803,6 +803,49 @@ layouts and is decoded.
 
 ---
 
+### 9.3e Unity 4.5 sprite and 2D component type trees
+
+Observed in Nitrome 8bitdoves, Nite Nite and Rockitty 9 Lives (`4.5.0f6`),
+A Dance of Fire and Ice and Soccer Physics (`4.5.2f1`), and Age of Speed Underworld (`4.5.5p5`).
+Counts are serialized objects across all entries, including prefabs and later levels.
+
+| Bundle | SpriteRenderer (212) | Sprite (213) | Rigidbody2D (50) | Box (61) | Circle (58) | Polygon (60) |
+|---|---:|---:|---:|---:|---:|---:|
+| 8bitdoves | 119 | 347 | 4 | 9 | 1 | 5 |
+| Nite Nite | 26 | 149 | 6 | 4 | 6 | 0 |
+| Rockitty 9 Lives | 19 | 137 | 0 | 0 | 0 | 0 |
+| A Dance of Fire and Ice | 20 | 14 | 0 | 7 | 0 | 0 |
+| Soccer Physics | 0 | 0 | 41 | 59 | 12 | 35 |
+| Age of Speed Underworld | 885 | 191 | 0 | 127 | 0 | 0 |
+
+- `SpriteRenderer`: `m_Sprite` and `m_Materials` PPtrs, `m_Enabled`, float `m_Color`, unsigned
+  `m_SortingLayerID`, signed 16-bit `m_SortingOrder`; no flip fields. `TagManager` (78) stores
+  `m_SortingLayers[]` as `{name,userID,uniqueID}`. `uniqueID` matches the renderer's ID; the
+  implementation uses array order, not numeric ID order. E.g. 8bitdoves stores `Background`
+  (`3952356333`) before `Default` (`0`). Several renderers point to path `10754` in
+  `library/unity default resources`; the player maps this to its `Sprites-Default` fallback.
+- `Sprite`: `m_Rect`, `m_Offset`, `m_Border`, `m_PixelsToUnits`, `m_Extrude` and `m_RD`.
+  The latter has `texture` (Texture2D PPtr), `vertices[].pos`, `indices[]` (UInt16),
+  `textureRect`, `textureRectOffset`, `settingsRaw` and `uvTransform`. In 8bitdoves,
+  `cloud_platfrom3` has a 52x50 rect, `m_Offset=(-26,25)` and local vertices spanning
+  `[0,.52] x [-.50,0]`; the pixel pivot is therefore the rect center plus `m_Offset`.
+  In A Dance of Fire and Ice, `planets_0` has a lower-left texture rect position of
+  `(2.919355,905.97314)`, local lower-left `(-.42,-.42)`, and `uvTransform=(97.31183,43.79032,97.31183,946.8441)`.
+  Applying `(local.x*x+y, local.y*z+w)` reproduces the non-zero atlas position; texture dimensions
+  then normalize to UVs. All six samples use the same observed 4.5 field names for classes they contain.
+- `Rigidbody2D`: `m_Mass`, `m_LinearDrag`, `m_AngularDrag`, `m_GravityScale`, `m_FixedAngle`,
+  `m_IsKinematic`, `m_Interpolate`, `m_SleepingMode`, `m_CollisionDetection`.
+  Colliders share `m_Enabled`, `m_Material`, `m_IsTrigger`; Box adds `m_Size`/`m_Center`, Circle adds
+  `m_Radius`/`m_Center`, Polygon adds `m_Poly.m_Paths` (nested vector of Vector2).
+  `PhysicsMaterial2D` (62) stores `friction` and `bounciness`.
+
+[Unity 4.6 Sprite ScriptReference](https://docs.unity3d.com/462/Documentation/ScriptReference/Sprite.html)
+and [SpriteRenderer ScriptReference](https://docs.unity3d.com/462/Documentation/ScriptReference/SpriteRenderer.html)
+define the public contract. **UNVERIFIED:** `settingsRaw` bit assignments and atlas packing rotations,
+exact sort distance anchor/ties and interleaving with other renderers, and runtime `Sprite.Create`
+tight outline/extrusion (the shim uses a quad). Sprite materials use the unlit sprite path, not arbitrary
+ShaderLab passes. 2D colliders and bodies are stored only; no 2D queries, contacts or simulation.
+
 ### 9.4 Per-version runtime routing
 
 UFunPlayer (mtdcmz, GPL-3) ships one original
