@@ -14,6 +14,9 @@ namespace Uwp.Runtime.Player;
 /// When nothing can be inferred, the shader is named Hidden/Builtin/&lt;pathID&gt; so unknown references stay distinct.
 /// </summary>
 /// <remarks>
+/// This is the fallback only: <see cref="SceneLoader"/> first resolves the reference through the generated built-in
+/// table (<c>Builtins/BuiltinResourceTable.Generated.cs</c>), which carries the declared shader name per Unity version.
+/// Only references that table does not cover (versions or IDs no corpus bundle uses) reach this class.
 /// Entries marked [verify] come from memory of the built-in fileID layout and are not confirmed against an engine
 /// binary. The required-property checks in <see cref="RequiredPropertiesFor"/> are what keep a wrong entry from being
 /// used silently.
@@ -41,13 +44,15 @@ public static class BuiltinShaders
     /// </summary>
     private static string[]? RequiredPropertiesFor(string name)
     {
-        if (name.StartsWith("Particles/", StringComparison.Ordinal))
-        {
-            return new[] { "_TintColor" };
-        }
-
         return name switch
         {
+            // These particle shaders declare no tint colour, only _MainTex (and _InvFade for the soft ones).
+            "Particles/Additive (Soft)" or "Particles/Multiply" or "Particles/Multiply (Double)" => Array.Empty<string>(),
+            _ when name.StartsWith("Particles/", StringComparison.Ordinal) => new[] { "_TintColor" },
+            "Self-Illumin/VertexLit" => new[] { "_Illum" },
+            "Transparent/Cutout/VertexLit" => new[] { "_Cutoff" },
+            "Nature/Soft Occlusion Bark" => new[] { "_BaseLight", "_AO" },
+            "Nature/Soft Occlusion Leaves" => new[] { "_BaseLight", "_AO", "_Cutoff" },
             "Diffuse" => Array.Empty<string>(),
             "Bumped Diffuse" => new[] { "_BumpMap" },
             "Specular" => new[] { "_SpecColor", "_Shininess" },
@@ -74,23 +79,31 @@ public static class BuiltinShaders
         [(Source.DefaultResources, 2)] = new Entry("Bumped Diffuse", "medium"),
         [(Source.DefaultResources, 3)] = new Entry("Specular", "medium"),
         [(Source.DefaultResources, 4)] = new Entry("Bumped Specular", "medium"),
-        [(Source.DefaultResources, 14)] = new Entry("Self-Illumin/Specular", "medium"), // [verify] _Illum plus spec, no bump
-        [(Source.DefaultResources, 30)] = new Entry("Transparent/Diffuse", "low"),     // [verify] issue hint, no cutoff
-        [(Source.DefaultResources, 50)] = new Entry("Transparent/Cutout/Specular", "low"), // [verify]
-        [(Source.DefaultResources, 53)] = new Entry("Transparent/Cutout/Specular", "low"), // [verify]
-        [(Source.DefaultResources, 51)] = new Entry("Transparent/Cutout/Diffuse", "medium"), // [verify]
-        [(Source.DefaultResources, 54)] = new Entry("Transparent/Cutout/Bumped Specular", "medium"), // [verify]
-        [(Source.DefaultResources, 200)] = new Entry("Particles/Additive", "low"),      // [verify]
-        [(Source.DefaultResources, 201)] = new Entry("Particles/Alpha Blended", "low"), // [verify] _EmisColor, name unsure
-        [(Source.DefaultResources, 202)] = new Entry("Particles/Alpha Blended", "low"), // [verify]
-        [(Source.DefaultResources, 10509)] = new Entry("Nature/Tree Creator Bark (Optimized)", "low"),   // [verify]
-        [(Source.DefaultResources, 10511)] = new Entry("Nature/Tree Creator Leaves (Optimized)", "low"), // [verify]
+        // The entries from 14 down to 202 agree with the generated table: the same pathID carries the same shader in
+        // every 2.5 to 4.1 default-resources file it covers (from 4.2 the legacy shaders live in unity_builtin_extra).
+        [(Source.DefaultResources, 14)] = new Entry("Self-Illumin/VertexLit", "high"),
+        [(Source.DefaultResources, 30)] = new Entry("Transparent/Diffuse", "high"),
+        [(Source.DefaultResources, 50)] = new Entry("Transparent/Cutout/VertexLit", "high"),
+        [(Source.DefaultResources, 51)] = new Entry("Transparent/Cutout/Diffuse", "high"),
+        [(Source.DefaultResources, 53)] = new Entry("Transparent/Cutout/Specular", "high"),
+        [(Source.DefaultResources, 54)] = new Entry("Transparent/Cutout/Bumped Specular", "high"),
+        [(Source.DefaultResources, 200)] = new Entry("Particles/Additive", "high"),
+        [(Source.DefaultResources, 201)] = new Entry("Particles/~Additive-Multiply", "high"),
+        [(Source.DefaultResources, 202)] = new Entry("Particles/Additive (Soft)", "high"),
+        // 10509/10511 are the 2.x soft-occlusion tree shaders (2.5 and 2.6 files); later files have no object there.
+        [(Source.DefaultResources, 10509)] = new Entry("Nature/Soft Occlusion Bark", "high"),
+        [(Source.DefaultResources, 10511)] = new Entry("Nature/Soft Occlusion Leaves", "high"),
 
         // Built-in extra resources.
         [(Source.BuiltinExtra, 7)] = new Entry("Diffuse", "low"), // [verify]
     };
 
-    /// <summary>Classifies an external file path (as stored in the bundle) into a built-in source.</summary>
+    /// <summary>
+    /// Classifies an external file path (as stored in the bundle) into a built-in source. Only the engine's own two
+    /// files count: the file name must be 'unity default resources' or 'unity_builtin_extra' (any case), either bare
+    /// or under the 'library/' / 'resources/' folders the editor writes. A project file that merely shares the name
+    /// (e.g. 'assets/x/unity default resources') is <see cref="Source.Other"/>.
+    /// </summary>
     public static Source Classify(string? externalPath)
     {
         if (string.IsNullOrEmpty(externalPath))

@@ -1,6 +1,10 @@
-// UnityEngine shim: procedural fallback primitive meshes (Cube, Quad, Plane, Sphere,
-// Cylinder, Capsule) with positions, outward normals, UVs, and triangle indices matching Unity's
-// standard primitive dimensions (unit cube/quad/sphere, 10x10 plane, height-2 cylinder/capsule).
+// UnityEngine shim: procedural built-in primitive meshes (Cube, Quad, Plane, Sphere, Cylinder, Capsule).
+// Sizes and pivots follow Unity's documented primitives: unit cube, quad and sphere (diameter 1) centred on the
+// origin, a 10 x 10 plane in XZ facing +Y, and cylinder/capsule of height 2 and diameter 1 along Y. UV layout follows
+// the engine's own primitives: per-face cube UVs, a plane whose UV origin is the (+X, +Z) corner, a 20-sector
+// sphere/cylinder/capsule whose U seam sits at 198 degrees (just past -X), cylinder sides spanning V 1/(2pi)..3/(2pi)
+// with the caps mapped from the same strip, and capsule hemispheres mapped like a sphere's halves. Triangles are
+// clockwise seen from outside (Unity's front faces), checked against the vertex normals as they are emitted.
 
 using System;
 using System.Collections.Generic;
@@ -9,6 +13,22 @@ namespace UnityEngine
 {
     internal static class PrimitiveMeshes
     {
+        /// <summary>Sectors around Y for the sphere, cylinder and capsule.</summary>
+        internal const int Sectors = 20;
+
+        /// <summary>Latitude steps from pole to pole on the sphere (each step is 1/20 of V).</summary>
+        internal const int SphereRings = 20;
+
+        /// <summary>Latitude steps from the equator to the pole on each capsule hemisphere.</summary>
+        internal const int HemisphereRings = 10;
+
+        /// <summary>U = 0 lies at this angle (radians, x = cos, z = sin): 198 degrees.</summary>
+        private const float SeamAngle = (float)(Math.PI * 1.1);
+
+        private const float CylinderBottomV = (float)(1.0 / (2.0 * Math.PI));
+        private const float CylinderTopV = (float)(3.0 / (2.0 * Math.PI));
+        private const float CylinderTopCapV = (float)(2.0 / Math.PI);
+
         internal static Mesh Create(PrimitiveType type)
         {
             switch (type)
@@ -22,334 +42,307 @@ namespace UnityEngine
             }
         }
 
+        private sealed class Builder
+        {
+            internal readonly List<Vector3> Vertices = new List<Vector3>();
+            internal readonly List<Vector3> Normals = new List<Vector3>();
+            internal readonly List<Vector2> Uvs = new List<Vector2>();
+            internal readonly List<int> Triangles = new List<int>();
+
+            internal int Add(Vector3 position, Vector3 normal, Vector2 uv)
+            {
+                Vertices.Add(position);
+                Normals.Add(normal);
+                Uvs.Add(uv);
+                return Vertices.Count - 1;
+            }
+
+            /// <summary>Adds a triangle, ordered so it is clockwise seen from the side its normals point to.</summary>
+            internal void Triangle(int a, int b, int c)
+            {
+                Vector3 pa = Vertices[a];
+                Vector3 face = Vector3.Cross(Vertices[b] - pa, Vertices[c] - pa);
+                Vector3 normal = Normals[a] + Normals[b] + Normals[c];
+                if (Vector3.Dot(face, normal) < 0f)
+                {
+                    int t = b;
+                    b = c;
+                    c = t;
+                }
+
+                Triangles.Add(a);
+                Triangles.Add(b);
+                Triangles.Add(c);
+            }
+
+            /// <summary>Quad a-b-d-c where a,b share one edge and c,d the opposite one (a above c, b above d).</summary>
+            internal void Quad(int a, int b, int c, int d)
+            {
+                Triangle(a, d, b);
+                Triangle(a, c, d);
+            }
+
+            internal Mesh Build(string name)
+            {
+                Mesh m = new Mesh { name = name };
+                m.vertices = Vertices.ToArray();
+                m.normals = Normals.ToArray();
+                m.uv = Uvs.ToArray();
+                m.triangles = Triangles.ToArray();
+                m.RecalculateBounds();
+                return m;
+            }
+        }
+
+        private static Vector3 Radial(float u, float radius, float y)
+        {
+            double theta = SeamAngle + u * 2.0 * Math.PI;
+            return new Vector3((float)Math.Cos(theta) * radius, y, (float)Math.Sin(theta) * radius);
+        }
+
         private static Mesh CreateQuad()
         {
-            Mesh m = new Mesh { name = "Quad" };
-            m.vertices = new[]
-            {
-                new Vector3(-0.5f, -0.5f, 0f),
-                new Vector3( 0.5f, -0.5f, 0f),
-                new Vector3(-0.5f,  0.5f, 0f),
-                new Vector3( 0.5f,  0.5f, 0f),
-            };
-            m.normals = new[]
-            {
-                new Vector3(0f, 0f, -1f),
-                new Vector3(0f, 0f, -1f),
-                new Vector3(0f, 0f, -1f),
-                new Vector3(0f, 0f, -1f),
-            };
-            m.uv = new[]
-            {
-                new Vector2(0f, 0f),
-                new Vector2(1f, 0f),
-                new Vector2(0f, 1f),
-                new Vector2(1f, 1f),
-            };
-            m.triangles = new[] { 0, 2, 1, 2, 3, 1 };
-            m.RecalculateBounds();
-            return m;
+            var b = new Builder();
+            Vector3 n = new Vector3(0f, 0f, -1f);
+            int v0 = b.Add(new Vector3(-0.5f, -0.5f, 0f), n, new Vector2(0f, 0f));
+            int v1 = b.Add(new Vector3(0.5f, -0.5f, 0f), n, new Vector2(1f, 0f));
+            int v2 = b.Add(new Vector3(-0.5f, 0.5f, 0f), n, new Vector2(0f, 1f));
+            int v3 = b.Add(new Vector3(0.5f, 0.5f, 0f), n, new Vector2(1f, 1f));
+            b.Triangle(v0, v2, v1);
+            b.Triangle(v2, v3, v1);
+            return b.Build("Quad");
         }
 
         private static Mesh CreateCube()
         {
-            const float h = 0.5f;
-            Vector3[] verts =
+            // Unity's cube: 24 vertices, four per face, in the engine's order and with its per-face UV orientation.
+            var b = new Builder();
+            Vector3 P(float x, float y, float z) => new Vector3(x * 0.5f, y * 0.5f, z * 0.5f);
+            Vector3 front = new Vector3(0f, 0f, 1f), up = new Vector3(0f, 1f, 0f), back = new Vector3(0f, 0f, -1f);
+            Vector3 down = new Vector3(0f, -1f, 0f), left = new Vector3(-1f, 0f, 0f), right = new Vector3(1f, 0f, 0f);
+            b.Add(P(1, -1, 1), front, new Vector2(0, 0));    // 0
+            b.Add(P(-1, -1, 1), front, new Vector2(1, 0));   // 1
+            b.Add(P(1, 1, 1), front, new Vector2(0, 1));     // 2
+            b.Add(P(-1, 1, 1), front, new Vector2(1, 1));    // 3
+            b.Add(P(1, 1, -1), up, new Vector2(0, 1));       // 4
+            b.Add(P(-1, 1, -1), up, new Vector2(1, 1));      // 5
+            b.Add(P(1, -1, -1), back, new Vector2(0, 1));    // 6
+            b.Add(P(-1, -1, -1), back, new Vector2(1, 1));   // 7
+            b.Add(P(1, 1, 1), up, new Vector2(0, 0));        // 8
+            b.Add(P(-1, 1, 1), up, new Vector2(1, 0));       // 9
+            b.Add(P(1, 1, -1), back, new Vector2(0, 0));     // 10
+            b.Add(P(-1, 1, -1), back, new Vector2(1, 0));    // 11
+            b.Add(P(1, -1, -1), down, new Vector2(0, 0));    // 12
+            b.Add(P(-1, -1, 1), down, new Vector2(1, 1));    // 13
+            b.Add(P(-1, -1, -1), down, new Vector2(1, 0));   // 14
+            b.Add(P(1, -1, 1), down, new Vector2(0, 1));     // 15
+            b.Add(P(-1, -1, 1), left, new Vector2(0, 0));    // 16
+            b.Add(P(-1, 1, -1), left, new Vector2(1, 1));    // 17
+            b.Add(P(-1, -1, -1), left, new Vector2(1, 0));   // 18
+            b.Add(P(-1, 1, 1), left, new Vector2(0, 1));     // 19
+            b.Add(P(1, -1, -1), right, new Vector2(0, 0));   // 20
+            b.Add(P(1, 1, 1), right, new Vector2(1, 1));     // 21
+            b.Add(P(1, -1, 1), right, new Vector2(1, 0));    // 22
+            b.Add(P(1, 1, -1), right, new Vector2(0, 1));    // 23
+            // Each face as (uv 0,0), (1,0), (0,1), (1,1).
+            int[][] faces = { new[] { 0, 1, 2, 3 }, new[] { 8, 9, 4, 5 }, new[] { 10, 11, 6, 7 },
+                              new[] { 12, 14, 15, 13 }, new[] { 16, 18, 19, 17 }, new[] { 20, 22, 23, 21 } };
+            foreach (int[] f in faces)
             {
-                // Front (-Z)
-                new Vector3(-h, -h, -h), new Vector3(-h,  h, -h), new Vector3( h,  h, -h), new Vector3( h, -h, -h),
-                // Back (+Z)
-                new Vector3( h, -h,  h), new Vector3( h,  h,  h), new Vector3(-h,  h,  h), new Vector3(-h, -h,  h),
-                // Left (-X)
-                new Vector3(-h, -h,  h), new Vector3(-h,  h,  h), new Vector3(-h,  h, -h), new Vector3(-h, -h, -h),
-                // Right (+X)
-                new Vector3( h, -h, -h), new Vector3( h,  h, -h), new Vector3( h,  h,  h), new Vector3( h, -h,  h),
-                // Top (+Y)
-                new Vector3(-h,  h, -h), new Vector3(-h,  h,  h), new Vector3( h,  h,  h), new Vector3( h,  h, -h),
-                // Bottom (-Y)
-                new Vector3(-h, -h,  h), new Vector3(-h, -h, -h), new Vector3( h, -h, -h), new Vector3( h, -h,  h),
-            };
-            Vector3[] faceNormals =
-            {
-                new Vector3( 0f,  0f, -1f),
-                new Vector3( 0f,  0f,  1f),
-                new Vector3(-1f,  0f,  0f),
-                new Vector3( 1f,  0f,  0f),
-                new Vector3( 0f,  1f,  0f),
-                new Vector3( 0f, -1f,  0f),
-            };
-            Vector3[] normals = new Vector3[24];
-            Vector2[] uvs = new Vector2[24];
-            int[] tris = new int[36];
-            for (int f = 0; f < 6; f++)
-            {
-                int v = f * 4;
-                int t = f * 6;
-                normals[v] = normals[v + 1] = normals[v + 2] = normals[v + 3] = faceNormals[f];
-                uvs[v] = new Vector2(0f, 0f);
-                uvs[v + 1] = new Vector2(0f, 1f);
-                uvs[v + 2] = new Vector2(1f, 1f);
-                uvs[v + 3] = new Vector2(1f, 0f);
-                tris[t] = v; tris[t + 1] = v + 1; tris[t + 2] = v + 2;
-                tris[t + 3] = v; tris[t + 4] = v + 2; tris[t + 5] = v + 3;
+                b.Triangle(f[0], f[3], f[1]);
+                b.Triangle(f[0], f[2], f[3]);
             }
 
-            Mesh m = new Mesh { name = "Cube" };
-            m.vertices = verts;
-            m.normals = normals;
-            m.uv = uvs;
-            m.triangles = tris;
-            m.RecalculateBounds();
-            return m;
+            return b.Build("Cube");
         }
 
         private static Mesh CreatePlane()
         {
+            // 11 x 11 vertices; rows run from z = +5 to -5 and columns from x = +5 to -5, UV = (column, row) / 10.
             const int segs = 10;
-            const float size = 10f;
-            int cols = segs + 1;
-            Vector3[] verts = new Vector3[cols * cols];
-            Vector3[] normals = new Vector3[verts.Length];
-            Vector2[] uvs = new Vector2[verts.Length];
-            int[] tris = new int[segs * segs * 6];
-
-            int vi = 0;
-            for (int z = 0; z <= segs; z++)
+            var b = new Builder();
+            Vector3 n = new Vector3(0f, 1f, 0f);
+            for (int row = 0; row <= segs; row++)
             {
-                float vz = (float)z / segs;
-                float pz = (vz - 0.5f) * size;
-                for (int x = 0; x <= segs; x++)
+                for (int col = 0; col <= segs; col++)
                 {
-                    float vx = (float)x / segs;
-                    float px = (vx - 0.5f) * size;
-                    verts[vi] = new Vector3(px, 0f, pz);
-                    normals[vi] = new Vector3(0f, 1f, 0f);
-                    uvs[vi] = new Vector2(vx, vz);
-                    vi++;
+                    b.Add(new Vector3(5f - col, 0f, 5f - row), n, new Vector2(col / (float)segs, row / (float)segs));
                 }
             }
 
-            int ti = 0;
-            for (int z = 0; z < segs; z++)
+            for (int row = 0; row < segs; row++)
             {
-                for (int x = 0; x < segs; x++)
+                for (int col = 0; col < segs; col++)
                 {
-                    int a = z * cols + x;
-                    int b = a + 1;
-                    int c = a + cols;
-                    int d = c + 1;
-                    tris[ti++] = a; tris[ti++] = c; tris[ti++] = b;
-                    tris[ti++] = b; tris[ti++] = c; tris[ti++] = d;
+                    int a = row * (segs + 1) + col;
+                    b.Quad(a, a + 1, a + segs + 1, a + segs + 2);
                 }
             }
 
-            Mesh m = new Mesh { name = "Plane" };
-            m.vertices = verts;
-            m.normals = normals;
-            m.uv = uvs;
-            m.triangles = tris;
-            m.RecalculateBounds();
-            return m;
+            return b.Build("Plane");
         }
 
         private static Mesh CreateSphere()
         {
-            const int rings = 16;
-            const int sectors = 24;
             const float radius = 0.5f;
-            List<Vector3> verts = new List<Vector3>();
-            List<Vector3> normals = new List<Vector3>();
-            List<Vector2> uvs = new List<Vector2>();
-            List<int> tris = new List<int>();
-
-            for (int r = 0; r <= rings; r++)
+            var b = new Builder();
+            int stride = Sectors + 1;
+            int first = 0;
+            // Rings 1..19 (V = ring / 20), each with a duplicated seam vertex at U = 1.
+            for (int ring = 1; ring < SphereRings; ring++)
             {
-                float v = (float)r / rings;
-                float phi = v * (float)Math.PI;
-                float sinPhi = (float)Math.Sin(phi);
-                float cosPhi = (float)Math.Cos(phi);
-                for (int s = 0; s <= sectors; s++)
+                float v = ring / (float)SphereRings;
+                double phi = Math.PI * v;
+                float y = -(float)Math.Cos(phi) * radius;
+                float r = (float)Math.Sin(phi) * radius;
+                for (int s = 0; s <= Sectors; s++)
                 {
-                    float u = (float)s / sectors;
-                    float theta = u * 2f * (float)Math.PI;
-                    float nx = (float)Math.Cos(theta) * sinPhi;
-                    float ny = cosPhi;
-                    float nz = (float)Math.Sin(theta) * sinPhi;
-                    normals.Add(new Vector3(nx, ny, nz));
-                    verts.Add(new Vector3(nx * radius, ny * radius, nz * radius));
-                    uvs.Add(new Vector2(u, 1f - v));
+                    float u = s / (float)Sectors;
+                    Vector3 p = Radial(u, r, y);
+                    int index = b.Add(p, p / radius, new Vector2(u, v));
+                    if (ring == 1 && s == 0) first = index;
                 }
             }
 
-            int stride = sectors + 1;
-            for (int r = 0; r < rings; r++)
+            for (int ring = 0; ring < SphereRings - 2; ring++)
             {
-                for (int s = 0; s < sectors; s++)
+                for (int s = 0; s < Sectors; s++)
                 {
-                    int a = r * stride + s;
-                    int b = a + 1;
-                    int c = a + stride;
-                    int d = c + 1;
-                    tris.Add(a); tris.Add(b); tris.Add(c);
-                    tris.Add(b); tris.Add(d); tris.Add(c);
+                    int lower = first + ring * stride + s;
+                    int upper = lower + stride;
+                    b.Quad(upper, upper + 1, lower, lower + 1);
                 }
             }
 
-            Mesh m = new Mesh { name = "Sphere" };
-            m.vertices = verts.ToArray();
-            m.normals = normals.ToArray();
-            m.uv = uvs.ToArray();
-            m.triangles = tris.ToArray();
-            m.RecalculateBounds();
-            return m;
+            // Pole fans: one pole vertex per sector, U = 0.5 like the engine's own sphere.
+            int top = first + (SphereRings - 2) * stride;
+            for (int s = 0; s < Sectors; s++)
+            {
+                int south = b.Add(new Vector3(0f, -radius, 0f), new Vector3(0f, -1f, 0f), new Vector2(0.5f, 0f));
+                b.Triangle(south, first + s, first + s + 1);
+                int north = b.Add(new Vector3(0f, radius, 0f), new Vector3(0f, 1f, 0f), new Vector2(0.5f, 1f));
+                b.Triangle(north, top + s, top + s + 1);
+            }
+
+            return b.Build("Sphere");
         }
 
         private static Mesh CreateCylinder()
         {
-            const int sectors = 20;
             const float radius = 0.5f;
-            const float halfH = 1f;
-            List<Vector3> verts = new List<Vector3>();
-            List<Vector3> normals = new List<Vector3>();
-            List<Vector2> uvs = new List<Vector2>();
-            List<int> tris = new List<int>();
+            const float halfHeight = 1f;
+            var b = new Builder();
+            int stride = Sectors + 1;
 
-            // Side wall
+            // Side wall: two rings with outward normals.
+            int side = b.Vertices.Count;
             for (int row = 0; row <= 1; row++)
             {
-                float y = row == 0 ? -halfH : halfH;
-                for (int s = 0; s <= sectors; s++)
+                float y = row == 0 ? -halfHeight : halfHeight;
+                float v = row == 0 ? CylinderBottomV : CylinderTopV;
+                for (int s = 0; s <= Sectors; s++)
                 {
-                    float u = (float)s / sectors;
-                    float theta = u * 2f * (float)Math.PI;
-                    float nx = (float)Math.Cos(theta);
-                    float nz = (float)Math.Sin(theta);
-                    verts.Add(new Vector3(nx * radius, y, nz * radius));
-                    normals.Add(new Vector3(nx, 0f, nz));
-                    uvs.Add(new Vector2(u, row));
+                    float u = s / (float)Sectors;
+                    Vector3 p = Radial(u, radius, y);
+                    b.Add(p, new Vector3(p.x / radius, 0f, p.z / radius), new Vector2(u, v));
                 }
             }
-            int stride = sectors + 1;
-            for (int s = 0; s < sectors; s++)
+
+            for (int s = 0; s < Sectors; s++)
             {
-                int a = s;
-                int b = s + 1;
-                int c = stride + s;
-                int d = stride + s + 1;
-                tris.Add(a); tris.Add(c); tris.Add(b);
-                tris.Add(b); tris.Add(c); tris.Add(d);
+                b.Quad(side + stride + s, side + stride + s + 1, side + s, side + s + 1);
             }
 
-            // Top cap (+Y) and bottom cap (-Y)
-            AddCap(verts, normals, uvs, tris, sectors, radius, halfH, 1f);
-            AddCap(verts, normals, uvs, tris, sectors, radius, -halfH, -1f);
-
-            Mesh m = new Mesh { name = "Cylinder" };
-            m.vertices = verts.ToArray();
-            m.normals = normals.ToArray();
-            m.uv = uvs.ToArray();
-            m.triangles = tris.ToArray();
-            m.RecalculateBounds();
-            return m;
+            AddCap(b, radius, -halfHeight, -1f, CylinderBottomV, 0f);
+            AddCap(b, radius, halfHeight, 1f, CylinderTopV, CylinderTopCapV);
+            return b.Build("Cylinder");
         }
 
-        private static void AddCap(List<Vector3> verts, List<Vector3> normals, List<Vector2> uvs,
-                                   List<int> tris, int sectors, float radius, float y, float normalY)
+        /// <summary>Cap fan; the rim keeps the side wall's UVs and the centre sits at (0.5, <paramref name="centreV"/>).</summary>
+        private static void AddCap(Builder b, float radius, float y, float normalY, float rimV, float centreV)
         {
-            int center = verts.Count;
-            verts.Add(new Vector3(0f, y, 0f));
-            normals.Add(new Vector3(0f, normalY, 0f));
-            uvs.Add(new Vector2(0.5f, 0.5f));
-
-            int ringStart = verts.Count;
-            for (int s = 0; s <= sectors; s++)
+            Vector3 n = new Vector3(0f, normalY, 0f);
+            int centre = b.Add(new Vector3(0f, y, 0f), n, new Vector2(0.5f, centreV));
+            int rim = b.Vertices.Count;
+            for (int s = 0; s <= Sectors; s++)
             {
-                float theta = (float)s / sectors * 2f * (float)Math.PI;
-                float cx = (float)Math.Cos(theta);
-                float cz = (float)Math.Sin(theta);
-                verts.Add(new Vector3(cx * radius, y, cz * radius));
-                normals.Add(new Vector3(0f, normalY, 0f));
-                uvs.Add(new Vector2(0.5f + cx * 0.5f, 0.5f + cz * 0.5f));
+                float u = s / (float)Sectors;
+                b.Add(Radial(u, radius, y), n, new Vector2(u, rimV));
             }
-            for (int s = 0; s < sectors; s++)
+
+            for (int s = 0; s < Sectors; s++)
             {
-                if (normalY > 0f)
-                {
-                    tris.Add(center); tris.Add(ringStart + s + 1); tris.Add(ringStart + s);
-                }
-                else
-                {
-                    tris.Add(center); tris.Add(ringStart + s); tris.Add(ringStart + s + 1);
-                }
+                b.Triangle(centre, rim + s, rim + s + 1);
             }
         }
 
         private static Mesh CreateCapsule()
         {
-            const int hemiRings = 8;
-            const int sectors = 20;
             const float radius = 0.5f;
-            const float halfCyl = 0.5f; // total height = 2 * halfCyl + 2 * radius = 2.0
-            List<Vector3> verts = new List<Vector3>();
-            List<Vector3> normals = new List<Vector3>();
-            List<Vector2> uvs = new List<Vector2>();
-            List<int> tris = new List<int>();
+            const float halfCylinder = 0.5f; // total height 2 * (halfCylinder + radius) = 2
+            var b = new Builder();
+            int stride = Sectors + 1;
 
-            int totalRings = hemiRings * 2 + 1;
-            for (int r = 0; r <= totalRings; r++)
+            // Cylinder band between the hemispheres, mapped like the cylinder primitive's side.
+            int band = b.Vertices.Count;
+            for (int row = 0; row <= 1; row++)
             {
-                float y, ringRadius, ny;
-                if (r <= hemiRings)
+                float y = row == 0 ? -halfCylinder : halfCylinder;
+                float v = row == 0 ? CylinderBottomV : CylinderTopV;
+                for (int s = 0; s <= Sectors; s++)
                 {
-                    // Top hemisphere: phi from 0 (north pole) to pi/2 (equator)
-                    float phi = (float)r / hemiRings * ((float)Math.PI * 0.5f);
-                    ringRadius = (float)Math.Sin(phi);
-                    ny = (float)Math.Cos(phi);
-                    y = halfCyl + ny * radius;
-                }
-                else
-                {
-                    // Bottom hemisphere: phi from pi/2 (equator) to pi (south pole)
-                    float phi = ((float)(r - hemiRings - 1) / hemiRings) * ((float)Math.PI * 0.5f) + ((float)Math.PI * 0.5f);
-                    ringRadius = (float)Math.Sin(phi);
-                    ny = (float)Math.Cos(phi);
-                    y = -halfCyl + ny * radius;
-                }
-
-                float v = 1f - (y + halfCyl + radius) / (2f * (halfCyl + radius));
-                for (int s = 0; s <= sectors; s++)
-                {
-                    float u = (float)s / sectors;
-                    float theta = u * 2f * (float)Math.PI;
-                    float nx = (float)Math.Cos(theta) * ringRadius;
-                    float nz = (float)Math.Sin(theta) * ringRadius;
-                    normals.Add(new Vector3(nx, ny, nz));
-                    verts.Add(new Vector3(nx * radius, y, nz * radius));
-                    uvs.Add(new Vector2(u, v));
+                    float u = s / (float)Sectors;
+                    Vector3 p = Radial(u, radius, y);
+                    b.Add(p, new Vector3(p.x / radius, 0f, p.z / radius), new Vector2(u, v));
                 }
             }
 
-            int stride = sectors + 1;
-            for (int r = 0; r < totalRings; r++)
+            for (int s = 0; s < Sectors; s++)
             {
-                for (int s = 0; s < sectors; s++)
+                b.Quad(band + stride + s, band + stride + s + 1, band + s, band + s + 1);
+            }
+
+            AddHemisphere(b, radius, halfCylinder, 1f);
+            AddHemisphere(b, radius, -halfCylinder, -1f);
+            return b.Build("Capsule");
+        }
+
+        /// <summary>Hemisphere above (<paramref name="sign"/> 1) or below (-1) <paramref name="baseY"/>; V runs 0.5 to 1 or 0.5 to 0.</summary>
+        private static void AddHemisphere(Builder b, float radius, float baseY, float sign)
+        {
+            int stride = Sectors + 1;
+            int first = b.Vertices.Count;
+            for (int ring = 0; ring < HemisphereRings; ring++)
+            {
+                double phi = Math.PI * 0.5 * ring / HemisphereRings; // 0 at the equator
+                float r = (float)Math.Cos(phi) * radius;
+                float dy = (float)Math.Sin(phi) * radius * sign;
+                float v = 0.5f + sign * 0.5f * ring / HemisphereRings;
+                for (int s = 0; s <= Sectors; s++)
                 {
-                    int a = r * stride + s;
-                    int b = a + 1;
+                    float u = s / (float)Sectors;
+                    Vector3 p = Radial(u, r, baseY + dy);
+                    b.Add(p, new Vector3(p.x, dy, p.z) / radius, new Vector2(u, v));
+                }
+            }
+
+            for (int ring = 0; ring < HemisphereRings - 1; ring++)
+            {
+                for (int s = 0; s < Sectors; s++)
+                {
+                    int a = first + ring * stride + s;
                     int c = a + stride;
-                    int d = c + 1;
-                    tris.Add(a); tris.Add(b); tris.Add(c);
-                    tris.Add(b); tris.Add(d); tris.Add(c);
+                    b.Quad(c, c + 1, a, a + 1);
                 }
             }
 
-            Mesh m = new Mesh { name = "Capsule" };
-            m.vertices = verts.ToArray();
-            m.normals = normals.ToArray();
-            m.uv = uvs.ToArray();
-            m.triangles = tris.ToArray();
-            m.RecalculateBounds();
-            return m;
+            int last = first + (HemisphereRings - 1) * stride;
+            for (int s = 0; s < Sectors; s++)
+            {
+                int pole = b.Add(new Vector3(0f, baseY + radius * sign, 0f), new Vector3(0f, sign, 0f),
+                    new Vector2(0.5f, sign > 0f ? 1f : 0f));
+                b.Triangle(pole, last + s, last + s + 1);
+            }
         }
     }
 }

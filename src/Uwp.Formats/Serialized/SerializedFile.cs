@@ -142,7 +142,12 @@ public sealed class SerializedFile
     /// <param name="name">Name used for diagnostics.</param>
     /// <exception cref="NotSupportedException">The format version is outside 5..22.</exception>
     /// <exception cref="InvalidDataException">The header or a table is malformed.</exception>
-    public static SerializedFile Parse(byte[] data, string name)
+    public static SerializedFile Parse(byte[] data, string name) => Parse(data, name, legacyResourceTypeIds: false);
+
+    /// <summary>Parses a built-in resource file whose v15 object records use class IDs instead of type indices.</summary>
+    public static SerializedFile ParseBuiltinResources(byte[] data, string name) => Parse(data, name, legacyResourceTypeIds: true);
+
+    private static SerializedFile Parse(byte[] data, string name, bool legacyResourceTypeIds)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(name);
@@ -226,7 +231,7 @@ public sealed class SerializedFile
             r.Position = metadataStart;
         }
 
-        return Metadata.ParseAll(r, (int)version, bigEndian, metadataEnd, data, name, fileSize, dataOffset);
+        return Metadata.ParseAll(r, (int)version, bigEndian, metadataEnd, data, name, fileSize, dataOffset, legacyResourceTypeIds);
     }
 
     /// <summary>
@@ -243,7 +248,8 @@ public sealed class SerializedFile
             byte[] data,
             string name,
             long fileSize,
-            long dataOffset)
+            long dataOffset,
+            bool legacyResourceTypeIds)
         {
             if (version == 7)
             {
@@ -254,7 +260,7 @@ public sealed class SerializedFile
                 {
                     SerializedFile withoutString = ParseAllCore(
                         r, version, bigEndian, metadataEnd, data, name, fileSize, dataOffset,
-                        readVersionString: false);
+                        readVersionString: false, legacyResourceTypeIds);
                     if (r.Position == metadataEnd)
                     {
                         return withoutString;
@@ -268,12 +274,12 @@ public sealed class SerializedFile
                 r.Position = startPos;
                 return ParseAllCore(
                     r, version, bigEndian, metadataEnd, data, name, fileSize, dataOffset,
-                    readVersionString: true);
+                    readVersionString: true, legacyResourceTypeIds);
             }
 
             return ParseAllCore(
                 r, version, bigEndian, metadataEnd, data, name, fileSize, dataOffset,
-                readVersionString: version >= 8);
+                readVersionString: version >= 8, legacyResourceTypeIds);
         }
 
         private static SerializedFile ParseAllCore(
@@ -285,7 +291,8 @@ public sealed class SerializedFile
             string name,
             long fileSize,
             long dataOffset,
-            bool readVersionString)
+            bool readVersionString,
+            bool legacyResourceTypeIds)
         {
             string unityVersion = readVersionString ? r.ReadCString(maxLength: 1024) : string.Empty;
 
@@ -301,7 +308,8 @@ public sealed class SerializedFile
                 bigIdEnabled = r.ReadInt32();
             }
 
-            IReadOnlyList<ObjectInfo> objects = ReadObjects(r, version, bigIdEnabled, dataOffset, fileSize, types);
+            IReadOnlyList<ObjectInfo> objects = ReadObjects(r, version, bigIdEnabled, dataOffset, fileSize, types,
+                legacyResourceTypeIds && version == 15 && !enableTypeTree);
 
             var scriptTypes = new List<ScriptTypeRef>();
             if (version >= 11)
@@ -417,7 +425,8 @@ public sealed class SerializedFile
             int bigIdEnabled,
             long dataOffset,
             long fileSize,
-            IReadOnlyList<SerializedType> types)
+            IReadOnlyList<SerializedType> types,
+            bool legacyResourceTypeIds)
         {
             int count = ReadCount(r, "object");
             var objects = new List<ObjectInfo>(count);
@@ -477,7 +486,7 @@ public sealed class SerializedFile
                         $"Object {pathId} data range [{absoluteStart}, +{byteSize}) lies outside the file.");
                 }
 
-                SerializedType? type = ResolveType(types, typeId, classIdField, version, pathId);
+                SerializedType? type = ResolveType(types, typeId, classIdField, version, pathId, legacyResourceTypeIds);
                 int classId = version < 16 ? classIdField : (type?.ClassId ?? -1);
 
                 objects.Add(new ObjectInfo(pathId, absoluteStart, byteSize, typeId, classId, type));
@@ -487,9 +496,9 @@ public sealed class SerializedFile
         }
 
         private static SerializedType? ResolveType(
-            IReadOnlyList<SerializedType> types, int typeId, int classIdField, int version, long pathId)
+            IReadOnlyList<SerializedType> types, int typeId, int classIdField, int version, long pathId, bool legacyResourceTypeIds)
         {
-            if (version < 13)
+            if (version < 13 || legacyResourceTypeIds)
             {
                 // Pre-13 m_TypeID is the class id (negative script ids for MonoBehaviour), not a
                 // table index. Verified on real 2.6.1 / 3.4.1 / 4.1.2 / 4.3.4 bundles.

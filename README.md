@@ -48,9 +48,31 @@ dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll play path/to/game.unity3d
 | Command | What it does |
 |---|---|
 | `play <bundle> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--physics bepu\|kinematic] [--mute] [--verbose]` | Launch the game in a window. `--mute` skips OpenAL; otherwise, an unavailable OpenAL device or library falls back to silence. `--verbose` shows OpenAL voice activity. |
-| `screenshot <bundle> [--frames N] [-o out.png] [--level N] [--width W] [--height H] [--fps N] [--physics bepu\|kinematic] [--verbose]` | Run N frames and save a PNG |
-| `run-headless <bundle> [--frames N] [--level N] [--json] [--physics bepu\|kinematic] [--verbose]` | Boot a level and step N frames without a window |
+| `screenshot <bundle> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--physics bepu\|kinematic] [--verbose]` | Run N frames and save a PNG |
+| `run-headless <bundle> [--frames N] [--level N] [--json] [--physics bepu\|kinematic] [--press KEY@FRAME[:HOLD]]... [--verbose]` | Boot a level and step N frames without a window |
 | `list <bundle>` | List files inside a bundle |
+| `inspect <bundle>` | Print bundle header, storage blocks, and file table |
+| `extract <bundle> [-o\|--output DIR]` | Extract bundle contents (defaults to `<bundle>_extracted`) |
+| `dump-scene <bundle> [--json] [--file NAME]` | Dump decoded scene objects from serialized files |
+| `api-audit <bundle> [--json] [--markdown PATH]` | List `UnityEngine` types and members referenced by the game |
+| `shim-check <bundle> [--json]` | Check which referenced game APIs the current shim can bind |
+
+### Simulating input
+
+`screenshot` and `run-headless` have no keyboard, so input is scripted with `--press KEY@FRAME[:HOLD]`:
+
+- `KEY` is a Unity `KeyCode` name (`Return`, `Space`, `LeftArrow`, ...); `Enter` also works.
+- `FRAME` is the step the key goes down on, starting at 1 for the first frame after boot.
+- `HOLD` is how many steps it stays down. It defaults to 1.
+
+Pass `--press` once per key press. A `FRAME` beyond `--frames` is reported on stderr, since it would never happen. `play` uses the window's keyboard instead and rejects `--press`.
+
+To get past BOXGAME's title screen and into the level:
+
+```sh
+uwp screenshot www.kongregate.com__boxgame.unity3d --frames 800 -o boxgame.png \
+    --press Return@391:6 --press Return@403:6
+```
 
 ### Getting sound
 
@@ -61,11 +83,6 @@ dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll play path/to/game.unity3d
 - **Linux:** install your distribution's `libopenal1` or `openal-soft` package.
 
 Native OpenAL Soft packaging is tracked in [#198](https://github.com/niketh-keshavan/unity-webplayer-reborn/issues/198).
-| `inspect <bundle>` | Print bundle header, storage blocks, and file table |
-| `extract <bundle> [-o DIR]` | Extract bundle contents (defaults to `<bundle>_extracted`) |
-| `dump-scene <bundle> [--json] [--file NAME]` | Dump decoded scene objects from serialized files |
-| `api-audit <bundle> [--json] [--markdown PATH]` | List `UnityEngine` types and members referenced by the game |
-| `shim-check <bundle> [--json]` | Check which referenced game APIs the current shim can bind |
 
 ## Repo layout
 
