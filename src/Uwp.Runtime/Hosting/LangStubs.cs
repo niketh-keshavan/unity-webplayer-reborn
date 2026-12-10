@@ -5,7 +5,7 @@ using System.Reflection;
 namespace Uwp.Runtime.Hosting;
 
 /// <summary>
-/// Clean-room stand-ins for the script runtime libraries Unity ships beside its players: <c>Boo.Lang</c> 2.0.0.0 and
+/// Stand-ins for the script runtime libraries Unity ships beside its players: <c>Boo.Lang</c> 2.0.0.0 and
 /// <c>UnityScript.Lang</c> 1.0.0.0. They cover only the members the bundled games reference. Used when a bundle needs one
 /// of them and does not ship its own copy.
 /// </summary>

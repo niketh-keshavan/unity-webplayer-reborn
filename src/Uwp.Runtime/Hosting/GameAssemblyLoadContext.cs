@@ -46,7 +46,7 @@ public enum AssemblyResolutionDecision
     CompatAlias,
 
     /// <summary>
-    /// <c>Boo.Lang</c> or <c>UnityScript.Lang</c> was requested and the bundle ships no usable copy, so the clean-room
+    /// <c>Boo.Lang</c> or <c>UnityScript.Lang</c> was requested and the bundle ships no usable copy, so the
     /// stand-in from <see cref="LangStubs"/> was bound.
     /// </summary>
     StubAlias,
@@ -84,7 +84,7 @@ public sealed record BundleAssemblyImage(string EntryPath, string AssemblyName, 
 /// context, matched by simple name (version ignored). Those names are never loaded from the bundle.</item>
 /// <item>Any other simple name with a matching bundle entry (matched by the assembly's internal name or by file name,
 /// with spaces, hyphens and underscores ignored) &#8594; loaded from bundle bytes into this context.</item>
-/// <item><c>Boo.Lang</c> and <c>UnityScript.Lang</c> with no exact bundle entry &#8594; the clean-room stubs
+/// <item><c>Boo.Lang</c> and <c>UnityScript.Lang</c> with no exact bundle entry &#8594; the stubs
 /// (<see cref="LangStubs"/>), shared from the default context.</item>
 /// <item>Otherwise &#8594; null (not found).</item>
 /// </list>
@@ -362,7 +362,7 @@ public sealed class GameAssemblyLoadContext : AssemblyLoadContext
             if (stub is not null)
             {
                 Record(requested, AssemblyResolutionDecision.StubAlias, stub.FullName,
-                    "bundle ships no exact copy; clean-room stub bound");
+                    "bundle ships no exact copy; stub bound");
                 return stub;
             }
 

@@ -2,7 +2,7 @@
 
 An open-source reimplementation of the Unity Web Player in C# (.NET 10).
 
-Point it at a `.unity3d` bundle and it unpacks the assets, loads the game's managed assemblies on modern .NET, and runs them against a clean-room `UnityEngine` shim with OpenGL, OpenAL, and BepuPhysics backends. No Unity binaries are used or included, and this project is not affiliated with Unity Technologies.
+Point it at a `.unity3d` bundle and it unpacks the assets, loads the game's managed assemblies on modern .NET, and runs them against a reimplemented `UnityEngine` shim with OpenGL, OpenAL, and BepuPhysics backends. No Unity binaries are included in the repository, and this project is not affiliated with Unity Technologies.
 
 > Cross-platform across macOS, Windows, and Linux (renamed from `unity-webplayer-silicon` to reflect this — see [#128](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues/128)).
 
@@ -68,9 +68,9 @@ dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll play path/to/game.unity3d
 - `tests/` — unit and integration tests (`Uwp.Formats.Tests`, `UnityEngine.Tests`, `Uwp.Backend.SilkGL.Tests`, `Uwp.Backend.OpenAL.Tests`, `Uwp.Backend.Bepu.Tests`)
 - `docs/` — reverse-engineered format notes
 
-## Clean-room policy & credits
+## Game files & credits
 
-No Unity binaries, runtime DLLs, or proprietary code are included or hooked. `testdata/`, `*.unity3d`, `*.asset`, and `extracted/` are gitignored so game files stay local. Format notes in [docs/format-notes.md](docs/format-notes.md) come from inspecting bundle bytes and public documentation, cross-checked against AssetStudio, AssetRipper, UnityPackFF, OpenFusion, quickbms (`unity3d_webplayer.bms`), and UFunPlayer (behavioral reference only).
+No Unity binaries or runtime DLLs are included in the repository. `testdata/`, `*.unity3d`, `*.asset`, and `extracted/` are gitignored so game files stay local. Format notes in [docs/format-notes.md](docs/format-notes.md) come from inspecting bundle bytes, public documentation and the original web player runtimes, cross-checked against AssetStudio, AssetRipper, UnityPackFF, OpenFusion, quickbms (`unity3d_webplayer.bms`), and UFunPlayer.
 
 "Unity" is a trademark of Unity Technologies.
 

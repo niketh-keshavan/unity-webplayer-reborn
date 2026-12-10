@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Clean-room Boo.Lang stand-in (API surface only, written from the MemberRefs the games call).
+    Boo.Lang stand-in (API surface only, written from the MemberRefs the games call).
     AssemblyName and version must stay "Boo.Lang" 2.0.0.0 so game references bind to it.
   -->
   <PropertyGroup>

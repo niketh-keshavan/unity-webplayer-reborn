@@ -36,7 +36,7 @@ namespace Uwp.Formats.Tests
     {
         // (bundle name, level table count, level 1 file name, level 1 root count, level 1 behaviour count)
         // Root/behaviour counts come from the bundle's own level0 SerializedFile and are stable across runs.
-        // Tron's behaviour count includes MainGame and TronTrail, which construct once the clean-room Lang stubs bind (#91).
+        // Tron's behaviour count includes MainGame and TronTrail, which construct once the Lang stubs bind (#91).
         private static readonly (string Bundle, int Levels, string File1, int Roots1, int Behaviours1)[] Samples =
         {
             ("angry-bots.unity3d", 4, "level0", 9, 1033),
