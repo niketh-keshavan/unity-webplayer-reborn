@@ -14,15 +14,15 @@ namespace UnityEngine
         internal Vector3 m_LocalScale = Vector3.one;
         internal Transform m_Parent;
         internal readonly List<Transform> m_Children = new List<Transform>();
-        // UNVERIFIED: initial value. Unity documents only that the flag reads true after a change until it is set to false.
+        // Docs: instantiation assigns position, which sets the flag, so new transforms start true.
         internal bool m_HasChanged = true;
 
         internal Transform() { }
 
         /// <summary>
-        /// Marks this transform and its descendants as changed. Called by every pose or parent change.
-        /// UNVERIFIED: whether the engine also flags descendants when only an ancestor moves; the shim does,
-        /// because a child's world pose moves with its parent and NGUI relies on the flag to refresh geometry.
+        /// Marks this transform and its descendants as changed. Called by every pose or parent change, including
+        /// assignments that store the value already held (the docs: pose writes set hasChanged "regardless of there
+        /// being any actual change"). A change in any parent also flags the children.
         /// </summary>
         private void MarkChanged()
         {
@@ -70,9 +70,9 @@ namespace UnityEngine
             set
             {
                 Vector3 local = (object)m_Parent == null ? value : m_Parent.InverseTransformPoint(value);
+                MarkChanged();
                 if (local == m_LocalPosition) return;
                 m_LocalPosition = local;
-                MarkChanged();
                 PhysicsRegistry.Touch(); // pose moves: physics mirrors teleport or rebuild (shape scale/child layout)
             }
         }
@@ -82,9 +82,9 @@ namespace UnityEngine
             get { return m_LocalPosition; }
             set
             {
+                MarkChanged();
                 if (value == m_LocalPosition) return;
                 m_LocalPosition = value;
-                MarkChanged();
                 PhysicsRegistry.Touch();
             }
         }
@@ -95,9 +95,9 @@ namespace UnityEngine
             set
             {
                 Quaternion local = (object)m_Parent == null ? value : Quaternion.Inverse(m_Parent.WorldRotation()) * value;
+                MarkChanged();
                 if (local == m_LocalRotation) return;
                 m_LocalRotation = local;
-                MarkChanged();
                 PhysicsRegistry.Touch();
             }
         }
@@ -107,9 +107,9 @@ namespace UnityEngine
             get { return m_LocalRotation; }
             set
             {
+                MarkChanged();
                 if (value == m_LocalRotation) return;
                 m_LocalRotation = value;
-                MarkChanged();
                 PhysicsRegistry.Touch();
             }
         }
@@ -123,7 +123,14 @@ namespace UnityEngine
         public Vector3 localEulerAngles
         {
             get { return m_LocalRotation.eulerAngles; }
-            set { m_LocalRotation = Quaternion.Euler(value); MarkChanged(); }
+            set
+            {
+                Quaternion local = Quaternion.Euler(value);
+                MarkChanged();
+                if (local == m_LocalRotation) return;
+                m_LocalRotation = local;
+                PhysicsRegistry.Touch();
+            }
         }
 
         public Vector3 localScale
@@ -131,9 +138,9 @@ namespace UnityEngine
             get { return m_LocalScale; }
             set
             {
+                MarkChanged();
                 if (value == m_LocalScale) return;
                 m_LocalScale = value;
-                MarkChanged();
                 PhysicsRegistry.Touch(); // scale changes collider shape dimensions
             }
         }

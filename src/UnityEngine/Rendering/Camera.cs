@@ -95,16 +95,18 @@ namespace UnityEngine
         }
 
         /// <summary>
-        /// Fills cameras with the live cameras (same set as allCameras) and returns the number written.
-        /// UNVERIFIED: result when the array is shorter than the camera count (shim writes the first N and returns N).
+        /// Fills cameras with the live cameras (same set as allCameras) and returns the number written. Larger arrays
+        /// are filled from the front; an array shorter than allCamerasCount throws ArgumentException, and null throws
+        /// NullReferenceException (both as the public docs describe).
         /// </summary>
         public static int GetAllCameras(Camera[] cameras)
         {
-            if (cameras == null) throw new ArgumentNullException("cameras");
+            if (cameras == null) throw new NullReferenceException("cameras is null");
             Camera[] all = allCameras;
-            int n = Math.Min(cameras.Length, all.Length);
-            for (int i = 0; i < n; i++) cameras[i] = all[i];
-            return n;
+            if (cameras.Length < all.Length)
+                throw new ArgumentException("Array is smaller than allCamerasCount", "cameras");
+            for (int i = 0; i < all.Length; i++) cameras[i] = all[i];
+            return all.Length;
         }
 
         public static int allCamerasCount

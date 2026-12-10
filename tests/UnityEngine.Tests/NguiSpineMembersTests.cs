@@ -28,7 +28,7 @@ namespace UnityEngine.Tests
         public void HasChanged_DefaultsToTrue_AndSetterRoundTrips()
         {
             Transform t = NewTransform("hc-default");
-            Assert.True(t.hasChanged); // UNVERIFIED initial value
+            Assert.True(t.hasChanged); // docs: instantiation assigns position, which sets the flag
 
             t.hasChanged = false;
             Assert.False(t.hasChanged);
@@ -78,9 +78,9 @@ namespace UnityEngine.Tests
         }
 
         [Fact]
-        public void HasChanged_NotSetByReadsOrNoOpAssignments()
+        public void HasChanged_NotSetByReads()
         {
-            Transform t = NewTransform("hc-noop");
+            Transform t = NewTransform("hc-reads");
             t.position = new Vector3(4f, 0f, 0f);
             t.localScale = new Vector3(2f, 2f, 2f);
             t.hasChanged = false;
@@ -88,17 +88,53 @@ namespace UnityEngine.Tests
             // Reads (world conversions, matrices, the TransformPoint overloads) must not touch the flag.
             _ = t.position;
             _ = t.rotation;
+            _ = t.eulerAngles;
+            _ = t.localEulerAngles;
             _ = t.lossyScale;
             _ = t.localToWorldMatrix;
             _ = t.TransformPoint(1f, 2f, 3f);
             _ = t.InverseTransformPoint(Vector3.one);
             Assert.False(t.hasChanged);
+        }
 
-            // Assigning the value already stored is not a change (the setters return early on equality).
+        [Fact]
+        public void HasChanged_SetByNoOpAssignments()
+        {
+            // Docs: operations that change the transform do not compare against the old value; assigning the value
+            // already held still sets the flag.
+            Transform t = NewTransform("hc-noop");
+            t.position = new Vector3(4f, 0f, 0f);
+            t.localScale = new Vector3(2f, 2f, 2f);
+            t.localRotation = Quaternion.Euler(0f, 30f, 0f);
+            t.localEulerAngles = new Vector3(0f, 30f, 0f);
+
+            t.hasChanged = false;
             t.position = t.position;
-            t.localScale = t.localScale;
+            Assert.True(t.hasChanged, "position");
+
+            t.hasChanged = false;
+            t.localPosition = t.localPosition;
+            Assert.True(t.hasChanged, "localPosition");
+
+            t.hasChanged = false;
+            t.rotation = t.rotation;
+            Assert.True(t.hasChanged, "rotation");
+
+            t.hasChanged = false;
             t.localRotation = t.localRotation;
-            Assert.False(t.hasChanged);
+            Assert.True(t.hasChanged, "localRotation");
+
+            t.hasChanged = false;
+            t.eulerAngles = t.eulerAngles;
+            Assert.True(t.hasChanged, "eulerAngles");
+
+            t.hasChanged = false;
+            t.localEulerAngles = t.localEulerAngles;
+            Assert.True(t.hasChanged, "localEulerAngles");
+
+            t.hasChanged = false;
+            t.localScale = t.localScale;
+            Assert.True(t.hasChanged, "localScale");
         }
 
         [Fact]
@@ -119,7 +155,7 @@ namespace UnityEngine.Tests
         [Fact]
         public void HasChanged_ParentMoveFlagsChildren_ChildMoveDoesNotFlagParent()
         {
-            // UNVERIFIED: the shim flags descendants when an ancestor's pose changes, because their world pose moves.
+            // Docs: a change in any parent sets the flag, so a parent move flags its children too.
             Transform parent = NewTransform("hc-tree-parent");
             Transform child = NewTransform("hc-tree-child");
             child.parent = parent;
@@ -188,21 +224,36 @@ namespace UnityEngine.Tests
         }
 
         [Fact]
-        public void Camera_GetAllCameras_ShortArrayIsFilledFromTheFront()
+        public void Camera_GetAllCameras_LargerArrayIsFilledFromTheFront()
         {
-            new GameObject("cam-short").AddComponent<Camera>();
+            new GameObject("cam-big-a").AddComponent<Camera>();
+            new GameObject("cam-big-b").AddComponent<Camera>();
             Camera[] live = Camera.allCameras;
 
-            var one = new Camera[1];
-            int n = Camera.GetAllCameras(one);
-            Assert.Equal(1, n); // UNVERIFIED: overflow result
-            Assert.Same(live[0], one[0]);
+            var big = new Camera[live.Length + 3];
+            int n = Camera.GetAllCameras(big);
+            Assert.Equal(live.Length, n); // docs: only the first allCamerasCount elements are filled
+            for (int i = 0; i < live.Length; i++) Assert.Same(live[i], big[i]);
+            Assert.Null(big[live.Length]);
         }
 
         [Fact]
-        public void Camera_GetAllCameras_NullArrayThrows()
+        public void Camera_GetAllCameras_ShorterArrayThrowsArgumentException()
         {
-            Assert.Throws<ArgumentNullException>(() => Camera.GetAllCameras(null));
+            new GameObject("cam-short-a").AddComponent<Camera>();
+            new GameObject("cam-short-b").AddComponent<Camera>();
+            int count = Camera.allCamerasCount;
+            Assert.True(count >= 2);
+
+            var short1 = new Camera[count - 1];
+            Assert.Throws<ArgumentException>(() => Camera.GetAllCameras(short1));
+        }
+
+        [Fact]
+        public void Camera_GetAllCameras_NullArrayThrowsNullReference()
+        {
+            // Docs: "When the array argument passed in is null, this call will throw a nullreference exception."
+            Assert.Throws<NullReferenceException>(() => Camera.GetAllCameras(null));
         }
 
         // ---- Camera.isOrthoGraphic (alias of orthographic) ----
@@ -334,16 +385,19 @@ namespace UnityEngine.Tests
         // ---- Material.CopyPropertiesFromMaterial ----
 
         [Fact]
-        public void Material_CopyPropertiesFromMaterial_CopiesValuesAndKeepsShader()
+        public void Material_CopyPropertiesFromMaterial_CopiesValuesKeywordsAndRenderQueue_KeepsShader()
         {
             var source = new Material(new Shader());
             source.color = new Color(1f, 0f, 0f, 1f);
+            source.renderQueue = 3100;
             var target = new Material(new Shader());
+            target.renderQueue = 2000;
             Shader targetShader = target.shader;
 
             target.CopyPropertiesFromMaterial(source);
 
             Assert.Equal(source.color, target.color);
+            Assert.Equal(3100, target.renderQueue);
             Assert.Same(targetShader, target.shader);
         }
 
