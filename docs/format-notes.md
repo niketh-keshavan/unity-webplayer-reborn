@@ -4,7 +4,7 @@ Working notes on the `.unity3d` bundle container (sections 1–7) and `Serialize
 
 ## 0. Conventions
 
-Notes are based on observed bundle bytes and public documentation; reference projects in section 11 were used for cross-checking only.
+Notes are based on observed bundle bytes, public documentation and the original web player runtimes, cross-checked against the reference projects in section 11.
 
 - `u8`, `u16`, `u32`, `u64`: unsigned integers. `i32`, `i64`: signed two's complement integers.
 - `BE` / `LE`: big-endian / little-endian byte order.
