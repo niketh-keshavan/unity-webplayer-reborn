@@ -74,7 +74,7 @@ namespace UnityEngine
         public float GetStreamProgressForLevel(string name) { return 0f; }
     }
 
-    public static class Application
+    public static partial class Application
     {
         /// <summary>Delegate type for RegisterLogCallback.</summary>
         public delegate void LogCallback(string condition, string stackTrace, LogType type);

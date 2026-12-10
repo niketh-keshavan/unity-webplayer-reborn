@@ -57,6 +57,8 @@ namespace Uwp.Backend.Bepu.Tests
 
             Assert.Equal(0, rc);
             Assert.IsNotType<BepuPhysicsBackend>(PhysicsRuntime.Backend);
+            using JsonDocument doc = JsonDocument.Parse(stdout.ToString());
+            Assert.Equal(JsonValueKind.Object, doc.RootElement.GetProperty("stubHits").ValueKind);
         }
 
         private static void AssertNoPhysicsExceptions(string json)

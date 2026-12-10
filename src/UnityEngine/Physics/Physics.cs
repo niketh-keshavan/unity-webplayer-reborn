@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace UnityEngine
 {
-    public static class Physics
+    public static partial class Physics
     {
         private const int AllLayers = -1;
 

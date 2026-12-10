@@ -7,7 +7,7 @@ namespace UnityEngine
     public enum CollisionDetectionMode2D { Discrete = 0, Continuous = 1, None = Discrete }
 
     /// <summary>Stored 2D rigid body state. Not registered with the 3D physics backend.</summary>
-    public sealed class Rigidbody2D : Component
+    public sealed partial class Rigidbody2D : Component
     {
         public float mass { get; set; } = 1f;
         public float drag { get; set; }
@@ -56,7 +56,7 @@ namespace UnityEngine
         public float radius { get; set; } = 0.5f;
     }
 
-    public sealed class PolygonCollider2D : Collider2D
+    public sealed partial class PolygonCollider2D : Collider2D
     {
         internal Vector2[][] Paths { get; set; } = Array.Empty<Vector2[]>();
         public Vector2[] points
@@ -66,7 +66,7 @@ namespace UnityEngine
         }
     }
 
-    public sealed class Collision2D
+    public sealed partial class Collision2D
     {
         public Collider2D collider { get; internal set; }
         public GameObject gameObject => collider == null ? null : collider.gameObject;
@@ -80,7 +80,7 @@ namespace UnityEngine
     }
 
     /// <summary>Binding-only subset used by the 4.5 bundles. No simulation, contact callbacks, or queries.</summary>
-    public static class Physics2D
+    public static partial class Physics2D
     {
         public static Vector2 gravity { get; set; } = new Vector2(0f, -9.81f);
         public static void IgnoreLayerCollision(int layer1, int layer2, bool ignore) { }

@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 
 namespace UnityEngine
 {
-    public static class SystemInfo
+    public static partial class SystemInfo
     {
         private static string _operatingSystem = RuntimeInformation.OSDescription;
         private static string _processorType = RuntimeInformation.OSArchitecture.ToString();

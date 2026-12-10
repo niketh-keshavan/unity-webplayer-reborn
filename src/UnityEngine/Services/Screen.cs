@@ -26,7 +26,7 @@ namespace UnityEngine
         public void SetLockCursor(bool locked) { }
     }
 
-    public static class Screen
+    public static partial class Screen
     {
         private static int _width = 800;
         private static int _height = 600;

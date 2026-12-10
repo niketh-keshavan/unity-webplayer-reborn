@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Uwp.Formats\Uwp.Formats.csproj" />
+    <ProjectReference Include="../../tools/Uwp.ApiGen/Uwp.ApiGen.csproj" />
     <ProjectReference Include="..\..\src\Uwp.Cli\Uwp.Cli.csproj" />
     <ProjectReference Include="..\..\src\Uwp.Runtime\Uwp.Runtime.csproj" />
     <ProjectReference Include="..\..\src\Uwp.Backend.SilkGL\Uwp.Backend.SilkGL.csproj" />

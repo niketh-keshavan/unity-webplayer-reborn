@@ -79,7 +79,7 @@ namespace UnityEngine
         public int joyNum;
     }
 
-    public static class Input
+    public static partial class Input
     {
         private const int KeyArraySize = 512;
 

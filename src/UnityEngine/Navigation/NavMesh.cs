@@ -50,7 +50,7 @@ namespace UnityEngine
         }
     }
 
-    public static class NavMesh
+    public static partial class NavMesh
     {
         /// <summary>Straight-line path. Always succeeds in M2.</summary>
         public static bool CalculatePath(Vector3 sourcePosition, Vector3 targetPosition, int areaMask, NavMeshPath path)

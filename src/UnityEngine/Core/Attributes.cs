@@ -42,7 +42,7 @@ namespace UnityEngine
 
     /// <summary>Adding a component with this attribute also adds the listed component types when missing.</summary>
     [AttributeUsage(AttributeTargets.Class, Inherited = true, AllowMultiple = true)]
-    public sealed class RequireComponent : Attribute
+    public sealed partial class RequireComponent : Attribute
     {
         private readonly Type[] m_Types;
 

@@ -9,7 +9,7 @@
 
 namespace UnityEngine
 {
-    public static class RenderSettings
+    public static partial class RenderSettings
     {
         private static bool s_fog;
         private static Color s_fogColor = new Color(0.5f, 0.5f, 0.5f, 1f);

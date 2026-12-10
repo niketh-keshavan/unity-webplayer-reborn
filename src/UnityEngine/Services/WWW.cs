@@ -45,7 +45,7 @@ namespace UnityEngine
         }
     }
 
-    public class WWW : IDisposable
+    public partial class WWW : IDisposable
     {
         internal static IWwwHandler Handler = new DisabledWwwHandler();
 

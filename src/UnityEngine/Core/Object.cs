@@ -128,9 +128,20 @@ namespace UnityEngine
             ObjectLifetime.DestroyNow(obj);
         }
 
+        /// <summary>Unity ignores the flag for the assets our runtime can hold; both overloads destroy immediately.</summary>
+        public static void DestroyImmediate(Object obj, bool allowDestroyingAssets)
+        {
+            ObjectLifetime.DestroyNow(obj);
+        }
+
         public static void DestroyObject(Object obj)
         {
             Destroy(obj, 0f);
+        }
+
+        public static void DestroyObject(Object obj, float t)
+        {
+            Destroy(obj, t);
         }
 
         public static void DontDestroyOnLoad(Object target)
@@ -143,6 +154,12 @@ namespace UnityEngine
         public static Object Instantiate(Object original)
         {
             return ObjectLifetime.Instantiate(original, false, Vector3.zero, Quaternion.identity);
+        }
+
+        /// <summary>Generic Instantiate (the form Unity scripts normally call) keeps the static type.</summary>
+        public static T Instantiate<T>(T original) where T : Object
+        {
+            return (T)ObjectLifetime.Instantiate(original, false, Vector3.zero, Quaternion.identity);
         }
 
         public static Object Instantiate(Object original, Vector3 position, Quaternion rotation)

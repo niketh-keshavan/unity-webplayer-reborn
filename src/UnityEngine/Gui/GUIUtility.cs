@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace UnityEngine
 {
-    public static class GUIUtility
+    public static partial class GUIUtility
     {
         private static readonly Dictionary<Type, Dictionary<int, object>> s_stateObjects =
             new Dictionary<Type, Dictionary<int, object>>();

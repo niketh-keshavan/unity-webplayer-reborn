@@ -5,7 +5,7 @@ using System;
 
 namespace UnityEngine
 {
-    public struct Quaternion
+    public partial struct Quaternion
     {
         public float x;
         public float y;

@@ -39,7 +39,7 @@ namespace UnityEngine
         FunctionKey = 64
     }
 
-    public class Event
+    public partial class Event
     {
         private static Event _current = new Event(EventType.Repaint);
 

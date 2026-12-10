@@ -3,7 +3,7 @@ using System;
 
 namespace UnityEngine
 {
-    public struct Vector2
+    public partial struct Vector2
     {
         public float x;
         public float y;

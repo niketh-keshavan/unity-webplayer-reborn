@@ -121,6 +121,9 @@ public static class ShimCheckCommand
         w.WriteLine($"  Assemblies scanned:   {c.ScannedAssemblies}");
         w.WriteLine($"  TypeRefs:             {c.UnityTypeRefs} (missing: {c.MissingTypeRefs})");
         w.WriteLine($"  MemberRefs:           {c.UnityMemberRefs} (resolved: {c.ResolvedMemberRefs}, missing: {c.MissingMemberRefs})");
+        w.WriteLine($"  Stubbed:              {c.StubbedMemberRefs} refs, {b.StubbedMembers.Count} distinct signatures");
+        foreach (string signature in b.StubbedMembers)
+            w.WriteLine($"    {signature}");
         w.WriteLine($"  Skipped (generic instantiation parents): {c.GenericInstantiationMemberRefs}");
 
         w.WriteLine();

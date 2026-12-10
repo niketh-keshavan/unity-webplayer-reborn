@@ -57,6 +57,7 @@ public static class CliApp
                 "api-audit" => ApiAuditCommand.Run(args, stdout, stderr),
                 "dump-scene" => DumpSceneCommand.Run(args, stdout, stderr),
                 "shim-check" => ShimCheckCommand.Run(args, stdout, stderr),
+                "stub-report" => StubReportCommand.Run(args, stdout, stderr),
                 "run-headless" => RunHeadlessCommand.Run(args, stdout, stderr),
                 "play" => PlayCommand.Run(args, stdout, stderr, openAudio),
                 "screenshot" => ScreenshotCommand.Run(args, stdout, stderr),
@@ -91,6 +92,7 @@ public static class CliApp
         writer.WriteLine("  uwp api-audit <bundle.unity3d> [--json] [--markdown <path>]");
         writer.WriteLine("  uwp dump-scene <bundle.unity3d> [--json] [--file <entryName>]");
         writer.WriteLine("  uwp shim-check <bundle.unity3d> [--json]");
+        writer.WriteLine($"  {StubReportCommand.Usage}");
         writer.WriteLine("  uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--press KEY@FRAME[:HOLD]]... [--verbose]");
         writer.WriteLine("      --physics bepu|kinematic (play, screenshot, run-headless): BepuPhysics v2 is the default; kinematic keeps the shim's built-in queries.");
         writer.WriteLine($"  {PlayCommand.Usage}");
