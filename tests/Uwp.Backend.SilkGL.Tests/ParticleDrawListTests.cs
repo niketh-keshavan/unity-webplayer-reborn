@@ -87,6 +87,52 @@ namespace Uwp.Backend.SilkGL.Tests
         }
 
         [Fact]
+        public void TrailStripKeysWidthColourAndUAlongItsLength()
+        {
+            Camera cam = MakeCamera();
+            cam.orthographic = true;
+            GameObject go = _scope.CreateGameObject("trail-strip");
+            var trail = go.AddComponent<TrailRenderer>();
+            trail.time = 100f;
+            trail.startWidth = 4f;
+            trail.endWidth = 0f;
+            trail.Colors = new[] { Color.red, Color.yellow, Color.green, Color.cyan, Color.blue };
+            // Uneven spacing and timing: the middle point is much closer to the head in time than in distance.
+            go.transform.position = new Vector3(0, 0, 10);
+            trail.Step(0.1f);
+            go.transform.position = new Vector3(1, 0, 10);
+            trail.Step(1f);
+            go.transform.position = new Vector3(10, 0, 10);
+            trail.Step(0.1f);
+
+            var list = new ParticleDrawList();
+            var item = Assert.Single(list.Build(Array.Empty<ParticleRenderer>(), cam, View(cam), Vector3.zero, new[] { trail }));
+            Assert.Equal(12, item.VertexCount);
+            float[] v = Verts(list);
+
+            // Tail (t = 1): zero width and the last colour. Head (t = 0): full width and the first colour.
+            AssertVec(new Vector3(0, 0, 10), Pos(v, 0));
+            Assert.Equal(1f, Uv(v, 0).U);
+            Assert.Equal(Color.blue, Col(v, 0));
+
+            // Middle (t = 0.5): half width, the middle colour and U = 0.5, not what its age would give.
+            AssertVec(new Vector3(1, -1, 10), Pos(v, 1));
+            AssertVec(new Vector3(1, 1, 10), Pos(v, 2));
+            Assert.Equal(0.5f, Uv(v, 1).U);
+            Assert.Equal(Color.green, Col(v, 1));
+
+            AssertVec(new Vector3(10, -2, 10), Pos(v, 7));
+            Assert.Equal(0f, Uv(v, 7).U);
+            Assert.Equal(Color.red, Col(v, 7));
+
+            // Aging the strip without moving it keeps the gradient and the widths; only expiry uses age.
+            float[] before = v.Take(12 * 9).ToArray();
+            trail.Step(0.4f);
+            list.Build(Array.Empty<ParticleRenderer>(), cam, View(cam), Vector3.zero, new[] { trail });
+            Assert.Equal(before, Verts(list).Take(12 * 9).ToArray());
+        }
+
+        [Fact]
         public void ZeroParticlesProduceNoItems()
         {
             Camera cam = MakeCamera();

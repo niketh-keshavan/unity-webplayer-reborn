@@ -76,6 +76,176 @@ namespace Uwp.Backend.SilkGL.Tests
             }
         }
 
+        [SkippableFact]
+        public void SkyboxUsesCameraMaterialThenFallsBackToSceneMaterial()
+        {
+            WithOffscreen((gl, ctx) =>
+            {
+                var texture = new Texture2D(1, 1);
+                texture.SetPixel(0, 0, Color.white);
+                texture.Apply();
+                var blue = new Texture2D(1, 1);
+                blue.SetPixel(0, 0, Color.blue);
+                blue.Apply();
+                var shader = Shader.Find("Skybox/6 Sided");
+                var scene = new Material(shader);
+                var local = new Material(shader);
+                foreach (string face in new[] { "_FrontTex", "_BackTex", "_LeftTex", "_RightTex", "_UpTex", "_DownTex" })
+                {
+                    scene.SetTexture(face, texture);
+                    local.SetTexture(face, texture);
+                }
+                // Unity labels the left (+X) face _LeftTex.
+                local.SetTexture("_LeftTex", blue);
+                scene.SetColor("_Tint", new Color(0, 0.5f, 0, 1));
+                local.SetColor("_Tint", new Color(0.5f, 0, 0, 1));
+                Material previous = RenderSettings.skybox;
+                try
+                {
+                    RenderSettings.skybox = scene;
+                    Camera cam = MakeCamera();
+                    cam.clearFlags = CameraClearFlags.Skybox;
+                    var skybox = cam.gameObject.AddComponent<Skybox>();
+                    skybox.material = local;
+                    using var renderer = new GlSceneRenderer();
+                    Assert.True(renderer.DrawCamera(ctx, cam));
+                    byte[] p = ReadPixelAt(gl, Size / 2, Size / 2);
+                    Assert.True(p[0] > 200 && p[1] < 10, $"Camera skybox pixel: {string.Join(',', p)}");
+                    cam.transform.rotation = Quaternion.Euler(0, 90, 0);
+                    local.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f));
+                    Assert.True(renderer.DrawCamera(ctx, cam));
+                    p = ReadPixelAt(gl, Size / 2, Size / 2);
+                    Assert.True(p[2] > 200 && p[0] < 10, $"Rotated skybox pixel: {string.Join(',', p)}");
+                    skybox.enabled = false;
+                    Assert.True(renderer.DrawCamera(ctx, cam));
+                    p = ReadPixelAt(gl, Size / 2, Size / 2);
+                    Assert.True(p[1] > 200 && p[0] < 10, $"Scene skybox pixel: {string.Join(',', p)}");
+                    cam.clearFlags = CameraClearFlags.SolidColor;
+                    Assert.True(renderer.DrawCamera(ctx, cam));
+                    Assert.Equal(0, ReadPixelAt(gl, Size / 2, Size / 2)[1]);
+                }
+                finally
+                {
+                    RenderSettings.skybox = previous;
+                    UnityEngine.Object.DestroyImmediate(scene);
+                    UnityEngine.Object.DestroyImmediate(local);
+                    UnityEngine.Object.DestroyImmediate(texture);
+                    UnityEngine.Object.DestroyImmediate(blue);
+                }
+            }, useRealTextures: true);
+        }
+
+        /// <summary>
+        /// Each face texture is 2x2 with only the top-right texel lit, so the sampled quadrant proves which face is
+        /// read and which way its U and V run. Unity's convention: _LeftTex is +X, _RightTex is -X, side faces are
+        /// upright, and the +Y and -Y faces follow the cube cross layout.
+        /// </summary>
+        [SkippableFact]
+        public void SkyboxFacesFollowUnityAxisAndUvConventions()
+        {
+            WithOffscreen((gl, ctx) =>
+            {
+                string[] faces = { "_LeftTex", "_RightTex", "_UpTex", "_DownTex", "_FrontTex", "_BackTex" };
+                Color[] faceColors =
+                {
+                    new Color(1f, 0.5f, 0f), new Color(0f, 0.5f, 1f), new Color(0.5f, 1f, 0f),
+                    new Color(1f, 0f, 0.5f), new Color(0f, 1f, 0.5f), new Color(0.5f, 0f, 1f),
+                };
+                var shader = Shader.Find("Skybox/6 Sided");
+                var material = new Material(shader);
+                var textures = new Texture2D[faces.Length];
+                try
+                {
+                    for (int i = 0; i < faces.Length; i++)
+                    {
+                        // 4x4 with the top-right 2x2 block lit: uv (0.75, 0.75) sits inside that block, so bilinear
+                        // filtering stays on one colour while a flipped U or V lands on black.
+                        var tex = new Texture2D(4, 4);
+                        for (int y = 0; y < 4; y++)
+                            for (int x = 0; x < 4; x++)
+                                tex.SetPixel(x, y, x >= 2 && y >= 2 ? faceColors[i] : Color.black);
+                        tex.Apply();
+                        textures[i] = tex;
+                        material.SetTexture(faces[i], tex);
+                    }
+                    material.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f));
+                    material.SetFloat("_Exposure", 1f);
+
+                    Camera cam = MakeCamera();
+                    cam.clearFlags = CameraClearFlags.Skybox;
+                    cam.gameObject.AddComponent<Skybox>().material = material;
+                    using var renderer = new GlSceneRenderer();
+
+                    (Vector3 Direction, int Face)[] samples =
+                    {
+                        (new Vector3(1f, 0.5f, -0.5f), 0),
+                        (new Vector3(-1f, 0.5f, 0.5f), 1),
+                        (new Vector3(0.5f, 1f, -0.5f), 2),
+                        (new Vector3(0.5f, -1f, 0.5f), 3),
+                        (new Vector3(0.5f, 0.5f, 1f), 4),
+                        (new Vector3(-0.5f, 0.5f, -1f), 5),
+                    };
+                    foreach ((Vector3 direction, int face) in samples)
+                    {
+                        cam.transform.rotation = Quaternion.LookRotation(direction);
+                        Assert.True(renderer.DrawCamera(ctx, cam));
+                        AssertPixel(ReadPixelAt(gl, Size / 2, Size / 2), faceColors[face], faces[face]);
+                    }
+
+                    // Looking below the +X centre must reach the black bottom-right texel, so U and V are not flipped.
+                    cam.transform.rotation = Quaternion.LookRotation(new Vector3(1f, -0.5f, -0.5f));
+                    Assert.True(renderer.DrawCamera(ctx, cam));
+                    AssertPixel(ReadPixelAt(gl, Size / 2, Size / 2), Color.black, "_LeftTex bottom-right texel");
+
+                    // _Rotation 90 turns the sky so the same +X direction samples the back face.
+                    material.SetFloat("_Rotation", 90f);
+                    cam.transform.rotation = Quaternion.LookRotation(new Vector3(1f, 0.5f, -0.5f));
+                    Assert.True(renderer.DrawCamera(ctx, cam));
+                    AssertPixel(ReadPixelAt(gl, Size / 2, Size / 2), faceColors[5], "back face after _Rotation 90");
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(material);
+                    foreach (Texture2D tex in textures)
+                        if (tex != null) UnityEngine.Object.DestroyImmediate(tex);
+                }
+            }, useRealTextures: true);
+        }
+
+        private static void AssertPixel(byte[] pixel, Color expected, string what)
+        {
+            Assert.True(Math.Abs(pixel[0] - expected.r * 255f) <= 2 && Math.Abs(pixel[1] - expected.g * 255f) <= 2
+                        && Math.Abs(pixel[2] - expected.b * 255f) <= 2,
+                $"{what}: expected {expected}, got {string.Join(',', pixel[0], pixel[1], pixel[2])}");
+        }
+
+        [SkippableFact]
+        public void MovingTrailReachesFramebufferAndExpires()
+        {
+            WithOffscreen((gl, ctx) =>
+            {
+                var cam = MakeCamera();
+                var go = _scope.CreateGameObject("trail");
+                var trail = go.AddComponent<TrailRenderer>();
+                trail.time = 1;
+                trail.startWidth = 1;
+                trail.endWidth = 0.5f;
+                trail.Colors = new[] { Color.green, Color.green };
+                go.transform.position = new Vector3(-1, 0, 0);
+                ParticleRuntime.Tick(0.125f);
+                go.transform.position = new Vector3(1, 0, 0);
+                ParticleRuntime.Tick(0.125f);
+
+                using var renderer = new GlSceneRenderer();
+                Assert.True(renderer.DrawCamera(ctx, cam));
+                byte[] p = ReadPixelAt(gl, Size / 2, Size / 2);
+                Assert.True(p[1] > 150 && p[0] == 0 && p[2] == 0, $"Trail pixel: {string.Join(',', p)}");
+                ParticleRuntime.Tick(1f);
+                Assert.True(renderer.DrawCamera(ctx, cam));
+                Assert.Equal(0, ReadPixelAt(gl, Size / 2, Size / 2)[1]);
+            });
+        }
+
         private Camera MakeCamera()
         {
             Camera cam = _scope.CreateCamera("particle-gl-camera");
@@ -109,7 +279,7 @@ namespace Uwp.Backend.SilkGL.Tests
         }
 
         /// <summary>Runs body with a fresh offscreen framebuffer and a context, or skips the test.</summary>
-        private void WithOffscreen(Action<GL, GlContext> body)
+        private void WithOffscreen(Action<GL, GlContext> body, bool useRealTextures = false)
         {
             Skip.If(Environment.GetEnvironmentVariable("UWP_GL_SMOKE") != "1",
                     "Set UWP_GL_SMOKE=1 to run offscreen GL particle tests.");
@@ -138,7 +308,8 @@ namespace Uwp.Backend.SilkGL.Tests
                     gl.Clear(ClearBufferMask.ColorBufferBit);
                     Screen.SetSize(Size, Size);
 
-                    var textures = new WhiteTextures(gl);
+                    using IGlTextureCache textures = useRealTextures
+                        ? new Uwp.Backend.SilkGL.Textures.GlTextureCache(gl) : new WhiteTextures(gl);
                     var ctx = new GlContext(gl, textures) { FramebufferWidth = Size, FramebufferHeight = Size };
                     body(gl, ctx);
                 }
