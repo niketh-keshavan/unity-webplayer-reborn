@@ -87,6 +87,33 @@ namespace Uwp.Backend.SilkGL.Tests
         }
 
         [Fact]
+        public void TrailStripUsesWidthAndColourAtEachPointsAge()
+        {
+            Camera cam = MakeCamera();
+            cam.orthographic = true;
+            GameObject go = _scope.CreateGameObject("trail-strip");
+            var trail = go.AddComponent<TrailRenderer>();
+            trail.time = 1f;
+            trail.startWidth = 2f;
+            trail.endWidth = 0f;
+            trail.Colors = new[] { Color.white, Color.clear };
+            go.transform.position = new Vector3(0, 0, 10);
+            trail.Step(0.25f);
+            go.transform.position = new Vector3(1, 0, 10);
+            trail.Step(0.5f);
+
+            var list = new ParticleDrawList();
+            var item = Assert.Single(list.Build(Array.Empty<ParticleRenderer>(), cam, View(cam), Vector3.zero, new[] { trail }));
+            Assert.Equal(6, item.VertexCount);
+            float[] v = Verts(list);
+            AssertVec(new Vector3(0, -0.5f, 10), Pos(v, 0));
+            AssertVec(new Vector3(1, -1, 10), Pos(v, 1));
+            AssertVec(new Vector3(1, 1, 10), Pos(v, 2));
+            Assert.Equal(0.5f, Col(v, 0).a);
+            Assert.Equal(1f, Col(v, 1).a);
+        }
+
+        [Fact]
         public void ZeroParticlesProduceNoItems()
         {
             Camera cam = MakeCamera();

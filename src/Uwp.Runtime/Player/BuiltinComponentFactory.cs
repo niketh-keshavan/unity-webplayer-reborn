@@ -154,6 +154,18 @@ internal static class BuiltinComponentFactory
             renderer.enabled = TreeValues.Bool(rendererEnabled, true);
         }
 
+        if (shim is UE.Projector or UE.LensFlare && TreeValues.Get(raw, "m_IgnoreLayers") is IDictionary<string, object?> layers)
+            binder.Set(shim, "ignoreLayers", TreeValues.Get(layers, "m_Bits"));
+
+        if (shim is UE.TrailRenderer trail && TreeValues.Get(raw, "m_Colors") is IDictionary<string, object?> colors)
+        {
+            var keys = new UE.Color[5];
+            for (int i = 0; i < keys.Length; i++)
+                keys[i] = binder.TryConvert(TreeValues.Get(colors, $"m_Color[{i}]"), typeof(UE.Color), out object? color)
+                    ? (UE.Color)color! : UE.Color.white;
+            trail.Colors = keys;
+        }
+
         if (shim is UE.ParticleAnimator particleAnimator)
         {
             particleAnimator.colorAnimation = ReadParticleColors(raw, binder);
@@ -277,6 +289,18 @@ internal static class BuiltinComponentFactory
         void Asset(int id, Func<UE.Object> create, params (string, string)[] fields) =>
             m[id] = new Spec(create, false, fields);
 
+        Component(45, () => new UE.Skybox(), ("m_CustomSkybox", "material"));
+        Component(96, () => new UE.TrailRenderer(), ("m_Materials", "sharedMaterials"),
+            ("m_CastShadows", "castShadows"), ("m_ReceiveShadows", "receiveShadows"),
+            ("m_Time", "time"), ("m_StartWidth", "startWidth"), ("m_EndWidth", "endWidth"),
+            ("m_MinVertexDistance", "minVertexDistance"), ("m_Autodestruct", "autodestruct"));
+        Component(119, () => new UE.Projector(), ("m_NearClipPlane", "nearClipPlane"),
+            ("m_FarClipPlane", "farClipPlane"), ("m_FieldOfView", "fieldOfView"), ("m_AspectRatio", "aspectRatio"),
+            ("m_Orthographic", "orthographic"), ("m_OrthographicSize", "orthographicSize"), ("m_Material", "material"));
+        Component(122, () => new UE.Halo(), ("m_Color", "color"), ("m_Size", "size"));
+        Component(123, () => new UE.LensFlare(), ("m_Flare", "flare"), ("m_Color", "color"),
+            ("m_Brightness", "brightness"), ("m_FadeSpeed", "fadeSpeed"), ("m_Directional", "directional"));
+        Asset(121, () => new UE.Flare(), ("m_Name", "name"));
         Component(ClassCamera, () => new UE.Camera(),
             ("m_Depth", "depth"), ("m_ClearFlags", "clearFlags"), ("m_BackGroundColor", "backgroundColor"),
             ("near clip plane", "nearClipPlane"), ("far clip plane", "farClipPlane"),

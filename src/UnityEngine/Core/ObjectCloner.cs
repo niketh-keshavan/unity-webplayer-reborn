@@ -199,6 +199,11 @@ namespace UnityEngine.Internal
                 emitter.ResetSimulationState();
                 ParticleRuntime.Register(emitter);
             }
+            else if (c is TrailRenderer trail)
+            {
+                trail.ResetSimulationState();
+                ParticleRuntime.Register(trail);
+            }
             else if (c is NavMeshAgent agent) NavigationRuntime.Register(agent);
         }
 

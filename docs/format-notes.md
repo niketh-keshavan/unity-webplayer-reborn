@@ -754,7 +754,30 @@ HorizontalBillboard, VerticalBillboard and Mesh are drawn as Billboard. BOXGAME'
 material as an external PPtr (`m_FileID` 2, `m_PathID` 10301, an engine built-in the bundle does not carry), so the
 loader resolves it to null and the renderer draws with the default particle material (alpha blended, white).
 
-### 9.3d Skinning and legacy AnimationClip data (class 137 / 43 / 74)
+### 9.3d Built-in visual-effect components
+
+Fields below follow the observed TypeTrees, not the script property spelling.
+
+| Class | Evidence | Fields |
+|---|---|---|
+| Skybox (45) | Deep Sea Explorer, 4.6.4f1, `level3` PathId 127 | `m_Enabled`, `m_CustomSkybox` (PPtr to Material); camera-local material takes precedence over `RenderSettings.m_SkyboxMaterial`. |
+| TrailRenderer (96) | Transportinators, `level5` PathId 4170; Hero Factory The Movie Game, 3.3.0f4, `sharedassets3.assets` PathId 812 | Renderer material PPtr array, plus `m_Time`, `m_StartWidth`, `m_EndWidth`, `m_MinVertexDistance`, `m_Autodestruct`. `m_Colors` holds `m_Color[0]` through `m_Color[4]` (packed RGBA). |
+| Projector (119) | Transportinators, `level17` PathId 5024 | `m_Enabled`, `m_NearClipPlane`, `m_FarClipPlane`, `m_FieldOfView`, `m_AspectRatio`, `m_Orthographic`, `m_OrthographicSize`, `m_Material`, `m_IgnoreLayers.m_Bits`. |
+| Halo (122) | Slender Space, 4.0.1f2, `level0` PathId 18116 | `m_Enabled`, `m_Color`, `m_Size`. |
+| LensFlare (123) | Rally Point 4, 4.5.2f1, `resources.assets` PathId 24431 | `m_Enabled`, `m_Flare` (PPtr to class 121), `m_Color`, `m_Brightness`, `m_FadeSpeed`, `m_Directional`, `m_IgnoreLayers.m_Bits`. |
+
+Shuriken field inventory for a follow-up: Sugar Rush Speedway (`sharedassets0.assets` PathId 4190,
+3.5.0f5) and Rally Point 4 (`resources.assets` PathId 24437, 4.5.2f1) store duration as `lengthInSec`,
+space as `moveWithTransform`, and have top-level `looping`, `startDelay`, `speed`, `randomSeed` and `playOnAwake`.
+`InitialModule` holds start curves, `startColor`, `gravityModifier` and `maxNumParticles`. Scalar curves use
+`scalar`, `minCurve`/`maxCurve` and `minMaxState`; the two-constant examples store one normalized key in each
+curve. `EmissionModule` has `m_Type`, `rate`, and four `cntN`/`timeN` burst slots selected by `m_BurstCount`.
+`ShapeModule` has `type`, `radius`, `angle`, `boxX/Y/Z` and, in the 4.5 sample, `length`.
+`SizeModule.curve` uses the same curve encoding; `ColorModule.gradient` uses independent UInt16 `ctimeN` and
+`atimeN` tracks over packed `keyN` colours. Class 199 has the usual `m_Materials` and adds `m_RenderMode`,
+`m_MaxParticleSize`, and camera velocity, velocity, and length scale fields.
+
+### 9.3e Skinning and legacy AnimationClip data (class 137 / 43 / 74)
 
 Evidence: `sharedassets1.assets` in `www.kongregate.com__boxgame.unity3d` (Unity 3.2.0f4).
 

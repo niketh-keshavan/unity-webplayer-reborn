@@ -70,7 +70,7 @@ internal sealed class ParticleDrawList
     /// <param name="shimView">Row-major world-to-camera matrix (SceneMath.FromShim(camera.worldToCameraMatrix)).</param>
     /// <param name="cameraVelocity">Camera velocity in world units per second, used by the Stretch mode.</param>
     public List<ParticleDrawItem> Build(IEnumerable<ParticleRenderer> renderers, Camera camera, float[] shimView,
-                                        Vector3 cameraVelocity)
+                                        Vector3 cameraVelocity, IEnumerable<TrailRenderer>? trails = null)
     {
         if (renderers == null) throw new ArgumentNullException(nameof(renderers));
         if (camera == null) throw new ArgumentNullException(nameof(camera));
@@ -99,7 +99,61 @@ internal sealed class ParticleDrawList
             ParticleDrawItem? item = BuildRenderer(frame, renderer, mat, live);
             if (item != null) items.Add(item);
         }
+        if (trails != null)
+            foreach (TrailRenderer trail in trails)
+                if (trail != null && trail.enabled && trail.gameObject != null && trail.gameObject.activeInHierarchy
+                    && LayerIncluded(camera, trail.gameObject) && BuildTrail(frame, trail) is { } item)
+                    items.Add(item);
         return items;
+    }
+
+    private ParticleDrawItem? BuildTrail(in Frame frame, TrailRenderer trail)
+    {
+        var points = trail.Points;
+        if (points.Count < 2) return null;
+        Material[] mats = trail.EffectiveMaterials;
+        Material? mat = mats.Length == 0 ? null : mats[0];
+        Color tint = mat != null ? TintOf(mat) : Color.white;
+        int first = VertexCount;
+        EnsureVertices(first + (points.Count - 1) * VerticesPerQuad);
+        var previous = Edge(frame, trail, 0, tint);
+        float depthSum = 0f;
+        for (int i = 1; i < points.Count; i++)
+        {
+            var next = Edge(frame, trail, i, tint);
+            if (previous.Depth > 0f || next.Depth > 0f)
+            {
+                Vertex(previous.Low, previous.U, 0, previous.Color);
+                Vertex(next.Low, next.U, 0, next.Color);
+                Vertex(next.High, next.U, 1, next.Color);
+                Vertex(previous.Low, previous.U, 0, previous.Color);
+                Vertex(next.High, next.U, 1, next.Color);
+                Vertex(previous.High, previous.U, 1, previous.Color);
+                depthSum += (previous.Depth + next.Depth) * 0.5f;
+            }
+            previous = next;
+        }
+        int count = VertexCount - first;
+        return count > 0 ? new ParticleDrawItem(mat != null ? ResolveInfo(mat) : DefaultInfo,
+            mat, first, count, depthSum / (count / VerticesPerQuad)) : null;
+
+        void Vertex(Vector3 p, float u, float v, Color c) => Put(p, u, v, c.r, c.g, c.b, c.a);
+    }
+
+    private static (Vector3 Low, Vector3 High, float U, Color Color, float Depth) Edge(
+        in Frame frame, TrailRenderer trail, int index, Color tint)
+    {
+        var points = trail.Points;
+        var point = points[index];
+        Vector3 tangent = points[Math.Min(index + 1, points.Count - 1)].Position - points[Math.Max(0, index - 1)].Position;
+        Vector3 facing = frame.Camera.orthographic ? -frame.Camera.transform.forward : frame.Position - point.Position;
+        Vector3 right = Vector3.Cross(tangent, facing).normalized;
+        if (right.sqrMagnitude < 0.001f) right = frame.Right;
+        float age = trail.Age(point);
+        float width = Mathf.Max(0f, Mathf.Lerp(trail.startWidth, trail.endWidth, age));
+        Vector3 side = right * (width * 0.5f);
+        Color color = trail.EvaluateColor(age) * tint;
+        return (point.Position - side, point.Position + side, age, color, frame.Depth(point.Position));
     }
 
     private ParticleDrawItem? BuildRenderer(in Frame frame, ParticleRenderer renderer, Material? mat,

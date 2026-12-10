@@ -76,6 +76,91 @@ namespace Uwp.Backend.SilkGL.Tests
             }
         }
 
+        [SkippableFact]
+        public void SkyboxUsesCameraMaterialThenFallsBackToSceneMaterial()
+        {
+            WithOffscreen((gl, ctx) =>
+            {
+                var texture = new Texture2D(1, 1);
+                texture.SetPixel(0, 0, Color.white);
+                texture.Apply();
+                var blue = new Texture2D(1, 1);
+                blue.SetPixel(0, 0, Color.blue);
+                blue.Apply();
+                var shader = Shader.Find("Skybox/6 Sided");
+                var scene = new Material(shader);
+                var local = new Material(shader);
+                foreach (string face in new[] { "_FrontTex", "_BackTex", "_LeftTex", "_RightTex", "_UpTex", "_DownTex" })
+                {
+                    scene.SetTexture(face, texture);
+                    local.SetTexture(face, texture);
+                }
+                local.SetTexture("_RightTex", blue);
+                scene.SetColor("_Tint", new Color(0, 0.5f, 0, 1));
+                local.SetColor("_Tint", new Color(0.5f, 0, 0, 1));
+                Material previous = RenderSettings.skybox;
+                try
+                {
+                    RenderSettings.skybox = scene;
+                    Camera cam = MakeCamera();
+                    cam.clearFlags = CameraClearFlags.Skybox;
+                    var skybox = cam.gameObject.AddComponent<Skybox>();
+                    skybox.material = local;
+                    using var renderer = new GlSceneRenderer();
+                    Assert.True(renderer.DrawCamera(ctx, cam));
+                    byte[] p = ReadPixelAt(gl, Size / 2, Size / 2);
+                    Assert.True(p[0] > 200 && p[1] < 10, $"Camera skybox pixel: {string.Join(',', p)}");
+                    cam.transform.rotation = Quaternion.Euler(0, 90, 0);
+                    local.SetColor("_Tint", new Color(0.5f, 0.5f, 0.5f));
+                    Assert.True(renderer.DrawCamera(ctx, cam));
+                    p = ReadPixelAt(gl, Size / 2, Size / 2);
+                    Assert.True(p[2] > 200 && p[0] < 10, $"Rotated skybox pixel: {string.Join(',', p)}");
+                    skybox.enabled = false;
+                    Assert.True(renderer.DrawCamera(ctx, cam));
+                    p = ReadPixelAt(gl, Size / 2, Size / 2);
+                    Assert.True(p[1] > 200 && p[0] < 10, $"Scene skybox pixel: {string.Join(',', p)}");
+                    cam.clearFlags = CameraClearFlags.SolidColor;
+                    Assert.True(renderer.DrawCamera(ctx, cam));
+                    Assert.Equal(0, ReadPixelAt(gl, Size / 2, Size / 2)[1]);
+                }
+                finally
+                {
+                    RenderSettings.skybox = previous;
+                    UnityEngine.Object.DestroyImmediate(scene);
+                    UnityEngine.Object.DestroyImmediate(local);
+                    UnityEngine.Object.DestroyImmediate(texture);
+                    UnityEngine.Object.DestroyImmediate(blue);
+                }
+            }, useRealTextures: true);
+        }
+
+        [SkippableFact]
+        public void MovingTrailReachesFramebufferAndExpires()
+        {
+            WithOffscreen((gl, ctx) =>
+            {
+                var cam = MakeCamera();
+                var go = _scope.CreateGameObject("trail");
+                var trail = go.AddComponent<TrailRenderer>();
+                trail.time = 1;
+                trail.startWidth = 1;
+                trail.endWidth = 0.5f;
+                trail.Colors = new[] { Color.green, Color.clear };
+                go.transform.position = new Vector3(-1, 0, 0);
+                ParticleRuntime.Tick(0.125f);
+                go.transform.position = new Vector3(1, 0, 0);
+                ParticleRuntime.Tick(0.125f);
+
+                using var renderer = new GlSceneRenderer();
+                Assert.True(renderer.DrawCamera(ctx, cam));
+                byte[] p = ReadPixelAt(gl, Size / 2, Size / 2);
+                Assert.True(p[1] > 150 && p[0] == 0 && p[2] == 0, $"Trail pixel: {string.Join(',', p)}");
+                ParticleRuntime.Tick(1f);
+                Assert.True(renderer.DrawCamera(ctx, cam));
+                Assert.Equal(0, ReadPixelAt(gl, Size / 2, Size / 2)[1]);
+            });
+        }
+
         private Camera MakeCamera()
         {
             Camera cam = _scope.CreateCamera("particle-gl-camera");
@@ -109,7 +194,7 @@ namespace Uwp.Backend.SilkGL.Tests
         }
 
         /// <summary>Runs body with a fresh offscreen framebuffer and a context, or skips the test.</summary>
-        private void WithOffscreen(Action<GL, GlContext> body)
+        private void WithOffscreen(Action<GL, GlContext> body, bool useRealTextures = false)
         {
             Skip.If(Environment.GetEnvironmentVariable("UWP_GL_SMOKE") != "1",
                     "Set UWP_GL_SMOKE=1 to run offscreen GL particle tests.");
@@ -138,7 +223,8 @@ namespace Uwp.Backend.SilkGL.Tests
                     gl.Clear(ClearBufferMask.ColorBufferBit);
                     Screen.SetSize(Size, Size);
 
-                    var textures = new WhiteTextures(gl);
+                    using IGlTextureCache textures = useRealTextures
+                        ? new Uwp.Backend.SilkGL.Textures.GlTextureCache(gl) : new WhiteTextures(gl);
                     var ctx = new GlContext(gl, textures) { FramebufferWidth = Size, FramebufferHeight = Size };
                     body(gl, ctx);
                 }
