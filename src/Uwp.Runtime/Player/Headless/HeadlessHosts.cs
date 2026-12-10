@@ -111,7 +111,7 @@ internal sealed class HeadlessLevelLoader : ILevelLoader
     public int LevelCount => _loop.LevelCount;
     public int LoadedLevel => _loop.CurrentLevel;
     public string LoadedLevelName => _loop.CurrentLevelName;
-    public bool IsLoadingLevel => _loop.HasPendingLevel;
+    public bool IsLoadingLevel => _loop.IsLoadingLevel;
 
     public void Load(LevelLoadRequest request) => _loop.RequestLevel(request, null);
 

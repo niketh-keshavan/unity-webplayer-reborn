@@ -117,6 +117,22 @@ namespace PlayerProbes
         private void Update() => Log.Events.Add("Update");
     }
 
+    public sealed class LoadProbe : MonoBehaviour
+    {
+        public Action? OnAwake;
+        public Action? OnStart;
+        public Action? OnUpdate;
+        private void Awake() => OnAwake?.Invoke();
+        private void Start() => OnStart?.Invoke();
+        private void Update() => OnUpdate?.Invoke();
+    }
+
+    public static class StaticLoadProbe
+    {
+        static StaticLoadProbe() => Application.LoadLevel(1);
+        public static void Initialize() { }
+    }
+
     public class AsyncProbe : MonoBehaviour
     {
         public AsyncOperation? Op;
@@ -229,6 +245,84 @@ namespace Uwp.Formats.Tests
             cam.pixelRect = new Rect(0f, 0f, 960f, 600f); // matches the default PlayerOptions screen size
             go.m_ActiveSelf = true;
             return cam;
+        }
+
+        [Theory]
+        [InlineData("Awake", 1)]
+        [InlineData("Start", 2)]
+        [InlineData("Update", 3)]
+        public void BootLoad_LastRequestWinsAtEndOfFirstFrame(string phase, int target)
+        {
+            Isolate();
+            var observations = new List<(int Index, string Name, bool Loading)>();
+            var loop = new PlayerLoop();
+            loop.Boot(new FakeSceneLoader(4, index =>
+            {
+                if (index != 0) return Scene($"level{index - 1}");
+                var probe = Place<PlayerProbes.LoadProbe>("Boot requests");
+                probe.OnAwake = () => Application.LoadLevel(1);
+                probe.OnStart = () =>
+                {
+                    if (phase is "Start" or "Update") Application.LoadLevel(2);
+                };
+                probe.OnUpdate = () =>
+                {
+                    if (phase == "Update") Application.LoadLevelAdditive("level2");
+                    observations.Add((Application.loadedLevel, Application.loadedLevelName, Application.isLoadingLevel));
+                };
+                return Scene("mainData", probe);
+            }));
+
+            Assert.Equal(0, Application.loadedLevel);
+            Assert.Equal("mainData", Application.loadedLevelName);
+            Assert.True(Application.isLoadingLevel);
+            loop.Step();
+
+            Assert.Equal((0, "mainData", true), Assert.Single(observations));
+            Assert.Equal(target, Application.loadedLevel);
+            Assert.Equal($"level{target - 1}", Application.loadedLevelName);
+            Assert.False(Application.isLoadingLevel);
+            var report = loop.Report();
+            Assert.Equal(target, report.CurrentLevel);
+            Assert.Equal(Application.loadedLevelName, report.CurrentLevelName);
+            Assert.Equal(new LevelChange(1, target, $"level{target - 1}", phase == "Update",
+                phase == "Update" ? "LoadLevelAdditive" : "LoadLevel"), report.LevelChanges[1]);
+        }
+
+        [Fact]
+        public void BootLoad_StaticConstructorAndAwakeOfNextSceneCanQueueLoads()
+        {
+            Isolate();
+            var loop = new PlayerLoop();
+            var observations = new List<(int Index, string Name, bool Loading)>();
+            loop.Boot(new FakeSceneLoader(3, index =>
+            {
+                if (index == 0)
+                {
+                    PlayerProbes.StaticLoadProbe.Initialize();
+                    return Scene("mainData");
+                }
+                if (index == 2) return Scene("level1");
+
+                var probe = Place<PlayerProbes.LoadProbe>("Redirect");
+                probe.OnAwake = () =>
+                {
+                    observations.Add((Application.loadedLevel, Application.loadedLevelName, Application.isLoadingLevel));
+                    Application.LoadLevel("level1");
+                };
+                return Scene("level0", probe);
+            }));
+
+            loop.Step();
+            Assert.Equal((1, "level0", true), Assert.Single(observations));
+            Assert.Equal(1, Application.loadedLevel);
+            Assert.True(Application.isLoadingLevel);
+
+            loop.Step();
+            Assert.Equal(2, Application.loadedLevel);
+            Assert.Equal("level1", Application.loadedLevelName);
+            Assert.False(Application.isLoadingLevel);
+            Assert.Equal(new[] { 0, 1, 2 }, loop.Report().LevelChanges.Select(change => change.Frame));
         }
 
         [Fact]
