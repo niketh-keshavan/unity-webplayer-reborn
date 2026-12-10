@@ -129,6 +129,10 @@ namespace UnityEngine
         public static implicit operator Vector4(Vector3 v) { return new Vector4(v.x, v.y, v.z, 0f); }
         public static implicit operator Vector3(Vector4 v) { return new Vector3(v.x, v.y, v.z); }
 
+        public static implicit operator Vector4(Vector2 v) { return new Vector4(v.x, v.y, 0f, 0f); }
+
+        public static implicit operator Vector2(Vector4 v) { return new Vector2(v.x, v.y); }
+
         public override bool Equals(object other)
         {
             if (!(other is Vector4)) return false;

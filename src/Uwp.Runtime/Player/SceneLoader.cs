@@ -371,6 +371,8 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
                     ApplyGlobalManagers();
                 }
 
+                ApplySceneRenderSettings(file);
+
                 var roots = new List<UE.GameObject>();
                 foreach (ObjectInfo info in file.Objects)
                 {
@@ -942,6 +944,27 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
 
         t.m_Children.Clear();
         t.m_Children.AddRange(ordered);
+    }
+
+    /// <summary>Applies the file's RenderSettings object (class 104), when it has one, to the static shim settings.</summary>
+    private void ApplySceneRenderSettings(SerializedFile file)
+    {
+        foreach (ObjectInfo info in file.Objects)
+        {
+            if (info.ClassId != SceneRenderSettings.ClassId)
+            {
+                continue;
+            }
+
+            TypeTreeObject? raw = ReadRaw(file, info);
+            if (raw is null)
+            {
+                return;
+            }
+
+            SceneRenderSettings.Apply(raw, BinderFor(file));
+            return;
+        }
     }
 
     private UE.Object? MaterializeBuiltin(SerializedFile file, ObjectInfo info)
