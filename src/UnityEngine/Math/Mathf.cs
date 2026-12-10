@@ -3,7 +3,7 @@ using System;
 
 namespace UnityEngine
 {
-    public static class Mathf
+    public static partial class Mathf
     {
         public const float PI = 3.14159274f;
         public const float Infinity = float.PositiveInfinity;
@@ -140,6 +140,32 @@ namespace UnityEngine
                 currentVelocity = (output - originalTo) / deltaTime;
             }
             return output;
+        }
+
+        public static float SmoothDamp(float current, float target, ref float currentVelocity, float smoothTime)
+        {
+            return SmoothDamp(current, target, ref currentVelocity, smoothTime, float.PositiveInfinity, MathRuntimeHooks.DeltaTime);
+        }
+
+        public static float SmoothDamp(float current, float target, ref float currentVelocity, float smoothTime, float maxSpeed)
+        {
+            return SmoothDamp(current, target, ref currentVelocity, smoothTime, maxSpeed, MathRuntimeHooks.DeltaTime);
+        }
+
+        public static float SmoothDampAngle(float current, float target, ref float currentVelocity, float smoothTime)
+        {
+            return SmoothDampAngle(current, target, ref currentVelocity, smoothTime, float.PositiveInfinity, MathRuntimeHooks.DeltaTime);
+        }
+
+        public static float SmoothDampAngle(float current, float target, ref float currentVelocity, float smoothTime, float maxSpeed)
+        {
+            return SmoothDampAngle(current, target, ref currentVelocity, smoothTime, maxSpeed, MathRuntimeHooks.DeltaTime);
+        }
+
+        public static float SmoothDampAngle(float current, float target, ref float currentVelocity, float smoothTime, float maxSpeed, float deltaTime)
+        {
+            target = current + DeltaAngle(current, target);
+            return SmoothDamp(current, target, ref currentVelocity, smoothTime, maxSpeed, deltaTime);
         }
 
         public static float Repeat(float t, float length)

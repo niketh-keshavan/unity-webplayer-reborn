@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace UnityEngine
 {
-    public static class Graphics
+    public static partial class Graphics
     {
         public static void Blit(Texture source, RenderTexture dest)
         {
@@ -119,7 +119,7 @@ namespace UnityEngine
     }
 
     /// <summary>Immediate-mode geometry. Vertices recorded between Begin/End are flushed to the backend on End().</summary>
-    public static class GL
+    public static partial class GL
     {
         public const int LINES = 1;
         public const int LINE_STRIP = 2;
@@ -134,6 +134,34 @@ namespace UnityEngine
         private static int _mode = -1;
         private static bool _revertBackfacing;
         private static bool _ortho;
+        private static Matrix4x4 _modelview = Matrix4x4.identity;
+        private static Rect _viewport;
+
+        /// <summary>
+        /// The matrix GUI frameworks read back to place controls on screen. It is managed state: the immediate-mode
+        /// backend draws the vertices it is given, so the value only has to round-trip what the caller stored.
+        /// </summary>
+        public static Matrix4x4 modelview
+        {
+            get { return _modelview; }
+            set { _modelview = value; }
+        }
+
+        public static void LoadIdentity()
+        {
+            _modelview = Matrix4x4.identity;
+        }
+
+        /// <summary>Records the current viewport. Masked GUI groups read it back through this call only.</summary>
+        public static void Viewport(Rect pixelRect)
+        {
+            _viewport = pixelRect;
+        }
+
+        internal static Rect ViewportRect
+        {
+            get { return _viewport; }
+        }
 
         public static void Begin(int mode)
         {
@@ -170,12 +198,12 @@ namespace UnityEngine
 
         public static void PushMatrix()
         {
-            MatrixStack.Push(Matrix4x4.identity);
+            MatrixStack.Push(_modelview);
         }
 
         public static void PopMatrix()
         {
-            if (MatrixStack.Count > 0) MatrixStack.Pop();
+            _modelview = MatrixStack.Count > 0 ? MatrixStack.Pop() : Matrix4x4.identity;
         }
 
         public static void LoadOrtho()
@@ -199,7 +227,7 @@ namespace UnityEngine
     }
 
     /// <summary>Editor gizmos. Lines are forwarded to the backend, transformed by Gizmos.matrix.</summary>
-    public static class Gizmos
+    public static partial class Gizmos
     {
         private static Color _color = new Color(1f, 1f, 1f, 1f);
         private static Matrix4x4 _matrix = Matrix4x4.identity;

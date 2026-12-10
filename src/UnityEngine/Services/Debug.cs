@@ -25,7 +25,7 @@ namespace UnityEngine
         public void DrawLine(Vector3 start, Vector3 end, Color color, float duration) { }
     }
 
-    public static class Debug
+    public static partial class Debug
     {
         internal static IDebugSink Sink = new ConsoleDebugSink();
         private static bool _isDebugBuild;

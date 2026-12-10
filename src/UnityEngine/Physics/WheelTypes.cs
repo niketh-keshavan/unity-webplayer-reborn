@@ -51,7 +51,7 @@ namespace UnityEngine
         public float maxBounce { get { return m_MaxBounce; } set { m_MaxBounce = value; } }
     }
 
-    public struct SoftJointLimit
+    public partial struct SoftJointLimit
     {
         private float m_Limit;
         private float m_Bounciness;

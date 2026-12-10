@@ -24,7 +24,7 @@ namespace UnityEngine
         Fantastic = 5
     }
 
-    public static class QualitySettings
+    public static partial class QualitySettings
     {
         private static readonly string[] _names = { "Fastest", "Fast", "Simple", "Good", "Beautiful", "Fantastic" };
         private static int _level = 3;

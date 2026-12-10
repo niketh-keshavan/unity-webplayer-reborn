@@ -237,6 +237,18 @@ public static class ApiAuditor
         }
     }
 
+    /// <summary>Finds TypeRefs rooted at the UnityEngine assembly family, including nested types.</summary>
+    public static IEnumerable<(TypeReferenceHandle Handle, string FullName, string Assembly)> UnityTypeReferences(MetadataReader reader)
+    {
+        foreach (TypeReferenceHandle handle in reader.TypeReferences)
+        {
+            TypeReference tr = reader.GetTypeReference(handle);
+            string? root = RootAssemblyName(reader, tr.ResolutionScope);
+            if (root is not null && IsUnityEngineAssembly(root))
+                yield return (handle, FullTypeName(reader, handle), root);
+        }
+    }
+
     private static AssemblySummary Summarize(string name, MetadataReader reader)
     {
         var summary = new AssemblySummary { Name = name };
@@ -247,15 +259,8 @@ public static class ApiAuditor
             summary.AssemblyRefs.Add((reader.GetString(asm.Name), asm.Version.ToString()));
         }
 
-        foreach (TypeReferenceHandle handle in reader.TypeReferences)
-        {
-            TypeReference tr = reader.GetTypeReference(handle);
-            string? root = RootAssemblyName(reader, tr.ResolutionScope);
-            if (root is not null && IsUnityEngineAssembly(root))
-            {
-                summary.UnityTypes.Add((FullTypeName(reader, handle), root));
-            }
-        }
+        foreach (var (_, fullName, assembly) in UnityTypeReferences(reader))
+            summary.UnityTypes.Add((fullName, assembly));
 
         foreach (MemberReferenceHandle handle in reader.MemberReferences)
         {

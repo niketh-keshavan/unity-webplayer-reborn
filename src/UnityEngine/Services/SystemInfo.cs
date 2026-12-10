@@ -6,7 +6,16 @@ using System.Runtime.InteropServices;
 
 namespace UnityEngine
 {
-    public static class SystemInfo
+    /// <summary>Documented Unity values (3.x-5.x).</summary>
+    public enum DeviceType
+    {
+        Unknown = 0,
+        Handheld = 1,
+        Console = 2,
+        Desktop = 3
+    }
+
+    public static partial class SystemInfo
     {
         private static string _operatingSystem = RuntimeInformation.OSDescription;
         private static string _processorType = RuntimeInformation.OSArchitecture.ToString();
@@ -51,6 +60,7 @@ namespace UnityEngine
         }
 
         public static string operatingSystem { get { return _operatingSystem; } }
+        public static DeviceType deviceType { get { return DeviceType.Desktop; } }
         public static string processorType { get { return _processorType; } }
         public static int processorCount { get { return _processorCount; } }
         public static int processorFrequency { get { return _processorFrequency; } }

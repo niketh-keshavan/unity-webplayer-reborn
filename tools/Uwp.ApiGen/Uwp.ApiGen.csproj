@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Uwp.Formats/Uwp.Formats.csproj" />
+    <InternalsVisibleTo Include="Uwp.Formats.Tests" />
+  </ItemGroup>
+</Project>

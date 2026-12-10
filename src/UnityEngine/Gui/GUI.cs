@@ -6,7 +6,7 @@ using System;
 
 namespace UnityEngine
 {
-    public static class GUI
+    public static partial class GUI
     {
         public delegate void WindowFunction(int id);
 
@@ -264,17 +264,22 @@ namespace UnityEngine
 
         public static string TextField(Rect position, string text)
         {
-            return TextField(position, text, 0, skin.textField);
+            return TextField(position, text, 0, skin.textField, false);
         }
 
         public static string TextField(Rect position, string text, int maxLength)
         {
-            return TextField(position, text, maxLength, skin.textField);
+            return TextField(position, text, maxLength, skin.textField, false);
         }
 
         public static string TextField(Rect position, string text, GUIStyle style)
         {
-            return TextField(position, text, 0, style ?? skin.textField);
+            return TextField(position, text, 0, style ?? skin.textField, false);
+        }
+
+        public static string TextField(Rect position, string text, int maxLength, GUIStyle style)
+        {
+            return TextField(position, text, maxLength, style ?? skin.textField, false);
         }
 
         /// <summary>Multi-line text field: Return inserts a newline (see TextField for single-line editing).</summary>
@@ -452,8 +457,9 @@ namespace UnityEngine
                 state = style.normal;
 
             Rect abs = Adjust(position);
-            RenderHooks.Gui.FillRect(abs, Mul(GuiState.BackgroundColor, GuiState.Color), state.background);
-            Color tint = Mul(state.textColor, GuiState.ContentColor);
+            if (state != null && state.background != null)
+                RenderHooks.Gui.FillRect(abs, Mul(GuiState.BackgroundColor, GuiState.Color), state.background);
+            Color tint = state == null ? GuiState.ContentColor : Mul(state.textColor, GuiState.ContentColor);
             DrawContent(Padded(abs, style.padding), content, style, tint);
         }
 
@@ -519,22 +525,30 @@ namespace UnityEngine
         {
             NextId();
             if (!IsRepaint()) return;
-            DrawStyled(Adjust(position), content, style, false);
+            DrawStyled(Adjust(position), content, style, false, fillWhenNoBackground: true);
         }
 
         internal static void DrawBox(Rect position, GUIContent content, GUIStyle style)
         {
             NextId();
             if (!IsRepaint()) return;
+            if (style?.normal == null) return;
             Rect abs = Adjust(position);
             RenderHooks.Gui.FillRect(abs, Mul(GuiState.BackgroundColor, GuiState.Color), style.normal.background);
             DrawContent(Padded(abs, style.padding), content, style);
         }
 
-        private static void DrawStyled(Rect abs, GUIContent content, GUIStyle style, bool enabled)
+        private static void DrawStyled(Rect abs, GUIContent content, GUIStyle style, bool enabled, bool fillWhenNoBackground = true)
         {
+            if (style == null) return;
             GUIStyleState state = style.normal;
-            RenderHooks.Gui.FillRect(abs, Mul(GuiState.BackgroundColor, GuiState.Color), state.background);
+            if (state == null) return;
+            // A style without a background texture normally draws no fill (Unity leaves the framebuffer untouched).
+            // Labels keep the legacy white plate: a few games rely on it to make dark text legible.
+            if (state.background != null)
+                RenderHooks.Gui.FillRect(abs, Mul(GuiState.BackgroundColor, GuiState.Color), state.background);
+            else if (fillWhenNoBackground)
+                RenderHooks.Gui.FillRect(abs, Mul(GuiState.BackgroundColor, GuiState.Color), null);
             Color tint = Mul(state.textColor, GuiState.ContentColor);
             if (!enabled) tint.a *= 0.5f;
             DrawContent(Padded(abs, style.padding), content, style, tint);
@@ -687,5 +701,11 @@ namespace UnityEngine
         {
             return GuiState.NextId();
         }
+
+        // GUI.Window / GUI.ModalWindow remain generated stubs. A faithful window needs per-window rects,
+        // drag/raise state and a layout area around the callback; the shim has none of those, and the only
+        // bundle that reaches them does not draw a window in the frames we run. Invoking WindowFunction
+        // without that state would place the contents at the origin and paint over the scene, so the stub
+        // is the honest behaviour until window state is modelled.
     }
 }

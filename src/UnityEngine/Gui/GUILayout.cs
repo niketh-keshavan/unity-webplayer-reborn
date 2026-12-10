@@ -36,7 +36,7 @@ namespace UnityEngine
         }
     }
 
-    public static class GUILayout
+    public static partial class GUILayout
     {
         // ---- groups ----
 
@@ -352,7 +352,7 @@ namespace UnityEngine
         }
     }
 
-    public static class GUILayoutUtility
+    public static partial class GUILayoutUtility
     {
         public static Rect GetRect(float width, float height, params GUILayoutOption[] options)
         {

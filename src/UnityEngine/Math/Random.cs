@@ -4,7 +4,7 @@ using System;
 
 namespace UnityEngine
 {
-    public static class Random
+    public static partial class Random
     {
         // Fixed default seed so headless runs are reproducible unless the runtime reseeds.
         private const int DefaultSeed = 0x5EED;

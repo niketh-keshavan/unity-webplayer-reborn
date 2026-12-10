@@ -9,7 +9,7 @@ using System;
 
 namespace UnityEngine
 {
-    public static class Time
+    public static partial class Time
     {
         private static float _time;
         private static float _deltaTime;

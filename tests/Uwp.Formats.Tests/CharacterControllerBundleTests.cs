@@ -12,12 +12,11 @@ namespace Uwp.Formats.Tests;
 [Collection("PlayerLoop")] // headless runs share static runtime state; same serialized collection as PlayerLoopTests
 public class CharacterControllerBundleTests
 {
-    // Exception total for this bundle at 60 frames, re-measured on main 98e66d6: 60 Mathf.SmoothDamp +
-    // 120 Event.KeyboardEvent, both unrelated shim gaps. It was 410 (doubled buckets plus 50 CharacterMotor)
-    // until #150, when prefab assets from asset files stopped ticking alongside their scene copies.
-    // Equality instead of a ceiling keeps any change in the total visible; the bucket check keeps a
-    // CharacterController regression from hiding inside the unrelated buckets.
-    private const int BaselineExceptionTotal = 180;
+    // Exception total for this bundle at 60 frames. It was 180 on main (60 Mathf.SmoothDamp + 120
+    // Event.KeyboardEvent, two shim gaps); both members are now part of the generated surface, so the
+    // run is clean. Equality instead of a ceiling keeps any change in the total visible; the bucket
+    // check keeps a CharacterController regression from hiding inside the total.
+    private const int BaselineExceptionTotal = 0;
 
     [SkippableFact]
     public void Fingerbones_CharacterControllerMove_RunsHeadlessWithoutNewExceptions()

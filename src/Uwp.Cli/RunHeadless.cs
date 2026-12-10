@@ -53,6 +53,7 @@ public static class RunHeadlessCommand
             return 1;
         }
 
+        using var stubHits = UnityEngine.StubHits.Begin();
         using var audio = AudioSession.Start(null, stderr);
         using BundleFile bundle = BundleReader.Open(bundlePath);
 
@@ -98,7 +99,8 @@ public static class RunHeadlessCommand
             FramesRun: ran,
             Level: level,
             LevelCount: sceneLoader.LevelCount,
-            Report: report);
+            Report: report,
+            StubHits: stubHits.Counts());
 
         if (json)
         {
@@ -154,6 +156,10 @@ public static class RunHeadlessCommand
             w.WriteLine($"      at {where}{behaviour} origin={e.Origin} frames {e.FirstFrame}..{e.LastFrame}");
         }
 
+        w.WriteLine($"Stub hits:     {s.StubHits.Count} members (sites shown for the top 20)");
+        foreach (var (member, count) in s.StubHits.OrderByDescending(p => p.Value).ThenBy(p => p.Key, StringComparer.Ordinal).Take(20))
+            w.WriteLine($"  x{count} {member}");
+
         w.WriteLine($"Logs:          {r.LogTotal} total " +
                     string.Join(", ", r.LogCounts.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => $"{k.Key}={k.Value}")));
         foreach (LogRecord log in r.Logs.Take(MaxLogLinesShown))
@@ -201,5 +207,6 @@ public static class RunHeadlessCommand
         int FramesRun,
         int Level,
         int LevelCount,
-        PlayerReport Report);
+        PlayerReport Report,
+        [property: JsonPropertyName("stubHits")] IReadOnlyDictionary<string, int> StubHits);
 }

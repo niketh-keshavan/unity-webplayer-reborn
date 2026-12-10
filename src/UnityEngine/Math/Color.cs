@@ -164,12 +164,18 @@ namespace UnityEngine
         }
     }
 
-    public struct Color32
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Explicit, Size = 4)]
+    public partial struct Color32
     {
-        public byte r;
-        public byte g;
-        public byte b;
-        public byte a;
+        // Both era spellings address the same packed RGBA channels.
+        [System.Runtime.InteropServices.FieldOffset(0)] public byte r;
+        [System.Runtime.InteropServices.FieldOffset(1)] public byte g;
+        [System.Runtime.InteropServices.FieldOffset(2)] public byte b;
+        [System.Runtime.InteropServices.FieldOffset(3)] public byte a;
+        [System.Runtime.InteropServices.FieldOffset(0)] public byte red;
+        [System.Runtime.InteropServices.FieldOffset(1)] public byte green;
+        [System.Runtime.InteropServices.FieldOffset(2)] public byte blue;
+        [System.Runtime.InteropServices.FieldOffset(3)] public byte alpha;
 
         public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; }
 

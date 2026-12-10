@@ -37,13 +37,13 @@ namespace UnityEngine
         Additive = 1
     }
 
-    public class AnimationEvent
+    public partial class AnimationEvent
     {
-        public float time;
-        public string functionName = string.Empty;
-        public string stringParameter = string.Empty;
-        public float floatParameter;
-        public int intParameter;
+        public float time { get; set; }
+        public string functionName { get; set; } = string.Empty;
+        public string stringParameter { get; set; } = string.Empty;
+        public float floatParameter { get; set; }
+        public int intParameter { get; set; }
     }
 
     internal sealed class AnimationCurveBinding

@@ -106,7 +106,7 @@ namespace UnityEngine
         public Color textColor { get; set; }
     }
 
-    public class GUIContent
+    public partial class GUIContent
     {
         private static readonly GUIContent NoneContent = new GUIContent();
 
@@ -138,10 +138,7 @@ namespace UnityEngine
             this.tooltip = tooltip ?? string.Empty;
         }
 
-        public static GUIContent none
-        {
-            get { return NoneContent; }
-        }
+        public static readonly GUIContent none = NoneContent;
 
         public string text { get; set; }
 
@@ -150,7 +147,7 @@ namespace UnityEngine
         public string tooltip { get; set; }
     }
 
-    public class GUIStyle
+    public partial class GUIStyle
     {
         public GUIStyle()
         {

@@ -75,7 +75,7 @@ namespace UnityEngine
         public override string ToString() { return m_Mask.ToString(); }
     }
 
-    public struct RaycastHit
+    public partial struct RaycastHit
     {
         private Vector3 m_Point;
         private Vector3 m_Normal;

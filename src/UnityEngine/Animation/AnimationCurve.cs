@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace UnityEngine
 {
-    public struct Keyframe
+    public partial struct Keyframe
     {
         public float time { get; set; }
         public float value { get; set; }
@@ -27,7 +27,7 @@ namespace UnityEngine
         }
     }
 
-    public class AnimationCurve
+    public partial class AnimationCurve
     {
         private readonly List<Keyframe> _keys = new List<Keyframe>();
 

@@ -10,7 +10,7 @@ namespace UnityEngine
     /// </summary>
     public partial class MonoBehaviour
     {
-        public bool useGUILayout = true;
+        public bool useGUILayout { get; set; } = true;
 
         internal bool m_Awake;
         internal bool m_Started;

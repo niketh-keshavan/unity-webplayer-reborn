@@ -138,6 +138,11 @@ namespace UnityEngine
             Messaging.Send(m_GameObject, methodName, false, null, DeliveryMode.Broadcast, options == SendMessageOptions.RequireReceiver);
         }
 
+        public void BroadcastMessage(string methodName, object value)
+        {
+            Messaging.Send(m_GameObject, methodName, true, value, DeliveryMode.Broadcast, true);
+        }
+
         public void BroadcastMessage(string methodName, object value, SendMessageOptions options)
         {
             Messaging.Send(m_GameObject, methodName, true, value, DeliveryMode.Broadcast, options == SendMessageOptions.RequireReceiver);
@@ -151,6 +156,11 @@ namespace UnityEngine
         public void SendMessageUpwards(string methodName, SendMessageOptions options)
         {
             Messaging.Send(m_GameObject, methodName, false, null, DeliveryMode.Upwards, options == SendMessageOptions.RequireReceiver);
+        }
+
+        public void SendMessageUpwards(string methodName, object value)
+        {
+            Messaging.Send(m_GameObject, methodName, true, value, DeliveryMode.Upwards, true);
         }
 
         public void SendMessageUpwards(string methodName, object value, SendMessageOptions options)

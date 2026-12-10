@@ -15,6 +15,14 @@ using System.Runtime.InteropServices;
 
 namespace UnityEngine
 {
+    /// <summary>Documented Unity values (2.x-5.x): the host connection state reported by Application.</summary>
+    public enum NetworkReachability
+    {
+        NotReachable = 0,
+        ReachableViaCarrierDataNetwork = 1,
+        ReachableViaLocalAreaNetwork = 2
+    }
+
     internal interface IApplicationHost
     {
         void ExternalCall(string functionName, object[] args);
@@ -74,7 +82,7 @@ namespace UnityEngine
         public float GetStreamProgressForLevel(string name) { return 0f; }
     }
 
-    public static class Application
+    public static partial class Application
     {
         /// <summary>Delegate type for RegisterLogCallback.</summary>
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
@@ -106,6 +114,9 @@ namespace UnityEngine
 
         public static bool isWebPlayer { get { return true; } }
         public static bool isEditor { get { return false; } }
+
+        /// <summary>The web player ran in a desktop browser; report a normal internet connection.</summary>
+        public static NetworkReachability internetReachability { get { return NetworkReachability.ReachableViaLocalAreaNetwork; } }
         public static bool isPlaying { get { return _isPlaying; } }
         public static bool isShowingSplashScreen { get { return false; } }
         public static bool isLoadingLevel { get { return Levels.IsLoadingLevel; } }

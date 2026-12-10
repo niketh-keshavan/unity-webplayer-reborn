@@ -3,7 +3,7 @@ using System;
 
 namespace UnityEngine
 {
-    public struct Rect
+    public partial struct Rect
     {
         private float m_XMin;
         private float m_YMin;

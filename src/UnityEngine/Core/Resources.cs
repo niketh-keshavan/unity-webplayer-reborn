@@ -8,7 +8,7 @@ namespace UnityEngine
     /// Resources.Load family. Actual asset decoding is done by the runtime via the internal hooks below;
     /// with no hook installed every load returns null. Successful loads are cached per (type, path) like Unity.
     /// </summary>
-    public static class Resources
+    public static partial class Resources
     {
         /// <summary>Runtime hook: (path, requested type) -> asset or null.</summary>
         internal static Func<string, Type, Object> LoadHook;

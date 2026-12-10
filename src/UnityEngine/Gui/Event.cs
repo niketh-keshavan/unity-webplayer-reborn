@@ -39,7 +39,7 @@ namespace UnityEngine
         FunctionKey = 64
     }
 
-    public class Event
+    public partial class Event
     {
         private static Event _current = new Event(EventType.Repaint);
 
@@ -125,6 +125,22 @@ namespace UnityEngine
         public void Use()
         {
             type = EventType.Used;
+        }
+
+        /// <summary>Field-wise equality (Unity compares the event payload, not the instance).</summary>
+        public bool Equals(object other)
+        {
+            if (ReferenceEquals(this, other)) return true;
+            Event e = other as Event;
+            if (e == null) return false;
+            return type == e.type
+                && mousePosition.x == e.mousePosition.x && mousePosition.y == e.mousePosition.y
+                && delta.x == e.delta.x && delta.y == e.delta.y
+                && button == e.button
+                && clickCount == e.clickCount
+                && character == e.character
+                && keyCode == e.keyCode
+                && modifiers == e.modifiers;
         }
 
         public override string ToString()

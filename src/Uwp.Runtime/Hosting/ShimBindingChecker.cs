@@ -28,7 +28,8 @@ public sealed record ShimBindingCounts(
     int UnityMemberRefs,
     int ResolvedMemberRefs,
     int MissingMemberRefs,
-    int GenericInstantiationMemberRefs);
+    int GenericInstantiationMemberRefs,
+    int StubbedMemberRefs);
 
 /// <summary>A UnityEngine type referenced by game code that the shim does not define.</summary>
 public sealed record MissingTypeFinding(string TypeName, int References, IReadOnlyList<string> UsedBy);
@@ -55,7 +56,8 @@ public sealed record ShimBindingReport(
     ShimBindingCounts Counts,
     IReadOnlyList<MissingTypeFinding> MissingTypes,
     IReadOnlyList<MissingMemberFinding> MissingMembers,
-    IReadOnlyList<string> Errors);
+    IReadOnlyList<string> Errors,
+    IReadOnlyList<string> StubbedMembers);
 
 /// <summary>A game method that <see cref="RuntimeHelpers.PrepareMethod(RuntimeMethodHandle)"/> could not prepare.</summary>
 /// <param name="Category">shim-missing | missing-non-shim | native-import | platform-unsupported | other.</param>
@@ -224,6 +226,8 @@ public static class ShimBindingChecker
         public int ResolvedMemberRefs;
         public int MissingMemberRefs;
         public int GenericInstantiationMemberRefs;
+        public int StubbedMemberRefs;
+        public readonly SortedSet<string> StubbedMembers = new(StringComparer.Ordinal);
 
         public readonly Dictionary<string, (int Refs, SortedSet<string> Users)> MissingTypes = new(StringComparer.Ordinal);
         public readonly Dictionary<(string Type, string Kind, string Name, string Sig), (string Reason, int Refs, SortedSet<string> Users)> MissingMembers = new();
@@ -256,7 +260,7 @@ public static class ShimBindingChecker
         {
             var counts = new ShimBindingCounts(
                 Scanned, UnityTypeRefs, MissingTypeRefs, UnityMemberRefs,
-                ResolvedMemberRefs, MissingMemberRefs, GenericInstantiationMemberRefs);
+                ResolvedMemberRefs, MissingMemberRefs, GenericInstantiationMemberRefs, StubbedMemberRefs);
 
             var types = MissingTypes
                 .OrderBy(kv => kv.Key, StringComparer.Ordinal)
@@ -273,7 +277,7 @@ public static class ShimBindingChecker
                     kv.Value.Reason, kv.Value.Refs, kv.Value.Users.ToList()))
                 .ToList();
 
-            return new ShimBindingReport(counts, types, members, errors);
+            return new ShimBindingReport(counts, types, members, errors, StubbedMembers.ToArray());
         }
     }
 
@@ -403,6 +407,11 @@ public static class ShimBindingChecker
         if (match.Resolved)
         {
             acc.ResolvedMemberRefs++;
+            if (match.Stubbed)
+            {
+                acc.StubbedMemberRefs++;
+                acc.StubbedMembers.Add(sig);
+            }
         }
         else
         {
@@ -410,9 +419,10 @@ public static class ShimBindingChecker
         }
     }
 
-    private readonly record struct MemberMatch(bool Resolved, string Reason)
+    private readonly record struct MemberMatch(bool Resolved, string Reason, bool Stubbed = false)
     {
-        public static MemberMatch Ok => new(true, "bound");
+        public static MemberMatch Bound(MemberInfo member) =>
+            new(true, "bound", member.IsDefined(typeof(UnityEngine.ApiStubAttribute), inherit: false));
     }
 
     private static MemberMatch MatchMethod(Type? target, string typeName, string name, MethodSig sig)
@@ -443,7 +453,7 @@ public static class ShimBindingChecker
                 if (SafeSignatureMatches(candidate, sig))
                 {
                     return IsAccessible(candidate)
-                        ? MemberMatch.Ok
+                        ? MemberMatch.Bound(candidate)
                         : new MemberMatch(false, "found in shim but not accessible: " + ShimMethodSig(candidate));
                 }
             }
@@ -498,7 +508,7 @@ public static class ShimBindingChecker
                 if (SafeFieldTypeIs(candidate, fieldType))
                 {
                     return IsAccessible(candidate)
-                        ? MemberMatch.Ok
+                        ? MemberMatch.Bound(candidate)
                         : new MemberMatch(false, "found in shim but not accessible");
                 }
             }
