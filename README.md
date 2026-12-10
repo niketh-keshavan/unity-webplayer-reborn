@@ -6,13 +6,15 @@ Point it at a `.unity3d` bundle and it unpacks the assets, loads the game's mana
 
 > Cross-platform across macOS, Windows, and Linux (renamed from `unity-webplayer-silicon` to reflect this — see [#128](https://github.com/niketh-keshavan/unity-webplayer-silicon/issues/128)).
 
-## What works right now
+## History
 
-- **Bundle & asset loading:** Legacy `UnityWeb`/`UnityRaw` and `UnityFS` bundles, TypeTree/SerializedFile decoding, meshes, textures, shaders, audio clips, and multi-level loading.
-- **Managed runtime:** Hosts game DLLs on .NET 10 with `MonoBehaviour` lifecycle, coroutines, messaging, and `UnityEngine` / `UnityEngine.UI` shims.
-- **Windowed playback & CLI:** `uwp play` opens a Silk.NET OpenGL window with input, OpenAL audio, and BepuPhysics v2 (or built-in kinematic) physics. `uwp screenshot` and `uwp run-headless` let you render frames or step the loop without a window.
+In the late 2000s and early 2010s, many rich games on the web ran inside browser plugins. Adobe Flash was the best known. The Unity Web Player did the same job for 3D games built in Unity, loading `.unity3d` files embedded in web pages. Portals such as Kongregate, Miniclip and Nitrome hosted thousands of these games between them.
 
-Compatibility varies by game—missing `UnityEngine` APIs and shader/rendering quirks are tracked in [issues](https://github.com/niketh-keshavan/unity-webplayer-reborn/issues) and [milestones](https://github.com/niketh-keshavan/unity-webplayer-reborn/milestones).
+Both plugins depended on NPAPI (used by Firefox, Chrome, Safari and Opera) or ActiveX (used by Internet Explorer). Browsers then removed plugin support. Chrome disabled NPAPI by default in April 2015 and removed it in Chrome 45 in September 2015. Firefox dropped every NPAPI plugin except Flash in Firefox 52, released in March 2017. Microsoft Edge never supported them. Unity announced in 2015 that the Web Player was being deprecated and dropped it with Unity 5.4 in 2016, in favour of WebGL builds. Adobe ended Flash support on 31 December 2020 and began blocking Flash content in January 2021.
+
+Flash content has emulators and preservation projects. Unity Web Player games mostly do not, and most were never rebuilt for WebGL. The original files still turn up on the web and in archives, but no current browser can run them.
+
+This project exists to run those original files again on current systems, without a browser plugin.
 
 ## Building
 
