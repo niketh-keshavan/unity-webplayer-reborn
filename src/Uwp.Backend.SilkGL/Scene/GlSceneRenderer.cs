@@ -368,7 +368,6 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
                              List<DrawItem> opaque, List<DrawItem> transparent)
     {
         GpuMesh gpu = _meshes!.Get(mesh);
-        Material[] mats = renderer.EffectiveMaterials;
         float[] model = SceneMath.FromShim(renderer.transform.localToWorldMatrix);
         float[] normal = SceneMath.NormalMatrix3(model);
         bool mirrored = SceneMath.Upper3x3Determinant(model) < 0f;

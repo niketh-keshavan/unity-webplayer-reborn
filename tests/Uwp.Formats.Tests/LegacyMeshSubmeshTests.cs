@@ -178,6 +178,17 @@ public class LegacyMeshSubmeshTests
         IReadOnlyList<int[]>? subs = MeshGeometry.TryDecodeLegacyLayout(legacy, new List<string>());
         Assert.NotNull(subs);
         Assert.Equal(new[] { 0, 1, 2, 2, 1, 3 }, subs![0]);
+
+        // The same pair through the component factory, which is where the gate is applied: the malformed modern mesh
+        // keeps no triangles (its m_SubMeshes are not read as legacy), the legacy mesh gets its strip.
+        var binder = new ValueBinder(_ => null, (_, _) => { });
+        var modernMesh = Assert.IsType<UE.Mesh>(BuiltinComponentFactory.CreateShell(ClassId.Mesh, modern, binder));
+        BuiltinComponentFactory.Populate(modernMesh, ClassId.Mesh, modern, binder);
+        Assert.Equal(0, Enumerable.Range(0, modernMesh.subMeshCount).Sum(s => modernMesh.GetTriangles(s).Length));
+
+        var legacyMesh = Assert.IsType<UE.Mesh>(BuiltinComponentFactory.CreateShell(ClassId.Mesh, legacy, binder));
+        BuiltinComponentFactory.Populate(legacyMesh, ClassId.Mesh, legacy, binder);
+        Assert.Equal(new[] { 0, 1, 2, 2, 1, 3 }, legacyMesh.GetTriangles(0));
     }
 
     private const string Bundle = "www.kongregate.com__boxgame.unity3d";
