@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using System.Runtime.ExceptionServices;
 using System.Threading;
@@ -22,9 +24,13 @@ public static class BclCompat
     private static readonly ConditionalWeakTable<object, string> ApplicationBases = new();
     private static int _beginInvokeCalls;
     private static int _unresolvedNativeCalls;
+    private static int _dynamicAssemblyCalls;
 
     /// <summary>Number of delegate <c>BeginInvoke</c> calls executed through <see cref="BeginInvoke"/>.</summary>
     public static int BeginInvokeCalls => Volatile.Read(ref _beginInvokeCalls);
+
+    /// <summary>Number of dynamic assemblies defined through <see cref="DefineDynamicAssembly"/>.</summary>
+    public static int DynamicAssemblyCalls => Volatile.Read(ref _dynamicAssemblyCalls);
 
     /// <summary>Number of calls that reached a managed stub for an unresolved <c>__Internal</c> P/Invoke.</summary>
     public static int UnresolvedNativeCalls => Volatile.Read(ref _unresolvedNativeCalls);
@@ -128,6 +134,44 @@ public static class BclCompat
     {
         ThrowIfReceiverNull(domain);
         throw new PlatformNotSupportedException("AppDomain.DoCallBack is not available on this runtime.");
+    }
+
+    /// <summary>
+    /// Replacement for <c>AppDomain.DefineDynamicAssembly(AssemblyName, AssemblyBuilderAccess)</c>, which .NET Core
+    /// removed. The current domain has no meaning to Reflection.Emit on this runtime, so the receiver is ignored and
+    /// the assembly is defined as collectible: game assemblies are loaded into a collectible load context, and a
+    /// non-collectible dynamic assembly may not reference their types. <c>Save</c> and <c>RunAndSave</c> (2 and 3)
+    /// require saving, which this runtime does not support, so they map to the same collectible path.
+    /// </summary>
+    public static AssemblyBuilder DefineDynamicAssembly(AppDomain domain, AssemblyName name, AssemblyBuilderAccess access)
+    {
+        ThrowIfReceiverNull(domain);
+        ArgumentNullException.ThrowIfNull(name);
+        Interlocked.Increment(ref _dynamicAssemblyCalls);
+
+        return AssemblyBuilder.DefineDynamicAssembly(name, AssemblyBuilderAccess.RunAndCollect);
+    }
+
+    /// <summary>
+    /// Replacement for the removed <c>AssemblyBuilder.DefineDynamicModule(string, bool)</c> overload. .NET Core keeps
+    /// only <c>DefineDynamicModule(string)</c>; symbol emission is not supported, so the flag is ignored.
+    /// </summary>
+    public static ModuleBuilder DefineDynamicModule(AssemblyBuilder builder, string name, bool emitSymbolInfo)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(name);
+        return builder.DefineDynamicModule(name);
+    }
+
+    /// <summary>
+    /// Replacement for the removed <c>AssemblyBuilder.DefineDynamicModule(string, string)</c> overload. The file name
+    /// is irrelevant without saving, so only the module name is used.
+    /// </summary>
+    public static ModuleBuilder DefineDynamicModule(AssemblyBuilder builder, string name, string? fileName)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        ArgumentNullException.ThrowIfNull(name);
+        return builder.DefineDynamicModule(name);
     }
 
     /// <summary>
