@@ -18,10 +18,11 @@ public static class TextureCodec
     public const int RGB565 = 7;
     public const int DXT1 = 10;
     public const int DXT5 = 12;
+    public const int RGBA4444 = 13;
     public const int BGRA32 = 14;
 
     /// <summary>True when <see cref="DecodeRgba"/> understands the format.</summary>
-    public static bool IsSupported(int format) => format is Alpha8 or ARGB4444 or RGB24 or RGBA32 or ARGB32 or RGB565 or DXT1 or DXT5 or BGRA32;
+    public static bool IsSupported(int format) => format is Alpha8 or ARGB4444 or RGB24 or RGBA32 or ARGB32 or RGB565 or DXT1 or DXT5 or RGBA4444 or BGRA32;
 
     /// <summary>True for the block-compressed formats the renderer can upload directly.</summary>
     public static bool IsBlockCompressed(int format) => format is DXT1 or DXT5;
@@ -38,7 +39,7 @@ public static class TextureCodec
         long size = format switch
         {
             Alpha8 => (long)width * height,
-            ARGB4444 or RGB565 => (long)width * height * 2,
+            ARGB4444 or RGB565 or RGBA4444 => (long)width * height * 2,
             RGB24 => (long)width * height * 3,
             RGBA32 or ARGB32 or BGRA32 => (long)width * height * 4,
             DXT1 => blocks * 8,
@@ -80,6 +81,17 @@ public static class TextureCodec
                     rgba[i * 4 + 1] = (byte)(((v >> 4) & 15) * 17);
                     rgba[i * 4 + 2] = (byte)((v & 15) * 17);
                     rgba[i * 4 + 3] = (byte)(((v >> 12) & 15) * 17);
+                }
+
+                break;
+            case RGBA4444:
+                for (int i = 0; i < width * height; i++)
+                {
+                    int v = data[i * 2] | (data[i * 2 + 1] << 8);
+                    rgba[i * 4] = (byte)(((v >> 12) & 15) * 17);
+                    rgba[i * 4 + 1] = (byte)(((v >> 8) & 15) * 17);
+                    rgba[i * 4 + 2] = (byte)(((v >> 4) & 15) * 17);
+                    rgba[i * 4 + 3] = (byte)((v & 15) * 17);
                 }
 
                 break;

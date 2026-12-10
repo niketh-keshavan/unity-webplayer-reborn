@@ -38,6 +38,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     private readonly TextMeshGeometryCache _textGeometry = new TextMeshGeometryCache();
     private readonly ParticleDrawList _particleDraws = new ParticleDrawList();
     private GlParticleRenderer? _particleGl;
+    private readonly GlSkybox _skybox = new();
     private readonly Dictionary<Camera, Vector3> _lastCameraPositions = new Dictionary<Camera, Vector3>(ReferenceEqualityComparer.Instance);
     // Per-renderer skinning buffers, keyed weakly so destroyed renderers are collectable (#191).
     private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SkinnedMeshRenderer, SkinnedMeshRenderer.SkinScratch> _skinScratch =
@@ -186,6 +187,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         gl.DepthMask(true);
         gl.ColorMask(true, true, true, false); // RGB only: the frame's alpha stays opaque (see GlFrameRenderer)
         ClearFor(gl, camera);
+        _skybox.Draw(ctx, camera);
         gl.Disable(EnableCap.ScissorTest);
 
         float[] viewProj = SceneMath.ViewProjection(camera);
@@ -318,6 +320,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         _particleGl?.Dispose();
         _particleGl = null;
         _spriteGl.Dispose();
+        _skybox.Dispose();
         _gl = null;
     }
 
@@ -339,8 +342,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     {
         switch (camera.clearFlags)
         {
-            case CameraClearFlags.Skybox:
-                // M3 has no skybox cubemap/mesh pass yet; clear to backgroundColor as a fallback.
+            case CameraClearFlags.Skybox: // The background pass paints over this when it can draw the sky material.
             case CameraClearFlags.SolidColor:
                 Color bg = camera.backgroundColor;
                 gl.ClearColor(bg.r, bg.g, bg.b, bg.a);
@@ -405,7 +407,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         _lastCameraPositions[camera] = pos;
 
         List<ParticleDrawItem> items = _particleDraws.Build(ObjectRegistry.OfType<ParticleRenderer>(), camera,
-                                                            shimView, velocity);
+                                                            shimView, velocity, ObjectRegistry.OfType<TrailRenderer>());
         foreach (ParticleDrawItem item in items)
             transparent.Add(new DrawItem(item));
         return _particleDraws.VertexCount;
