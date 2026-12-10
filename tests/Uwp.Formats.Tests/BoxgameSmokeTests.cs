@@ -298,6 +298,89 @@ public class BoxgameSmokeTests
         }
     }
 
+    /// <summary>
+    /// Issue #191: the player's SkinnedMeshRenderer hydrates its bones, bind poses and bone weights, and the draw mesh
+    /// is deformed by the current bone transforms. Idle and running frames must therefore produce different vertices,
+    /// and both must differ from the rest pose stored in the shared mesh.
+    /// </summary>
+    [SkippableFact]
+    public void Boxgame_PlayerSkinIsHydratedAndPosesDifferBetweenIdleAndRunning()
+    {
+        string path = TestBundles.Require(Bundle);
+        foreach (UE.Object o in UnityEngine.Internal.ObjectRegistry.Snapshot())
+        {
+            if (!o.m_IsDestroyed) UnityEngine.Internal.ObjectLifetime.DestroyNow(o);
+        }
+
+        var loop = new PlayerLoop(new PlayerOptions());
+        var keys = new ScriptedKeys();
+        var driver = new Driver(loop, keys);
+        try
+        {
+            loop.Boot(TestBundles.NewLoader(path, new MonoBehaviourHydrator(), log: null), 0);
+            Input.SetSource(keys);
+            bool onTitle = driver.StepUntil(() => loop.CurrentLevel == 1, MaxSplashFrames);
+            Assert.True(onTitle, $"splash never loaded scene_Main within {MaxSplashFrames} frames: {State(loop)}");
+            driver.Idle(2);
+            driver.Press(KeyCode.Return, PressFrames);
+            driver.Press(KeyCode.Return, PressFrames);
+            Assert.True(Flag(Master(), "playing"), $"Enter at level select did not start the level: {State(loop)}");
+            driver.Idle(GameplayFrames / 3);
+
+            UE.SkinnedMeshRenderer? player = UnityEngine.Internal.ObjectRegistry
+                .OfType<UE.SkinnedMeshRenderer>()
+                .FirstOrDefault(r => !r.m_IsDestroyed && r.enabled && r.gameObject.activeInHierarchy
+                                     && r.sharedMesh != null && r.sharedMesh.vertexCount == 487);
+            Assert.True(player is not null, $"no active 487-vertex SkinnedMeshRenderer on the player: {State(loop)}");
+            UE.Mesh mesh = player!.sharedMesh;
+
+            Assert.True(player.bones.Length > 0, "player SkinnedMeshRenderer hydrated no bones");
+            Assert.All(player.bones, b => Assert.NotNull(b));
+            Assert.Equal(mesh.vertexCount, mesh.boneWeights.Length);
+            Assert.Equal(player.bones.Length, mesh.bindposes.Length);
+            Assert.NotEmpty(mesh.bindposes);
+
+            var scratch = new UE.SkinnedMeshRenderer.SkinScratch();
+            UE.Mesh idle = player.DeformForDraw(scratch)!;
+            Assert.True(idle is not null, "the player mesh did not skin");
+            Assert.NotSame(mesh, idle);
+            Assert.True(MaxDelta(idle.vertices, mesh.vertices) > 1e-3f,
+                "skinning left every vertex at its rest position: bones did not pose the mesh");
+
+            var idleVertices = (UE.Vector3[])idle.vertices.Clone();
+            float poseDelta = 0f;
+            driver.HoldUntil(KeyCode.RightArrow, () =>
+            {
+                UE.Mesh run = player.DeformForDraw(scratch)!;
+                poseDelta = Math.Max(poseDelta, MaxDelta(run.vertices, idleVertices));
+                return false;
+            }, MoveFrames);
+            Assert.True(poseDelta > 1e-3f,
+                $"skinned vertices did not change between idle and running poses (max delta {poseDelta}): {State(loop)}");
+
+            Assert.Equal(0, loop.Report().ExceptionTotal);
+        }
+        finally
+        {
+            Input.SetSource(null);
+            Input.ClearState();
+        }
+    }
+
+    private static float MaxDelta(UE.Vector3[] a, UE.Vector3[] b)
+    {
+        Assert.Equal(a.Length, b.Length);
+        float max = 0f;
+        for (int i = 0; i < a.Length; i++)
+        {
+            max = Math.Max(max, Math.Abs(a[i].x - b[i].x));
+            max = Math.Max(max, Math.Abs(a[i].y - b[i].y));
+            max = Math.Max(max, Math.Abs(a[i].z - b[i].z));
+        }
+
+        return max;
+    }
+
     /// <summary>Frames the jump key is held for, and frames allowed for the player to land again.</summary>
     private const int JumpHoldFrames = 10;
     private const int LandFrames = 90;

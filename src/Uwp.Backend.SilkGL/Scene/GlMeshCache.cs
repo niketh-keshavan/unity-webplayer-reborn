@@ -159,11 +159,34 @@ public sealed class GlMeshCache : IDisposable
         return array == null || array.Length == 0 ? null : array;
     }
 
+    /// <summary>Reused interleaved stream for dynamic (skinned) uploads, so a per-frame refresh allocates nothing.</summary>
+    private float[]? _vertexScratch;
+
+    /// <summary>
+    /// Re-uploads the vertex stream of an already uploaded mesh into its existing VBO, for CPU-skinned meshes whose
+    /// vertex array is mutated in place every frame (issue #191). The layout, index buffers and VAOs do not change.
+    /// </summary>
+    public void RefreshVertices(GpuMesh gpu, Mesh mesh)
+    {
+        if (gpu == null) throw new ArgumentNullException(nameof(gpu));
+        float[] data = PackVertices(mesh, ref _vertexScratch);
+        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, gpu.Vbo);
+        _gl.BufferData<float>(BufferTargetARB.ArrayBuffer, data, BufferUsageARB.DynamicDraw);
+        _gl.BindBuffer(BufferTargetARB.ArrayBuffer, 0);
+    }
+
     /// <summary>
     /// Interleaves position, normal, uv and vertex colour per vertex (FloatsPerVertex floats). A vertex without a
     /// colour is opaque white. Mesh.colors and Mesh.colors32 both land here, so NGUI/Spine tint reaches the GL stream.
     /// </summary>
     internal static float[] PackVertices(Mesh mesh)
+    {
+        float[]? buffer = null;
+        return PackVertices(mesh, ref buffer);
+    }
+
+    /// <summary>Packs into <paramref name="buffer"/> when it is large enough, so repeated skinning reuses one stream.</summary>
+    internal static float[] PackVertices(Mesh mesh, ref float[]? buffer)
     {
         Vector3[] verts = mesh.vertices;
         int n = verts.Length;
@@ -172,7 +195,12 @@ public sealed class GlMeshCache : IDisposable
         Vector2[] uvs = mesh.uv;
         Color[] colors = mesh.colors;
 
-        float[] data = new float[n * FloatsPerVertex];
+        if (buffer == null || buffer.Length != n * FloatsPerVertex)
+        {
+            buffer = new float[n * FloatsPerVertex];
+        }
+
+        float[] data = buffer;
         for (int i = 0; i < n; i++)
         {
             int o = i * FloatsPerVertex;
