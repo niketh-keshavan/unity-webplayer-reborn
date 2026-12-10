@@ -29,6 +29,8 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     private GL? _gl;
     private GlProgram?[]? _programs;
     private GlMeshCache? _meshes;
+    // Reused per-renderer submesh plan (see PlanSubmeshes); avoids allocating a list for every renderer every frame.
+    private readonly List<(int Submesh, int Material)> _plan = new List<(int Submesh, int Material)>();
     private GlTextMeshRenderer? _textMeshes;
     private readonly FontAtlasCache _fonts;
     private readonly TextMeshGeometryCache _textGeometry = new TextMeshGeometryCache();
@@ -366,7 +368,6 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
                              List<DrawItem> opaque, List<DrawItem> transparent)
     {
         GpuMesh gpu = _meshes!.Get(mesh);
-        Material[] mats = renderer.EffectiveMaterials;
         float[] model = SceneMath.FromShim(renderer.transform.localToWorldMatrix);
         float[] normal = SceneMath.NormalMatrix3(model);
         bool mirrored = SceneMath.Upper3x3Determinant(model) < 0f;
@@ -385,34 +386,94 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         }
         float cameraDepth = shimView[8] * cx + shimView[9] * cy + shimView[10] * cz + shimView[11];
 
-        int subCount = Math.Min(gpu.Submeshes.Length, Math.Max(1, mesh.subMeshCount));
+        AppendMeshRendererItems(renderer, mesh, gpu.Submeshes, model, normal, cameraDepth, mirrored,
+                                replacementShader, replacementTag, opaque, transparent);
+    }
+
+    /// <summary>
+    /// The draw items one mesh renderer contributes: the same code AddRenderer runs after uploading the mesh. Static-batch
+    /// renderers (#188) draw only the submeshes their m_SubsetIndices select; others draw every submesh. Submeshes with no
+    /// indices are skipped. Takes the uploaded submeshes as a parameter, so tests can drive it with real bundle renderers
+    /// without a GL context.
+    /// </summary>
+    internal void AppendMeshRendererItems(Renderer renderer, Mesh mesh, GpuSubmesh[] submeshes, float[] model, float[] normal,
+                                          float cameraDepth, bool mirrored, Shader? replacementShader, string? replacementTag,
+                                          List<DrawItem> opaque, List<DrawItem> transparent)
+    {
+        Material[] mats = renderer.EffectiveMaterials;
+        int subCount = Math.Min(submeshes.Length, Math.Max(1, mesh.subMeshCount));
+        int[] subsets = renderer is MeshRenderer meshRenderer ? meshRenderer.SubsetIndices : Array.Empty<int>();
+        PlanSubmeshes(subsets, subCount, mats.Length, _plan);
+        foreach ((int s, int m) in _plan)
+        {
+            if (submeshes[s].IndexCount == 0) continue;
+            AddSubmesh(submeshes[s], m < 0 ? null : mats[m], model, normal, cameraDepth, mirrored, replacementShader, replacementTag, opaque, transparent);
+        }
+    }
+
+    /// <summary>
+    /// Fills <paramref name="plan"/> with the (submesh, material index) pairs a renderer draws. With a static-batch subset
+    /// list (#188) entry i selects submesh subsets[i] drawn with material i; out-of-range or repeated submeshes are dropped,
+    /// so no submesh is drawn twice by one renderer. Without a list every submesh s is drawn with material min(s, last).
+    /// Material index is -1 when the renderer has no materials. The list is cleared and reused; the duplicate check scans
+    /// the plan, which holds at most one entry per material, so it allocates nothing.
+    /// </summary>
+    internal static void PlanSubmeshes(int[] subsets, int subCount, int materialCount, List<(int Submesh, int Material)> plan)
+    {
+        plan.Clear();
+        if (subsets.Length > 0)
+        {
+            for (int i = 0; i < subsets.Length; i++)
+            {
+                int s = subsets[i];
+                if (s < 0 || s >= subCount || ContainsSubmesh(plan, s)) continue;
+                plan.Add((s, materialCount == 0 ? -1 : Math.Min(i, materialCount - 1)));
+            }
+
+            return;
+        }
+
         for (int s = 0; s < subCount; s++)
         {
-            if (gpu.Submeshes[s].IndexCount == 0) continue;
-            Material? mat = mats.Length == 0 ? null : mats[Math.Min(s, mats.Length - 1)];
-
-            SceneShaderInfo info;
-            if (replacementShader != null)
-            {
-                if (!string.IsNullOrEmpty(replacementTag))
-                {
-                    if (mat == null || string.IsNullOrEmpty(mat.GetTag(replacementTag, false)))
-                        continue;
-                }
-                int queue = mat != null ? mat.renderQueue : 2000;
-                info = SceneShaderMap.Classify(replacementShader.shaderName, queue);
-            }
-            else
-            {
-                info = mat == null
-                    ? SceneShaderMap.Classify(null, 2000)
-                    : SceneShaderMap.Classify(mat.shader == null ? null : mat.shader.shaderName, mat.renderQueue);
-            }
-
-            DrawItem item = new DrawItem(gpu.Submeshes[s], mat, info, model, normal, cameraDepth, mirrored);
-            if (info.IsTransparent) transparent.Add(item);
-            else opaque.Add(item);
+            plan.Add((s, materialCount == 0 ? -1 : Math.Min(s, materialCount - 1)));
         }
+    }
+
+    private static bool ContainsSubmesh(List<(int Submesh, int Material)> plan, int submesh)
+    {
+        foreach ((int s, int _) in plan)
+        {
+            if (s == submesh) return true;
+        }
+
+        return false;
+    }
+
+    private static void AddSubmesh(GpuSubmesh submesh, Material? mat, float[] model, float[] normal, float cameraDepth,
+                                   bool mirrored, Shader? replacementShader, string? replacementTag,
+                                   List<DrawItem> opaque, List<DrawItem> transparent)
+    {
+        SceneShaderInfo info;
+        if (replacementShader != null)
+        {
+            if (!string.IsNullOrEmpty(replacementTag))
+            {
+                if (mat == null || string.IsNullOrEmpty(mat.GetTag(replacementTag, false)))
+                    return;
+            }
+            int queue = mat != null ? mat.renderQueue : 2000;
+            info = SceneShaderMap.Classify(replacementShader.shaderName, queue);
+        }
+        else
+        {
+            info = mat == null
+                ? SceneShaderMap.Classify(null, 2000)
+                : SceneShaderMap.Classify(mat.shader == null ? null : mat.shader.shaderName, mat.renderQueue);
+        }
+
+        DrawItem item = new DrawItem(submesh, mat, info, model, normal, cameraDepth, mirrored);
+        if (info.IsTransparent) transparent.Add(item);
+        else opaque.Add(item);
     }
 
     internal static void CollectLights(out float[] lightPos, out float[] lightColor, out float[] lightSpotDir, out int count)
@@ -515,7 +576,7 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         gl.BindVertexArray(0);
     }
 
-    private readonly struct DrawItem
+    internal readonly struct DrawItem
     {
         public DrawItem(GpuSubmesh submesh, Material? material, SceneShaderInfo info,
                         float[] model, float[] normal, float cameraDepth, bool mirrored)

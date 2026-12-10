@@ -244,6 +244,71 @@ public sealed class MeshGeometry
         };
     }
 
+    /// <summary>
+    /// Legacy-layout submeshes, gated on the layout rather than on the modern decode: returns null whenever the mesh
+    /// has m_VertexData, so a modern mesh whose vertex data fails to decode is never read through the legacy
+    /// m_SubMeshes rules (those lack baseVertex and use topology, not isTriStrip).
+    /// </summary>
+    public static IReadOnlyList<int[]>? TryDecodeLegacyLayout(TypeTreeObject o, List<string> warnings)
+    {
+        ArgumentNullException.ThrowIfNull(o);
+        return Tt.ObjField(o, "m_VertexData") is not null ? null : TryDecodeLegacySubMeshes(o, warnings);
+    }
+
+    /// <summary>
+    /// Submeshes of a legacy Mesh (no m_VertexData, Unity 3.x era). The indices sit in m_IndexBuffer as 16-bit values
+    /// unless m_Use16BitIndices is 0. Each m_SubMeshes entry gives firstByte and indexCount into that buffer, and a
+    /// non-zero isTriStrip marks a triangle strip (BOXGAME's legacy meshes store strips: their non-degenerate
+    /// triangle count equals triangleCount). Returns null when the mesh has no legacy index data.
+    /// </summary>
+    public static IReadOnlyList<int[]>? TryDecodeLegacySubMeshes(TypeTreeObject o, List<string> warnings)
+    {
+        ArgumentNullException.ThrowIfNull(o);
+        byte[] index = Tt.BytesField(o, "m_IndexBuffer");
+        List<object?> entries = Tt.ListField(o, "m_SubMeshes");
+        if (index.Length == 0 || entries.Count == 0)
+        {
+            return null;
+        }
+
+        object? use16 = Tt.Raw(o, "m_Use16BitIndices");
+        bool wide = use16 is not null && !Tt.Bool(use16);
+        int stride = wide ? 4 : 2;
+
+        var subs = new List<int[]>();
+        foreach (object? item in entries)
+        {
+            if (item is not TypeTreeObject sm)
+            {
+                continue;
+            }
+
+            long first = Tt.Get<long>(sm, "firstByte");
+            int count = Tt.Get<int>(sm, "indexCount");
+            bool strip = Tt.Bool(Tt.Raw(sm, "isTriStrip"));
+            long byteCount = (long)count * stride;
+            if (first < 0 || count < 0 || first > index.Length || byteCount > index.Length - first)
+            {
+                warnings.Add("legacy mesh submesh index range lies outside m_IndexBuffer; submesh skipped");
+                subs.Add(Array.Empty<int>());
+                continue;
+            }
+
+            int[] raw = new int[count];
+            for (int i = 0; i < count; i++)
+            {
+                long p = first + (long)i * stride;
+                raw[i] = wide
+                    ? unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(index.AsSpan((int)p, 4)))
+                    : BinaryPrimitives.ReadUInt16LittleEndian(index.AsSpan((int)p, 2));
+            }
+
+            subs.Add(strip ? StripToTriangles(raw) : raw);
+        }
+
+        return subs.Count == 0 ? null : subs;
+    }
+
     private static IReadOnlyList<int[]> DecodeSubMeshes(TypeTreeObject o, List<string> warnings)
     {
         var subs = new List<int[]>();
