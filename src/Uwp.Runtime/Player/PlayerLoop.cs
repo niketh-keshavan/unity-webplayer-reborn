@@ -554,6 +554,7 @@ public sealed class PlayerLoop
         foreach (MonoBehaviour mb in ObjectRegistry.OfType<MonoBehaviour>())
         {
             if (!IsLive(mb) || !mb.m_Started || !HasZeroArgMethod(mb, "OnGUI")) continue;
+            GuiState.BeginOnGui();
             if (Messaging.CallLifecycle(mb, "OnGUI")) Count("OnGUI");
         }
     }

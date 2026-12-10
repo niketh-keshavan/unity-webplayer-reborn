@@ -460,7 +460,8 @@ namespace UnityEngine
     {
         public GUITexture()
         {
-            color = new Color(1f, 1f, 1f, 1f);
+            // Neutral grey: the renderer doubles GUITexture colour (see DrawTint), so this shows the texture as is.
+            color = new Color(0.5f, 0.5f, 0.5f, 0.5f);
         }
 
         public Texture texture { get; set; }
@@ -469,10 +470,29 @@ namespace UnityEngine
 
         public Rect pixelInset { get; set; }
 
+        /// <summary>
+        /// Screen rect (bottom-left origin): the transform's x/y scale is a fraction of the screen, centred on the
+        /// viewport position, and the pixel inset is added on top. Scale (1, 1) at (0.5, 0.5) fills the screen; the
+        /// usual logo setup is scale 0 with an inset of the texture size.
+        /// </summary>
         public Rect GetScreenRectForInset()
         {
             Vector2 a = ViewportAnchor();
-            return new Rect(a.x + pixelInset.x, a.y + pixelInset.y, pixelInset.width, pixelInset.height);
+            Vector3 s = transform.lossyScale;
+            float w = s.x * Screen.width;
+            float h = s.y * Screen.height;
+            return new Rect(a.x - w * 0.5f + pixelInset.x, a.y - h * 0.5f + pixelInset.y,
+                            w + pixelInset.width, h + pixelInset.height);
+        }
+
+        /// <summary>
+        /// The tint the renderer applies. GUITexture colour is doubled (0.5 grey shows the texture unchanged, the
+        /// default the editor gives new elements), with alpha capped at 1.
+        /// </summary>
+        internal Color DrawTint()
+        {
+            Color c = color;
+            return new Color(c.r * 2f, c.g * 2f, c.b * 2f, Math.Min(1f, c.a * 2f));
         }
 
         internal override Rect GetScreenRect(Camera camera)

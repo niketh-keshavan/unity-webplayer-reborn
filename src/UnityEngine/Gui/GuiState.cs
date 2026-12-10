@@ -45,6 +45,20 @@ namespace UnityEngine
             ControlCounter = 0;
         }
 
+        /// <summary>
+        /// Resets the per-call GUI state before one MonoBehaviour's OnGUI: colours, enabled and matrix start at their
+        /// defaults for every script, so a fader that leaves GUI.color at alpha 0 or black does not tint the next
+        /// script's controls (or its own next frame). Skin, depth, focus and hot control are not reset here.
+        /// </summary>
+        internal static void BeginOnGui()
+        {
+            Color = new Color(1f, 1f, 1f, 1f);
+            ContentColor = new Color(1f, 1f, 1f, 1f);
+            BackgroundColor = new Color(1f, 1f, 1f, 1f);
+            Enabled = true;
+            Matrix = Matrix4x4.identity;
+        }
+
         internal static int NextId()
         {
             ControlCounter++;

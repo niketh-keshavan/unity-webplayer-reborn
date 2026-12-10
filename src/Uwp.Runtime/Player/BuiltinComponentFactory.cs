@@ -272,6 +272,11 @@ internal static class BuiltinComponentFactory
             binder.Set(shim, member, TreeValues.Get(raw, rawName));
         }
 
+        if (shim is UE.Camera camera)
+        {
+            PopulateCamera(camera, raw, binder);
+        }
+
         if (shim is UE.MeshRenderer meshRenderer)
         {
             // Static batching: each material picks one submesh of the combined mesh (#188).
@@ -644,6 +649,35 @@ internal static class BuiltinComponentFactory
             {
                 material.SetColor(name, (UE.Color)color!);
             }
+        }
+    }
+
+    // ---- Camera ----------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The camera fields the generic spec cannot bind: the normalized viewport rect, the culling mask (a BitField
+    /// whose m_Bits is a UInt32, so Everything is 0xFFFFFFFF and must keep its bit pattern as -1) and the render
+    /// target. Without them every camera drew full screen and every layer, so a UI or render-texture camera on top
+    /// of the scene cleared and covered it.
+    /// </summary>
+    internal static void PopulateCamera(UE.Camera camera, TypeTreeObject raw, ValueBinder binder)
+    {
+        if (TreeValues.Get(raw, "m_NormalizedViewPortRect") is { } rect
+            && binder.TryConvert(rect, typeof(UE.Rect), out object? r))
+        {
+            camera.rect = (UE.Rect)r!;
+        }
+
+        if (TreeValues.Get(raw, "m_CullingMask") is IDictionary<string, object?> mask
+            && TreeValues.TryDouble(TreeValues.Get(mask, "m_Bits"), out double bits))
+        {
+            camera.cullingMask = unchecked((int)(uint)(long)bits);
+        }
+
+        if (TreeValues.TryPPtr(TreeValues.Get(raw, "m_TargetTexture"), out PPtr target)
+            && binder.Resolve(target) is UE.RenderTexture texture)
+        {
+            camera.targetTexture = texture;
         }
     }
 

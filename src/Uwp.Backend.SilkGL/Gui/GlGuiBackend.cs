@@ -109,15 +109,20 @@ namespace Uwp.Backend.SilkGL.Gui
             FlushPendingTextureDeletes();
         }
 
+        /// <summary>When set (by GuiFramePass for a traced frame), every draw call is recorded into it.</summary>
+        internal DrawTrace? Trace { get; set; }
+
         public void FillRect(Rect rect, Color color, Texture texture)
         {
             uint tex = _textures.Get(texture);
+            Trace?.AddGui("fill", rect, texture, TextureState(texture, tex), color);
             _batch.AddQuad(ToPixelRect(rect), GuiUv.Full, color, tex);
         }
 
         public void DrawTexture(Rect rect, Texture texture, Color tint)
         {
             uint tex = _textures.Get(texture);
+            Trace?.AddGui("texture", rect, texture, TextureState(texture, tex), tint);
             _batch.AddQuad(ToPixelRect(rect), GuiUv.Full, tint, tex);
         }
 
@@ -125,8 +130,12 @@ namespace Uwp.Backend.SilkGL.Gui
         {
             if (texture == null) return;
             uint tex = _textures.Get(texture);
+            Trace?.AddGui("texture-uv", rect, texture, TextureState(texture, tex), tint);
             _batch.AddQuad(ToPixelRect(rect), GuiUv.FromTextureRect(uv.x, uv.y, uv.width, uv.height), tint, tex);
         }
+
+        private string TextureState(Texture? texture, uint name) =>
+            texture == null ? "none" : name == _textures.White ? "fallback" : "ok";
 
         public void DrawText(Rect rect, string text, Font font, int fontSize, FontStyle fontStyle,
                              TextAnchor anchor, Color color, bool wordWrap)
@@ -139,6 +148,7 @@ namespace Uwp.Backend.SilkGL.Gui
                                float lineSpacing, float tabSize, bool richText)
         {
             if (string.IsNullOrEmpty(text) || color.a <= 0f) return;
+            Trace?.AddGui("text", rect, null, "none", color, text);
 
             if (richText && text.IndexOf('<') >= 0)
             {
