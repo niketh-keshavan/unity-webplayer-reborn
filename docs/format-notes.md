@@ -805,7 +805,7 @@ layouts and is decoded.
 
 ### 9.4 Per-version runtime routing
 
-UFunPlayer (mtdcmz, GPL-3; behavioral reference only) ships one original
+UFunPlayer (mtdcmz, GPL-3) ships one original
 `webplayer_win.dll` per Unity major release in its `Runtime` folder and picks
 one from the bundle header's `unityVersion` string (e.g. `3.5.7f6`) before
 loading. Web content is **not** forward-compatible across majors, so our player
