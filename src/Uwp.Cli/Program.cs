@@ -15,7 +15,18 @@ namespace Uwp.Cli;
 /// </summary>
 public static class Program
 {
-    public static int Main(string[] args) => CliApp.Run(args, Console.Out, Console.Error);
+    public static int Main(string[] args)
+    {
+        int code = CliApp.Run(args, Console.Out, Console.Error);
+
+        // Game code can start foreground threads that never finish (Dragons: Wild Skies' engine plugin polls in a
+        // Thread.Sleep loop). The web player tore the game down with the page, so the CLI ends the process itself
+        // instead of waiting for them.
+        Console.Out.Flush();
+        Console.Error.Flush();
+        Environment.Exit(code);
+        return code;
+    }
 }
 
 /// <summary>
@@ -93,11 +104,11 @@ public static class CliApp
         writer.WriteLine("  uwp dump-scene <bundle.unity3d> [--json] [--file <entryName>]");
         writer.WriteLine("  uwp shim-check <bundle.unity3d> [--json]");
         writer.WriteLine($"  {StubReportCommand.Usage}");
-        writer.WriteLine("  uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--press KEY@FRAME[:HOLD]]... [--verbose]");
+        writer.WriteLine("  uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--press KEY@FRAME[:HOLD]]... [--host <player.unity3d>] [--verbose]");
         writer.WriteLine("      --physics bepu|kinematic (play, screenshot, run-headless): BepuPhysics v2 is the default; kinematic keeps the shim's built-in queries.");
         writer.WriteLine($"  {PlayCommand.Usage}");
         writer.WriteLine("      --mute (play): do not open an audio device.");
-        writer.WriteLine("  uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--verbose]");
+        writer.WriteLine("  uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--host <player.unity3d>] [--verbose]");
         writer.WriteLine("      --press KEY@FRAME[:HOLD] (screenshot, run-headless): holds KEY for HOLD steps (default 1) starting at step FRAME, counted from boot (step 1 is the first frame). KEY is a KeyCode name such as Return, Escape or Space, or Enter. Repeatable.");
         writer.WriteLine("      Example: uwp screenshot game.unity3d --frames 800 --press Return@391:6 --press Return@403:6 -o out.png");
         writer.WriteLine("  uwp --help, -h");

@@ -180,6 +180,8 @@ public sealed class GameAssemblyLoadContext : AssemblyLoadContext
                     Record(image.EntryPath, AssemblyResolutionDecision.BindingRewriteSkipped, null,
                         $"{ex.GetType().Name}: {ex.Message}; loaded unchanged");
                 }
+
+                ClearRequires32Bit(i);
             }
         }
 
@@ -187,6 +189,51 @@ public sealed class GameAssemblyLoadContext : AssemblyLoadContext
         {
             _imageByKey.TryAdd(Normalize(image.AssemblyName), image);
             _stemByKey.TryAdd(Normalize(EntryStem(image.EntryPath)), image);
+        }
+    }
+
+    /// <summary>
+    /// Clears the "requires 32-bit" CLI header flag of an IL-only image. Mono ignored it, so era plugins built for x86
+    /// (Library.dll in labr virtual battle trainer, XInputDotNetPure.dll in Starwhal) ran in the web player, but a 64-bit
+    /// .NET process refuses to load them and every script they define was dropped.
+    /// </summary>
+    private void ClearRequires32Bit(int index)
+    {
+        BundleAssemblyImage image = _images[index];
+        byte[]? patched = PeImageFlags.ClearRequires32Bit(image.Data);
+        if (patched is not null)
+        {
+            _images[index] = image with { Data = patched };
+            Record(image.EntryPath, AssemblyResolutionDecision.BindingRewritten, null,
+                "cleared the 32-bit-required CLI flag of an IL-only image so a 64-bit host can load it");
+        }
+    }
+
+    /// <summary>
+    /// Why the bundle assembly named <paramref name="assemblyName"/> failed to load, or null when it loaded or was
+    /// never attempted. Matches the simple name with <see cref="Normalize"/>.
+    /// </summary>
+    public string? LoadFailure(string assemblyName)
+    {
+        string key = Normalize(assemblyName);
+        lock (_gate)
+        {
+            if (_loadedByKey.ContainsKey(key))
+            {
+                return null;
+            }
+
+            for (int i = _log.Count - 1; i >= 0; i--)
+            {
+                AssemblyResolution r = _log[i];
+                if (r.Decision == AssemblyResolutionDecision.BundleLoadFailed
+                    && Normalize(r.Requested.Split(',')[0]) == key)
+                {
+                    return r.Reason;
+                }
+            }
+
+            return null;
         }
     }
 

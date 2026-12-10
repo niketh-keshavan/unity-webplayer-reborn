@@ -15,13 +15,13 @@ using Uwp.Runtime.Player;
 namespace Uwp.Cli;
 
 /// <summary>
-/// Implements <c>uwp run-headless &lt;bundle.unity3d&gt; [--frames N] [--level N] [--json] [--verbose]</c>:
+/// Implements <c>uwp run-headless &lt;bundle.unity3d&gt; [--frames N] [--level N] [--json] [--host <player.unity3d>] [--verbose]</c>:
 /// boots a bundle's level 0 (or --level) on the headless player loop, runs N frames and reports the outcome.
 /// Exit code 0 when the boot succeeded and frames ran (game exceptions do not fail the run); 1 on boot failure.
 /// </summary>
 public static class RunHeadlessCommand
 {
-    public const string Usage = "uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--press KEY@FRAME[:HOLD]]... [--verbose]";
+    public const string Usage = "uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--press KEY@FRAME[:HOLD]]... [--host <player.unity3d>] [--verbose]";
 
     private const int DefaultFrames = 60;
     private const int MaxLogLinesShown = 50;
@@ -55,20 +55,12 @@ public static class RunHeadlessCommand
 
         using var stubHits = UnityEngine.StubHits.Begin();
         using var audio = AudioSession.Start(null, stderr);
-        using BundleFile bundle = BundleReader.Open(bundlePath);
-
-        // Denied entries (UnityEngine*, mscorlib, System*) are never read from the bundle.
-        var entries = bundle.Entries
-            .Select(e => (Name: e.Path, Data: GameAssemblyLoadContext.IsDeniedEntryPath(e.Path)
-                ? Array.Empty<byte>()
-                : e.ReadAllBytes()))
-            .ToList();
-
-        var alc = new GameAssemblyLoadContext(entries);
-        IReadOnlyList<Assembly> gameAssemblies = alc.GameAssemblies;
 
         Action<string>? loaderLog = verbose ? message => stderr.WriteLine($"[loader] {message}") : null;
-        var sceneLoader = new SceneLoader(bundle, alc, new MonoBehaviourHydrator(), loaderLog);
+        using OpenedBundle opened = OpenedBundle.Open(bundlePath, loaderLog, parsed.HostBundlePath);
+        GameAssemblyLoadContext alc = opened.Alc;
+        IReadOnlyList<Assembly> gameAssemblies = alc.GameAssemblies;
+        SceneLoader sceneLoader = opened.Loader;
 
         // BepuPhysics v2 is the default physics backend; "--physics kinematic" keeps the shim's built-in queries.
         if (physics == "bepu") BepuPhysicsInstaller.Install();
@@ -94,6 +86,7 @@ public static class RunHeadlessCommand
 
         var summary = new HeadlessRunSummary(
             Bundle: Path.GetFileName(bundlePath),
+            HostBundle: opened.HostPath is null ? null : Path.GetFileName(opened.HostPath),
             AssembliesLoaded: alc.LoadedBundleImages.Select(i => i.AssemblyName).ToArray(),
             FramesRequested: frames,
             FramesRun: ran,
@@ -124,6 +117,11 @@ public static class RunHeadlessCommand
     {
         PlayerReport r = s.Report;
         w.WriteLine($"Bundle:        {s.Bundle}");
+        if (s.HostBundle is not null)
+        {
+            w.WriteLine($"Host bundle:   {s.HostBundle}");
+        }
+
         w.WriteLine($"Assemblies:    {s.AssembliesLoaded.Count} loaded" +
                     (s.AssembliesLoaded.Count == 0 ? string.Empty : $" ({string.Join(", ", s.AssembliesLoaded)})"));
         w.WriteLine($"Level:         {r.CurrentLevel} '{r.CurrentLevelName}' of {s.LevelCount} " +
@@ -172,6 +170,16 @@ public static class RunHeadlessCommand
             w.WriteLine($"  ... {r.Logs.Count - MaxLogLinesShown} more stored");
         }
 
+        if (r.UnresolvedScripts.Count > 0)
+        {
+            w.WriteLine($"Unresolved scripts: {r.UnresolvedScripts.Count} " +
+                        $"({r.UnresolvedScripts.Sum(u => u.Behaviours)} behaviours skipped)");
+            foreach (UnresolvedScript u in r.UnresolvedScripts.OrderByDescending(u => u.Behaviours).Take(MaxExceptionsShown))
+            {
+                w.WriteLine($"  x{u.Behaviours} {u.Describe()}: {u.Reason}: {Truncate(u.Detail, 200)}");
+            }
+        }
+
         if (r.Warnings.Count > 0)
         {
             w.WriteLine($"Loader warnings: {r.Warnings.Count}");
@@ -202,6 +210,7 @@ public static class RunHeadlessCommand
 
     private sealed record HeadlessRunSummary(
         string Bundle,
+        string? HostBundle,
         IReadOnlyList<string> AssembliesLoaded,
         int FramesRequested,
         int FramesRun,
