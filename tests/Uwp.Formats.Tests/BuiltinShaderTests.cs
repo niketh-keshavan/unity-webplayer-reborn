@@ -51,8 +51,35 @@ public class BuiltinShaderTests
         Assert.Equal("Transparent/Cutout/Diffuse", Resolve(BuiltinShaders.Source.DefaultResources, 51, Props("_MainTex", "_Cutoff", "_Color")));
         Assert.Equal("Transparent/Cutout/Bumped Specular",
             Resolve(BuiltinShaders.Source.DefaultResources, 54, Props("_MainTex", "_BumpMap", "_Cutoff", "_Shininess", "_Color", "_SpecColor")));
-        Assert.Equal("Self-Illumin/Specular",
+        Assert.Equal("Self-Illumin/VertexLit",
             Resolve(BuiltinShaders.Source.DefaultResources, 14, Props("_MainTex", "_Illum", "_Shininess", "_EmissionLM", "_Color", "_SpecColor")));
+    }
+
+    /// <summary>
+    /// The fallback map must name the same shader as the generated built-in table (#202) for the pathIDs both carry;
+    /// a material carrying each shader's own properties resolves without a warning.
+    /// </summary>
+    [Theory]
+    [InlineData(14, "Self-Illumin/VertexLit", "_MainTex _Illum _Color _SpecColor _Shininess _Emission")]
+    [InlineData(30, "Transparent/Diffuse", "_MainTex _Color")]
+    [InlineData(50, "Transparent/Cutout/VertexLit", "_MainTex _Cutoff _Color _SpecColor _Shininess _Emission")]
+    [InlineData(51, "Transparent/Cutout/Diffuse", "_MainTex _Cutoff _Color")]
+    [InlineData(53, "Transparent/Cutout/Specular", "_MainTex _Cutoff _Color _SpecColor _Shininess")]
+    [InlineData(200, "Particles/Additive", "_MainTex _TintColor _InvFade")]
+    [InlineData(201, "Particles/~Additive-Multiply", "_MainTex _TintColor _InvFade")]
+    [InlineData(202, "Particles/Additive (Soft)", "_MainTex _InvFade")]
+    [InlineData(10509, "Nature/Soft Occlusion Bark", "_MainTex _Color _BaseLight _AO")]
+    [InlineData(10511, "Nature/Soft Occlusion Leaves", "_MainTex _Color _BaseLight _AO _Cutoff")]
+    public void FallbackEntries_MatchTheGeneratedTable(long id, string expected, string properties)
+    {
+        var warnings = new List<string>();
+        Assert.Equal(expected, Resolve(BuiltinShaders.Source.DefaultResources, id, Props(properties.Split(' ')), warnings));
+        Assert.Empty(warnings);
+        foreach (string version in new[] { "2.5.1f5", "2.6.1f3", "3.5.7f6", "4.1.5f1" })
+        {
+            var row = Uwp.Runtime.Builtins.BuiltinResourceTable.Find(version, BuiltinShaders.Source.DefaultResources, id);
+            if (row is not null) Assert.Equal(expected, row.Name);
+        }
     }
 
     [Fact]
@@ -111,7 +138,15 @@ public class BuiltinShaderTests
     [InlineData("library/unity default resources", BuiltinShaders.Source.DefaultResources)]
     [InlineData("Library/Unity Default Resources", BuiltinShaders.Source.DefaultResources)]
     [InlineData("resources/unity_builtin_extra", BuiltinShaders.Source.BuiltinExtra)]
+    [InlineData("RESOURCES/UNITY_BUILTIN_EXTRA", BuiltinShaders.Source.BuiltinExtra)]
+    [InlineData("unity default resources", BuiltinShaders.Source.DefaultResources)]
+    [InlineData("Library\\unity default resources", BuiltinShaders.Source.DefaultResources)]
+    [InlineData("archive:/library/unity default resources", BuiltinShaders.Source.DefaultResources)]
     [InlineData("library/some_other.unity3d", BuiltinShaders.Source.Other)]
+    [InlineData("assets/textures/unity default resources", BuiltinShaders.Source.Other)]
+    [InlineData("C:/projects/game/unity_builtin_extra", BuiltinShaders.Source.Other)]
+    [InlineData("library/unity default resources.bak", BuiltinShaders.Source.Other)]
+    [InlineData("", BuiltinShaders.Source.Other)]
     [InlineData(null, BuiltinShaders.Source.Other)]
     public void Classify_MapsExternalPaths(string? path, BuiltinShaders.Source expected)
     {

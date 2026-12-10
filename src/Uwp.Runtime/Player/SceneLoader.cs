@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Uwp.Formats.Bundle;
 using Uwp.Formats.Serialized;
+using Uwp.Runtime.Builtins;
 using Uwp.Runtime.Hosting;
 using FA = Uwp.Formats.Assets;
 using UE = UnityEngine;
@@ -102,6 +103,7 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
     public SceneLoader(BundleFile bundle, GameAssemblyLoadContext? alc, IFieldHydrator hydrator, Action<string>? log)
         : this(ReadEntries(bundle), alc, hydrator, log, bundle.Header.LevelCount)
     {
+        _bundleRevision = bundle.Header.UnityRevision;
     }
 
     /// <summary>Creates a loader over in-memory bundle entries (name, bytes).</summary>
@@ -444,15 +446,20 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
 
     private readonly Dictionary<UE.PrimitiveType, UE.Mesh> _builtinMeshes = new();
 
+    private readonly BuiltinResources _builtinResources = new();
+    private readonly string _bundleRevision = string.Empty;
     private UE.Material? _defaultSpriteMaterial;
 
-    /// <summary>Fallback for observed built-in resources only. Lock: _materializeLock.</summary>
+    /// <summary>Built-in table and historical fallback. Lock: _materializeLock.</summary>
     private UE.Object? ResolveBuiltinResource(SerializedFile from, PPtr pptr)
     {
         if (pptr.FileId <= 0 || pptr.FileId > from.Externals.Count) return null;
         FileIdentifier ext = from.Externals[pptr.FileId - 1];
-        string key = NormalizeKey(string.IsNullOrEmpty(ext.PathName) ? ext.AssetPath : ext.PathName);
-        if (!IsDefaultResourcesKey(key)) return null;
+        var source = BuiltinShaders.Classify(string.IsNullOrEmpty(ext.PathName) ? ext.AssetPath : ext.PathName);
+        if (source == BuiltinShaders.Source.Other) return null;
+        string version = string.IsNullOrEmpty(from.UnityVersion) ? _bundleRevision : from.UnityVersion;
+        if (_builtinResources.Resolve(version, source, pptr.PathId, GetBuiltinMesh) is { } asset) return asset;
+        if (source != BuiltinShaders.Source.DefaultResources) return null;
         if (s_builtinMeshIds.TryGetValue(pptr.PathId, out UE.PrimitiveType type)) return GetBuiltinMesh(type);
         // Unity 4.5 SpriteRenderers in the Nitrome and ADOFAI bundles point here.
         if (pptr.PathId != 10754) return null;

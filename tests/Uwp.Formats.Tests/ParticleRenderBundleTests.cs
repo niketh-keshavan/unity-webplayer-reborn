@@ -78,8 +78,8 @@ public class ParticleRenderBundleTests
             var list = new ParticleDrawList();
             List<ParticleDrawItem> items = list.Build(new[] { renderer }, cam, view, UE.Vector3.zero);
 
-            // The renderer's material is an external engine built-in (fileID 2), so it is null here; the default
-            // particle info applies. The draw list must not drop the emitter's particles because of it.
+            // The renderer's material is the engine's built-in Default-Particle (external fileID 2, pathID 10301),
+            // resolved through the built-in table (#202) to Particles/Alpha Blended Premultiply.
             Assert.True(items.Count == 1, $"expected one item, got {items.Count} (particles={emitter.particleCount})");
             ParticleDrawItem item = items[0];
             Assert.Equal(expected, item.QuadCount);
