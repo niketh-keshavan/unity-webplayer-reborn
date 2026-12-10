@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Text.Json;
 using Uwp.Formats.Bundle;
 using Uwp.Formats.Serialized;
+using Uwp.Runtime.Player;
 
 namespace Uwp.Tools.BuiltinResources;
 
@@ -62,6 +63,9 @@ public static class Extractor
                 foreach (var t in file.Types)
                     if (t.Tree is { } tree) layouts.Add(((version, t.ClassId), tree));
                 string?[] sources = file.Externals.Select(e => Source(e.PathName) ?? Source(e.AssetPath)).ToArray();
+                foreach (var e in file.Externals.Where(e => (LooksBuiltin(e.PathName) || LooksBuiltin(e.AssetPath))
+                    && Source(e.PathName) is null && Source(e.AssetPath) is null))
+                    lock (log) log.WriteLine($"{name}/{entry.Path}: external '{e.PathName}' is not an engine built-in path; skipped");
                 if (!sources.Any(s => s != null)) continue;
                 foreach (var info in file.Objects.Where(o => o.Type?.Tree is not null))
                 {
@@ -88,12 +92,17 @@ public static class Extractor
         return (references, layouts);
     }
 
-    internal static string? Source(string? path) => path?.Replace('\\', '/').Split('/')[^1].ToLowerInvariant() switch
+    /// <summary>Same rule as the player (<see cref="BuiltinShaders.Classify"/>), so the table covers exactly what resolves.</summary>
+    internal static string? Source(string? path) => BuiltinShaders.Classify(path) switch
     {
-        "unity default resources" => "DefaultResources",
-        "unity_builtin_extra" => "BuiltinExtra",
+        BuiltinShaders.Source.DefaultResources => "DefaultResources",
+        BuiltinShaders.Source.BuiltinExtra => "BuiltinExtra",
         _ => null,
     };
+
+    /// <summary>A path whose file name looks built-in but which the player's rule rejects; reported, never resolved.</summary>
+    internal static bool LooksBuiltin(string? path) =>
+        path?.Replace('\\', '/').Split('/')[^1].ToLowerInvariant() is "unity default resources" or "unity_builtin_extra";
 
     private static void Visit(object? value, Action<PPtr, string, string> found, string field = "", string type = "")
     {

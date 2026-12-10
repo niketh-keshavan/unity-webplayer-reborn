@@ -15,11 +15,11 @@ internal sealed record BuiltinSlot(string Name, long Texture, float ScaleX, floa
 
 /// <summary>
 /// Descriptor of one engine built-in object: class, name and the values needed to rebuild it in our own code
-/// (material properties, texture size and format, font size). Never geometry, glyphs or pixels.
+/// (material properties, texture size, font size). Never geometry, glyphs or pixels.
 /// </summary>
 internal sealed record BuiltinResource(
     int ClassId, string Name, BuiltinMaterial? Material = null, int FontSize = 0,
-    int Width = 0, int Height = 0, int Format = 0);
+    int Width = 0, int Height = 0);
 
 /// <summary>Lookup over the generated table (<c>BuiltinResourceTable.Generated.cs</c>).</summary>
 internal static partial class BuiltinResourceTable

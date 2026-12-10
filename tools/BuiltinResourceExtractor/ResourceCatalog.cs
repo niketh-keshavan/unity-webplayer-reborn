@@ -190,11 +190,10 @@ internal sealed class ResourceCatalog
         using var r = Reader(resource, obj);
         _ = ReadString(r);
         int width = r.ReadInt32(), height = r.ReadInt32();
-        _ = r.ReadInt32(); // complete image size
-        int format = r.ReadInt32();
+        // Only the size is kept: our generators produce RGBA pixels, so the engine's storage format is not needed.
         // Dynamic font textures are stored empty (0 x 0); their size is decided at run time.
         if (width is < 0 or > 4096 || height is < 0 or > 4096) throw new InvalidDataException("Implausible texture size.");
-        return FormattableString.Invariant($"new({obj.ClassId}, {Quote(name)}, Width: {width}, Height: {height}, Format: {format})");
+        return FormattableString.Invariant($"new({obj.ClassId}, {Quote(name)}, Width: {width}, Height: {height})");
     }
 
     private string? Material(ResourceFile resource, ObjectInfo obj, string family)
