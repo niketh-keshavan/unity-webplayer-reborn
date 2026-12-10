@@ -15,7 +15,18 @@ namespace Uwp.Cli;
 /// </summary>
 public static class Program
 {
-    public static int Main(string[] args) => CliApp.Run(args, Console.Out, Console.Error);
+    public static int Main(string[] args)
+    {
+        int code = CliApp.Run(args, Console.Out, Console.Error);
+
+        // Game code can start foreground threads that never finish (Dragons: Wild Skies' engine plugin polls in a
+        // Thread.Sleep loop). The web player tore the game down with the page, so the CLI ends the process itself
+        // instead of waiting for them.
+        Console.Out.Flush();
+        Console.Error.Flush();
+        Environment.Exit(code);
+        return code;
+    }
 }
 
 /// <summary>
@@ -93,7 +104,7 @@ public static class CliApp
         writer.WriteLine("  uwp dump-scene <bundle.unity3d> [--json] [--file <entryName>]");
         writer.WriteLine("  uwp shim-check <bundle.unity3d> [--json]");
         writer.WriteLine($"  {StubReportCommand.Usage}");
-        writer.WriteLine("  uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--press KEY@FRAME[:HOLD]]... [--verbose]");
+        writer.WriteLine("  uwp run-headless <bundle.unity3d> [--frames N] [--level N] [--json] [--physics bepu|kinematic] [--press KEY@FRAME[:HOLD]]... [--host <player.unity3d>] [--verbose]");
         writer.WriteLine("      --physics bepu|kinematic (play, screenshot, run-headless): BepuPhysics v2 is the default; kinematic keeps the shim's built-in queries.");
         writer.WriteLine($"  {PlayCommand.Usage}");
         writer.WriteLine("      --mute (play): do not open an audio device.");

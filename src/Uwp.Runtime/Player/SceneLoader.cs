@@ -32,7 +32,7 @@ public sealed record GlobalManagers(
 /// loop wakes the returned behaviours.
 /// </para>
 /// </summary>
-public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLevelInfo, ISceneLoaderBuildNames
+public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLevelInfo, ISceneLoaderBuildNames, ISceneLoaderScriptDiagnostics
 {
     private const int ClassBuildSettings = 141;
     private const int ClassGameObject = FA.ClassId.GameObject;
@@ -68,6 +68,8 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
     private readonly List<SerializedFile> _unnamedLevels = new();
     private readonly bool _hasUiShimAssembly;
     private readonly Dictionary<string, string> _parseErrors = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (UnresolvedScript Script, HashSet<(SerializedFile, long)> Behaviours)> _unresolved = new(StringComparer.Ordinal);
+    private readonly List<string> _unresolvedOrder = new();
     private bool _globalsApplied;
 
     /// <summary>Level payload keys: "level" followed by digits only.</summary>
@@ -76,7 +78,10 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
     /// <summary>The load context this loader binds game scripts from.</summary>
     internal GameAssemblyLoadContext GameLoadContext => _alc;
 
-    /// <summary>MonoBehaviours skipped because their script type was not found in the game assemblies.</summary>
+    /// <summary>
+    /// MonoBehaviour materializations skipped because their script type was not found in the game assemblies (a
+    /// behaviour resolved twice counts twice; <see cref="UnresolvedScripts"/> counts distinct behaviours).
+    /// </summary>
     public int ScriptNotFoundCount { get; private set; }
 
     /// <summary>Every warning emitted so far, in order.</summary>
@@ -1084,16 +1089,21 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         }
 
         PPtr scriptRef = TreeValues.PPtrField(raw, "m_Script");
-        Type? type = ResolveScriptType(file, scriptRef, out string description);
+        Type? type = ResolveScriptType(file, scriptRef, out UnresolvedScript? failure);
         if (type is null && IsEngineGuiSkin(file, scriptRef, raw))
         {
             return MaterializeGuiSkin(file, info, raw);
         }
 
+        if (type is null && IsEngineTerrain(file, scriptRef, raw))
+        {
+            return MaterializeEngineTerrain(file, info, raw);
+        }
+
         if (type is null)
         {
             ScriptNotFoundCount++;
-            WarnOnce($"script:{description}", $"script '{description}' not found in game assemblies; its MonoBehaviours are skipped");
+            RecordUnresolvedScript(failure!, file, info.PathId);
             return null;
         }
 
@@ -1166,6 +1176,55 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         }
 
         return TreeValues.Get(raw, "m_box") is not null && TreeValues.Get(raw, "m_button") is not null;
+    }
+
+    /// <summary>
+    /// Before Unity 5 the Terrain component is a MonoBehaviour whose m_Script is the engine's own script in
+    /// <c>library/unity default resources</c> (path 12000 in every 3.x/4.x bundle of the corpus), not a game script.
+    /// Recognised by its serialized fields, like the GUISkin case above.
+    /// </summary>
+    private bool IsEngineTerrain(SerializedFile file, PPtr scriptRef, TypeTreeObject raw)
+    {
+        if (scriptRef.FileId <= 0 || ExternalPathName(file, scriptRef.FileId) is not { } external
+            || !IsDefaultResourcesKey(NormalizeKey(external)))
+        {
+            return false;
+        }
+
+        return TreeValues.Get(raw, "m_TerrainData") is not null && TreeValues.Get(raw, "m_TreeDistance") is not null;
+    }
+
+    /// <summary>
+    /// Attaches the shim's Terrain component for an engine Terrain MonoBehaviour, so GetComponent&lt;Terrain&gt;() and
+    /// FindObjectOfType find it. TerrainData (class 156) is not decoded yet, so terrainData stays null.
+    /// </summary>
+    private UE.Object? MaterializeEngineTerrain(SerializedFile file, ObjectInfo info, TypeTreeObject raw)
+    {
+        PPtr goRef = TreeValues.PPtrField(raw, "m_GameObject");
+        if (goRef.IsNull || Resolve(file, goRef) is not UE.GameObject owner)
+        {
+            WarnOnce($"terrain:orphan:{file.Name}", $"{file.Name}: Terrain {info.PathId} has no resolvable GameObject; skipped");
+            return null;
+        }
+
+        if (_objects.TryGetValue((file, info.PathId), out UE.Object? existing))
+        {
+            return existing;
+        }
+
+        var terrain = (UE.Terrain)Activator.CreateInstance(typeof(UE.Terrain), nonPublic: true)!;
+        terrain.m_GameObject = owner;
+        owner.m_Components.Add(terrain);
+        terrain.m_Enabled = TreeValues.Bool(TreeValues.Get(raw, "m_Enabled"), true);
+        terrain.m_IsAsset = _materializingAsset || IsAssetFile(file);
+        string name = TreeValues.Str(TreeValues.Get(raw, "m_Name"));
+        if (name.Length > 0)
+        {
+            terrain.name = name;
+        }
+
+        _objects[(file, info.PathId)] = terrain;
+        return terrain;
     }
 
     private UE.Object? MaterializeGuiSkin(SerializedFile file, ObjectInfo info, TypeTreeObject raw)
@@ -1258,11 +1317,45 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
 
     // ---- scripts ---------------------------------------------------------------------------------------------
 
-    private Type? ResolveScriptType(SerializedFile from, PPtr scriptRef, out string description)
+    /// <summary>Every script that could not be bound so far, in the order first seen, with skipped-behaviour counts.</summary>
+    public IReadOnlyList<UnresolvedScript> UnresolvedScripts
     {
-        description = "<no script>";
+        get
+        {
+            var list = new List<UnresolvedScript>(_unresolvedOrder.Count);
+            foreach (string key in _unresolvedOrder)
+            {
+                (UnresolvedScript script, HashSet<(SerializedFile, long)> behaviours) = _unresolved[key];
+                list.Add(script with { Behaviours = behaviours.Count });
+            }
+
+            return list;
+        }
+    }
+
+    private void RecordUnresolvedScript(UnresolvedScript script, SerializedFile file, long pathId)
+    {
+        string key = $"{script.Reason}|{script.Namespace}|{script.ClassName}|{script.AssemblyName}|{script.Detail}";
+        if (!_unresolved.TryGetValue(key, out var entry))
+        {
+            entry = (script, new HashSet<(SerializedFile, long)>());
+            _unresolved[key] = entry;
+            _unresolvedOrder.Add(key);
+            WarnOnce("script:" + key,
+                $"script '{script.Describe()}' not resolved ({script.Reason}: {script.Detail}); its MonoBehaviours are skipped");
+        }
+
+        entry.Behaviours.Add((file, pathId));
+    }
+
+    private Type? ResolveScriptType(SerializedFile from, PPtr scriptRef, out UnresolvedScript? failure)
+    {
+        failure = null;
         if (scriptRef.IsNull)
         {
+            failure = new UnresolvedScript(string.Empty, string.Empty, string.Empty,
+                ScriptResolutionFailure.MissingScriptReference,
+                "m_Script is null (the script was missing when the game was built; Unity skips these too)", 0);
             return null;
         }
 
@@ -1270,21 +1363,115 @@ public sealed class SceneLoader : ISceneLoader, IObjectResolver, ISceneLoaderLev
         ObjectInfo? info = scriptFile?.GetObject(scriptRef.PathId);
         if (scriptFile is null || info is null || info.ClassId != ClassMonoScript)
         {
-            description = $"<unresolved script {scriptRef.PathId}>";
+            string target = scriptRef.FileId == 0 ? from.Name : ExternalPathName(from, scriptRef.FileId) ?? $"file id {scriptRef.FileId}";
+            string why = scriptFile is null
+                ? $"'{target}' is not in the bundle"
+                : info is null ? $"'{target}' has no object {scriptRef.PathId}" : $"object {scriptRef.PathId} in '{target}' is class {info.ClassId}, not a MonoScript";
+            failure = new UnresolvedScript(string.Empty, string.Empty, string.Empty,
+                ScriptResolutionFailure.ScriptReferenceUnresolved, $"m_Script {scriptRef.FileId}:{scriptRef.PathId}: {why}", 0);
             return null;
         }
 
         TypeTreeObject? raw = ReadRaw(scriptFile, info);
         if (raw is null)
         {
+            failure = new UnresolvedScript(string.Empty, string.Empty, string.Empty,
+                ScriptResolutionFailure.ScriptReferenceUnresolved, $"MonoScript {scriptRef.PathId} in '{scriptFile.Name}' could not be read", 0);
             return null;
         }
 
         FA.MonoScript script = FA.MonoScript.Decode(raw);
-        description = string.IsNullOrEmpty(script.Namespace)
-            ? $"{script.ClassName} ({script.AssemblyName})"
-            : $"{script.Namespace}.{script.ClassName} ({script.AssemblyName})";
-        return FindType(script);
+        Type? type = FindType(script);
+        if (type is null)
+        {
+            (ScriptResolutionFailure reason, string detail) = DiagnoseMissingType(script);
+            failure = new UnresolvedScript(script.ClassName, script.Namespace, script.AssemblyName, reason, detail, 0);
+        }
+
+        return type;
+    }
+
+    /// <summary>Explains why <see cref="FindType"/> found no type for <paramref name="script"/>.</summary>
+    private (ScriptResolutionFailure Reason, string Detail) DiagnoseMissingType(FA.MonoScript script)
+    {
+        string fullName = string.IsNullOrEmpty(script.Namespace) ? script.ClassName : script.Namespace + "." + script.ClassName;
+        string wanted = GameAssemblyLoadContext.Normalize(StripDll(script.AssemblyName));
+        IReadOnlyList<BundleAssemblyImage> images = _alc.AcceptedBundleImages;
+
+        if (_hasUiShimAssembly && wanted == GameAssemblyLoadContext.Normalize(GameAssemblyLoadContext.UiAssemblyName))
+        {
+            return (ScriptResolutionFailure.TypeNotFound, $"the UnityEngine.UI shim has no type '{fullName}'");
+        }
+
+        if (images.Count == 0)
+        {
+            return (ScriptResolutionFailure.NoGameAssemblies,
+                "the bundle ships no managed assemblies (a streamed scene or asset bundle); its scripts live in the player " +
+                "bundle that loads it, which was not supplied (use --host <player bundle>)");
+        }
+
+        BundleAssemblyImage? image = images.FirstOrDefault(i => GameAssemblyLoadContext.Normalize(i.AssemblyName) == wanted)
+            ?? images.FirstOrDefault(i => GameAssemblyLoadContext.Normalize(StripDll(Path.GetFileName(i.EntryPath))) == wanted);
+        if (image is null)
+        {
+            string shipped = string.Join(", ", images.Select(i => i.AssemblyName).OrderBy(n => n, StringComparer.Ordinal));
+            return (ScriptResolutionFailure.AssemblyNotInBundle, $"assembly '{script.AssemblyName}' is not in the bundle (ships: {shipped})");
+        }
+
+        Assembly? loaded = _alc.GameAssemblies.FirstOrDefault(a =>
+            GameAssemblyLoadContext.Normalize(a.GetName().Name ?? string.Empty) == GameAssemblyLoadContext.Normalize(image.AssemblyName));
+        if (loaded is null)
+        {
+            string why = _alc.LoadFailure(image.AssemblyName) ?? "not loaded";
+            return (ScriptResolutionFailure.AssemblyLoadFailed, $"assembly '{image.AssemblyName}' failed to load: {why}");
+        }
+
+        if (!DefinesType(image.Data, script.Namespace, script.ClassName))
+        {
+            return (ScriptResolutionFailure.TypeNotFound,
+                $"assembly '{image.AssemblyName}' defines no type '{fullName}' (compiled out of the player build)");
+        }
+
+        try
+        {
+            // The type is in the metadata but was dropped from the script index: loading it surfaces the real error.
+            Type? type = loaded.GetType(fullName, throwOnError: true);
+            _ = type?.BaseType;
+            return (ScriptResolutionFailure.TypeLoadFailed, $"type '{fullName}' is defined but could not be indexed");
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return (ScriptResolutionFailure.TypeLoadFailed, $"{ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+    /// <summary>True when the image's metadata defines a top-level type <paramref name="ns"/>.<paramref name="name"/>.</summary>
+    internal static bool DefinesType(byte[] image, string ns, string name)
+    {
+        try
+        {
+            using var stream = new MemoryStream(image, writable: false);
+            using var pe = new System.Reflection.PortableExecutable.PEReader(stream);
+            System.Reflection.Metadata.MetadataReader md = System.Reflection.Metadata.PEReaderExtensions.GetMetadataReader(pe);
+            foreach (System.Reflection.Metadata.TypeDefinitionHandle handle in md.TypeDefinitions)
+            {
+                System.Reflection.Metadata.TypeDefinition def = md.GetTypeDefinition(handle);
+                if (!def.GetDeclaringType().IsNil)
+                {
+                    continue;
+                }
+
+                if (md.StringComparer.Equals(def.Name, name) && md.StringComparer.Equals(def.Namespace, ns ?? string.Empty))
+                {
+                    return true;
+                }
+            }
+        }
+        catch (BadImageFormatException)
+        {
+        }
+
+        return false;
     }
 
     private Type? FindType(FA.MonoScript script)

@@ -91,6 +91,42 @@ namespace UnityEngine.UI
     {
     }
 
+    /// <summary>Stacks children horizontally. Stored only; no layout pass runs.</summary>
+    public partial class HorizontalLayoutGroup : HorizontalOrVerticalLayoutGroup
+    {
+    }
+
+    /// <summary>Keeps a rect at an aspect ratio. Stores the mode and ratio; no layout pass runs.</summary>
+    public partial class AspectRatioFitter : UIBehaviour
+    {
+        public enum AspectMode
+        {
+            None = 0,
+            WidthControlsHeight = 1,
+            HeightControlsWidth = 2,
+            FitInParent = 3,
+            EnvelopeParent = 4,
+        }
+
+        [SerializeField]
+        private AspectMode m_AspectMode;
+
+        [SerializeField]
+        private float m_AspectRatio = 1f;
+
+        public AspectMode aspectMode
+        {
+            get { return m_AspectMode; }
+            set { m_AspectMode = value; }
+        }
+
+        public float aspectRatio
+        {
+            get { return m_AspectRatio; }
+            set { m_AspectRatio = value; }
+        }
+    }
+
     /// <summary>Sizes a rect to its content. Stored only; no layout pass runs.</summary>
     public partial class ContentSizeFitter : UIBehaviour
     {

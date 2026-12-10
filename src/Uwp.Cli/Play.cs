@@ -15,7 +15,7 @@ using UnityEngine;
 namespace Uwp.Cli;
 
 /// <summary>
-/// Implements <c>uwp play &lt;bundle.unity3d&gt; [--level N] [--width W] [--height H] [--fps N] [--frames N] [--mute] [--verbose]</c>:
+/// Implements <c>uwp play &lt;bundle.unity3d&gt; [--level N] [--width W] [--height H] [--fps N] [--frames N] [--mute] [--host <player.unity3d>] [--verbose]</c>:
 /// opens a window (OpenGL 3.3 core) and runs the level at a fixed 60 Hz until the window closes or the game quits.
 /// <para>
 /// Security note: managed game assemblies from the bundle execute in-process with the caller's privileges
@@ -24,7 +24,7 @@ namespace Uwp.Cli;
 /// </summary>
 public static class PlayCommand
 {
-    public const string Usage = "uwp play <bundle.unity3d> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--mute] [--verbose]";
+    public const string Usage = "uwp play <bundle.unity3d> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--mute] [--host <player.unity3d>] [--verbose]";
 
     internal static void HandleCancelKeyPress(PlayerLoop loop, ConsoleCancelEventArgs eventArgs)
     {
@@ -71,7 +71,7 @@ public static class PlayCommand
         // BepuPhysics v2 is the default physics backend; "--physics kinematic" keeps the shim's built-in queries.
         if (a.Physics == "bepu") BepuPhysicsInstaller.Install();
 
-        using OpenedBundle opened = OpenedBundle.Open(a.BundlePath, a.Verbose ? m => stderr.WriteLine($"[loader] {m}") : null);
+        using OpenedBundle opened = OpenedBundle.Open(a.BundlePath, a.Verbose ? m => stderr.WriteLine($"[loader] {m}") : null, a.HostBundlePath);
 
         var loop = new PlayerLoop(new PlayerOptions
         {
@@ -137,18 +137,27 @@ internal sealed class OpenedBundle : IDisposable
 {
     private bool _disposed;
 
-    private OpenedBundle(BundleFile bundle, GameAssemblyLoadContext alc, SceneLoader loader)
+    private OpenedBundle(BundleFile bundle, GameAssemblyLoadContext alc, SceneLoader loader, string? hostPath)
     {
         Bundle = bundle;
         Alc = alc;
         Loader = loader;
+        HostPath = hostPath;
     }
 
     public BundleFile Bundle { get; }
     public GameAssemblyLoadContext Alc { get; }
     public SceneLoader Loader { get; }
 
-    public static OpenedBundle Open(string path, Action<string>? log)
+    /// <summary>The player bundle whose assemblies were added for this bundle's scripts, or null.</summary>
+    public string? HostPath { get; }
+
+    /// <summary>
+    /// Opens <paramref name="path"/>. A bundle that ships no assemblies (a streamed scene or asset bundle) gets the
+    /// assemblies of <paramref name="hostPath"/>, or of the host <see cref="HostBundle.Locate"/> finds next to it.
+    /// An explicit host is always added; the bundle's own assemblies win on a name clash.
+    /// </summary>
+    public static OpenedBundle Open(string path, Action<string>? log, string? hostPath = null)
     {
         BundleFile bundle = BundleReader.Open(path);
         GameAssemblyLoadContext? alc = null;
@@ -161,9 +170,9 @@ internal sealed class OpenedBundle : IDisposable
                     : e.ReadAllBytes()))
                 .ToList();
 
-            alc = new GameAssemblyLoadContext(entries);
+            alc = new GameAssemblyLoadContext(HostBundle.WithHostAssemblies(entries, path, hostPath, log, out string? host));
             var loader = new SceneLoader(bundle, alc, new MonoBehaviourHydrator(), log);
-            return new OpenedBundle(bundle, alc, loader);
+            return new OpenedBundle(bundle, alc, loader, host);
         }
         catch
         {
@@ -216,6 +225,12 @@ internal sealed class PlayerArgs
     public bool Mute { get; set; }
     public string Physics { get; set; } = "bepu";
 
+    /// <summary>
+    /// <c>--host &lt;bundle&gt;</c>: the player bundle whose assemblies a streamed scene or asset bundle's scripts live in.
+    /// Without it, a bundle that ships no assemblies looks for its host one or two levels up (<see cref="HostBundle"/>).
+    /// </summary>
+    public string? HostBundlePath { get; set; }
+
     /// <summary>screenshot --trace-draws: where to write the captured frame's draw trace (JSON).</summary>
     public string? TraceDrawsPath { get; set; }
 
@@ -267,6 +282,11 @@ internal sealed class PlayerArgs
                 case "--json":
                     if (!allowJson) return Fail("unknown option '--json'.");
                     parsed.Json = true;
+                    break;
+                case "--host":
+                    if (i + 1 >= args.Length) return Fail("--host needs a <player bundle.unity3d> value.");
+                    parsed.HostBundlePath = args[++i];
+                    if (!File.Exists(parsed.HostBundlePath)) return Fail($"host bundle not found: {parsed.HostBundlePath}");
                     break;
                 case "--physics":
                     if (i + 1 >= args.Length) return Fail("--physics needs a value.");

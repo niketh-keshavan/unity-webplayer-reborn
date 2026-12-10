@@ -35,6 +35,12 @@ internal static class TestBundles
     // Keyed by absolute path. Lazy ensures each bundle is decompressed once even if a caller races.
     private static readonly ConcurrentDictionary<string, Lazy<CachedBundle>> s_cache = new(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Optional extra directory searched after testdata/, for companion bundles that are not in the shared corpus yet
+    /// (for example a streamed scene's host player bundle). Unset in CI.
+    /// </summary>
+    public const string ExtraDirVariable = "UWP_EXTRA_TESTDATA";
+
     public static string? Find(string name)
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
@@ -44,6 +50,12 @@ internal static class TestBundles
             {
                 return candidate;
             }
+        }
+
+        string? extra = Environment.GetEnvironmentVariable(ExtraDirVariable);
+        if (!string.IsNullOrEmpty(extra) && File.Exists(Path.Combine(extra, name)))
+        {
+            return Path.Combine(extra, name);
         }
 
         return null;

@@ -138,6 +138,124 @@ namespace UnityEngine.UI
         public float value { get; set; }
     }
 
+    /// <summary>
+    /// Value slider. Stores range and value (clamped, rounded when <see cref="wholeNumbers"/>) and fires
+    /// <see cref="onValueChanged"/> when the value changes. Dragging and the fill/handle layout are not implemented.
+    /// </summary>
+    public partial class Slider : Selectable
+    {
+        public enum Direction
+        {
+            LeftToRight = 0,
+            RightToLeft = 1,
+            BottomToTop = 2,
+            TopToBottom = 3,
+        }
+
+        [SerializeField]
+        private RectTransform m_FillRect;
+
+        [SerializeField]
+        private RectTransform m_HandleRect;
+
+        [SerializeField]
+        private Direction m_Direction;
+
+        [SerializeField]
+        private float m_MinValue;
+
+        [SerializeField]
+        private float m_MaxValue = 1f;
+
+        [SerializeField]
+        private bool m_WholeNumbers;
+
+        [SerializeField]
+        private float m_Value;
+
+        [SerializeField]
+        private SliderEvent m_OnValueChanged = new SliderEvent();
+
+        public RectTransform fillRect
+        {
+            get { return m_FillRect; }
+            set { m_FillRect = value; }
+        }
+
+        public RectTransform handleRect
+        {
+            get { return m_HandleRect; }
+            set { m_HandleRect = value; }
+        }
+
+        public Direction direction
+        {
+            get { return m_Direction; }
+            set { m_Direction = value; }
+        }
+
+        public float minValue
+        {
+            get { return m_MinValue; }
+            set { m_MinValue = value; Set(m_Value); }
+        }
+
+        public float maxValue
+        {
+            get { return m_MaxValue; }
+            set { m_MaxValue = value; Set(m_Value); }
+        }
+
+        public bool wholeNumbers
+        {
+            get { return m_WholeNumbers; }
+            set { m_WholeNumbers = value; Set(m_Value); }
+        }
+
+        public float value
+        {
+            get { return m_WholeNumbers ? Mathf.Round(m_Value) : m_Value; }
+            set { Set(value); }
+        }
+
+        public float normalizedValue
+        {
+            get { return Mathf.Approximately(m_MinValue, m_MaxValue) ? 0f : Mathf.InverseLerp(m_MinValue, m_MaxValue, value); }
+            set { this.value = Mathf.Lerp(m_MinValue, m_MaxValue, value); }
+        }
+
+        public SliderEvent onValueChanged
+        {
+            get { return m_OnValueChanged; }
+            set { m_OnValueChanged = value; }
+        }
+
+        private void Set(float input)
+        {
+            float next = Mathf.Clamp(input, Mathf.Min(m_MinValue, m_MaxValue), Mathf.Max(m_MinValue, m_MaxValue));
+            if (m_WholeNumbers)
+            {
+                next = Mathf.Round(next);
+            }
+
+            if (m_Value == next)
+            {
+                return;
+            }
+
+            m_Value = next;
+            m_OnValueChanged?.Invoke(next);
+        }
+
+        [Serializable]
+        public partial class SliderEvent : UnityEvent<float>
+        {
+            public SliderEvent()
+            {
+            }
+        }
+    }
+
     /// <summary>Text entry field. Stores the text; editing and caret handling are not implemented.</summary>
     public partial class InputField : Selectable
     {

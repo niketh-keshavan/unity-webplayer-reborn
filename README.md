@@ -47,9 +47,9 @@ dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll play path/to/game.unity3d
 
 | Command | What it does |
 |---|---|
-| `play <bundle> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--physics bepu\|kinematic] [--mute] [--verbose]` | Launch the game in a window. `--mute` skips OpenAL; otherwise, an unavailable OpenAL device or library falls back to silence. `--verbose` shows OpenAL voice activity. |
-| `screenshot <bundle> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--physics bepu\|kinematic] [--trace-draws trace.json] [--verbose]` | Run N frames and save a PNG; `--trace-draws` also writes a JSON trace of the captured frame (cameras, renderers drawn or skipped with the reason, GUI draws, texture upload failures) |
-| `run-headless <bundle> [--frames N] [--level N] [--json] [--physics bepu\|kinematic] [--press KEY@FRAME[:HOLD]]... [--verbose]` | Boot a level and step N frames without a window |
+| `play <bundle> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--physics bepu\|kinematic] [--mute] [--host <player.unity3d>] [--verbose]` | Launch the game in a window. `--mute` skips OpenAL; otherwise, an unavailable OpenAL device or library falls back to silence. `--verbose` shows OpenAL voice activity. |
+| `screenshot <bundle> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--physics bepu\|kinematic] [--trace-draws trace.json] [--host <player.unity3d>] [--verbose]` | Run N frames and save a PNG; `--trace-draws` also writes a JSON trace of the captured frame (cameras, renderers drawn or skipped with the reason, GUI draws, texture upload failures) |
+| `run-headless <bundle> [--frames N] [--level N] [--json] [--physics bepu\|kinematic] [--press KEY@FRAME[:HOLD]]... [--host <player.unity3d>] [--verbose]` | Boot a level and step N frames without a window |
 | `list <bundle>` | List files inside a bundle |
 | `inspect <bundle>` | Print bundle header, storage blocks, and file table |
 | `extract <bundle> [-o\|--output DIR]` | Extract bundle contents (defaults to `<bundle>_extracted`) |
@@ -73,6 +73,12 @@ To get past BOXGAME's title screen and into the level:
 uwp screenshot www.kongregate.com__boxgame.unity3d --frames 800 -o boxgame.png \
     --press Return@391:6 --press Return@403:6
 ```
+
+### Streamed scene bundles
+
+Some games ship levels as separate `.unity3d` files with no code in them (Dragons: Wild Skies keeps `assets/village.unity3d` next to its player `main.unity3d`). Their scripts live in the player bundle, so booting such a level on its own needs that bundle's assemblies. `--host <player.unity3d>` names it; without the option, a bundle that ships no assemblies looks one or two folders up for the only bundle that does, in the site's own layout or in the corpus' flattened `site__game__main.unity3d` naming.
+
+`run-headless --json` lists every script it could not bind under `Report.UnresolvedScripts`, with the class, namespace, assembly, the cause (missing script reference, assembly not in the bundle, assembly load failure, type not found, type load failure, no assemblies at all) and how many MonoBehaviours were skipped.
 
 ### Getting sound
 

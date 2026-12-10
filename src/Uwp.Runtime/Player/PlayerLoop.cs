@@ -97,7 +97,14 @@ public sealed record PlayerReport(
     IReadOnlyList<string> Warnings,
     IReadOnlyList<string> HostEvents,
     double PhysicsMilliseconds,
-    long PhysicsCallbacks);
+    long PhysicsCallbacks)
+{
+    /// <summary>
+    /// Scripts the loader could not bind, one entry per script and cause, with the number of MonoBehaviours skipped.
+    /// Empty when every script resolved or the loader does not report script diagnostics.
+    /// </summary>
+    public IReadOnlyList<UnresolvedScript> UnresolvedScripts { get; init; } = Array.Empty<UnresolvedScript>();
+}
 
 /// <summary>
 /// Deterministic headless frame loop over the UnityEngine shim.
@@ -370,7 +377,10 @@ public sealed class PlayerLoop
             Warnings: _warnings.ToArray(),
             HostEvents: _hostEvents.ToArray(),
             PhysicsMilliseconds: _physicsMilliseconds,
-            PhysicsCallbacks: UnityEngine.PhysicsMessages.HandlerInvocations);
+            PhysicsCallbacks: UnityEngine.PhysicsMessages.HandlerInvocations)
+        {
+            UnresolvedScripts = (_loader as ISceneLoaderScriptDiagnostics)?.UnresolvedScripts ?? Array.Empty<UnresolvedScript>(),
+        };
     }
 
     /// <summary>Called by the headless host when game code triggers host bridge calls.</summary>
