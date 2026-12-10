@@ -43,6 +43,7 @@ internal static class BuiltinComponentFactory
         167, // AudioReverbZone
         205, // LODGroup
         220, // LightProbeGroup
+        SceneRenderSettings.ClassId, // RenderSettings: applied to the static shim when its scene loads (SceneLoader)
     };
 
     private sealed record Spec(Func<UE.Object> Create, bool IsComponent, (string Raw, string Member)[] Fields);

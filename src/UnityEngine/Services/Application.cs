@@ -124,6 +124,11 @@ namespace UnityEngine
             }
         }
 
+        /// <summary>
+        /// Language of the host. The headless player reports English. UNVERIFIED: Unity's value on the same host.
+        /// </summary>
+        public static SystemLanguage systemLanguage { get { return SystemLanguage.English; } }
+
         public static string unityVersion { get { return _unityVersion; } }
         public static string version { get { return _version; } }
         public static string companyName { get { return _companyName; } }

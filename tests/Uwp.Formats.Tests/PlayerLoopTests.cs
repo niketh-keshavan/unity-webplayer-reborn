@@ -51,6 +51,11 @@ namespace PlayerProbes
         private void Update() => UpdatesSeen++;
     }
 
+    public class GuiExitProbe : MonoBehaviour
+    {
+        private void OnGUI() => GUIUtility.ExitGUI();
+    }
+
     public class ThrowProbe : MonoBehaviour
     {
         public int Calls;
@@ -233,6 +238,21 @@ namespace Uwp.Formats.Tests
             var loop = new PlayerLoop();
             var loader = new FakeSceneLoader(1, _ => Scene("level0"));
             Assert.Throws<PlayerBootException>(() => loop.Boot(loader, 5));
+        }
+
+        [Fact]
+        public void OnGUI_ExitGUI_IsControlFlowAndIsNotRecordedAsAnException()
+        {
+            Isolate();
+            PlayerProbes.GuiExitProbe probe = Place<PlayerProbes.GuiExitProbe>("ExitGui");
+            var loop = new PlayerLoop();
+            loop.Boot(new FakeSceneLoader(1, _ => Scene("level0", probe)), 0);
+
+            loop.Step();
+
+            PlayerReport report = loop.Report();
+            Assert.Equal(0, report.ExceptionTotal);
+            Assert.Empty(report.Exceptions);
         }
 
         [Fact]

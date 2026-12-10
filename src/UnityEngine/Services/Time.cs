@@ -95,13 +95,20 @@ namespace UnityEngine
             _timeSinceLevelLoad = 0f;
         }
 
-        /// <summary>Runtime hook: reset the clock to its initial state.</summary>
+        /// <summary>
+        /// Runtime hook: reset the clock to its initial state at boot. The timing settings are per game (each game
+        /// starts with its own TimeManager values), so a second boot in the same process must not keep the first
+        /// game's fixedDeltaTime or maximum deltas. The defaults are the shim's initial values.
+        /// </summary>
         internal static void Reset()
         {
             _time = _deltaTime = _unscaledTime = _unscaledDeltaTime = 0f;
             _realtimeSinceStartup = _timeSinceLevelLoad = _smoothDeltaTime = _fixedTime = 0f;
             _frameCount = _renderedFrameCount = 0;
             _timeScale = 1f;
+            _fixedDeltaTime = 0.02f;
+            _maximumDeltaTime = 1f / 3f;
+            _maximumParticleDeltaTime = 1f / 3f;
             _started = false;
         }
     }

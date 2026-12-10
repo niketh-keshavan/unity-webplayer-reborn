@@ -83,6 +83,12 @@ namespace UnityEngine
     {
         private const int KeyArraySize = 512;
 
+        /// <summary>
+        /// Device orientation. The headless player has no orientation sensor, so this is Unknown (as on desktop
+        /// Unity). UNVERIFIED for mobile targets, which the player does not run.
+        /// </summary>
+        public static DeviceOrientation deviceOrientation { get { return DeviceOrientation.Unknown; } }
+
         private sealed class AxisState
         {
             public InputAxisDefinition Def;

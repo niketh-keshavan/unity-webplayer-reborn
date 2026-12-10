@@ -616,6 +616,9 @@ namespace UnityEngine
             set { _rootBone = value; }
         }
 
+        /// <summary>Bone quality. Stored only; the renderer always skins with the full bone set. Default Auto (UNVERIFIED).</summary>
+        public SkinQuality quality { get; set; }
+
         public bool updateWhenOffscreen { get; set; }
 
         /// <summary>

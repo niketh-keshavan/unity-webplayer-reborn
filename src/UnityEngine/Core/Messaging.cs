@@ -44,6 +44,10 @@ namespace UnityEngine.Internal
         /// <summary>True for a behaviour the player has quarantined as another game's leftover (see MonoBehaviour.m_Quarantined).</summary>
         private static bool IsQuarantined(object target) => target is MonoBehaviour mb && mb.m_Quarantined;
 
+        /// <summary>GUIUtility.ExitGUI ends an OnGUI call by throwing ExitGUIException; that is not a game fault.</summary>
+        private static bool IsExitGui(Exception ex) =>
+            ex is System.Reflection.TargetInvocationException tie && tie.InnerException is ExitGUIException;
+
         /// <summary>Calls a zero-argument lifecycle message if the target defines one. Returns false when absent.</summary>
         internal static bool CallLifecycle(object target, string name)
         {
@@ -52,7 +56,7 @@ namespace UnityEngine.Internal
             {
                 if (m.GetParameters().Length != 0) continue;
                 try { m.Invoke(target, new object[0]); }
-                catch (Exception ex) { Report(ex, target); }
+                catch (Exception ex) when (!IsExitGui(ex)) { Report(ex, target); }
                 return true;
             }
             return false;
@@ -101,7 +105,7 @@ namespace UnityEngine.Internal
 
                 object result = null;
                 try { result = m.Invoke(target, args); }
-                catch (Exception ex) { Report(ex, target); }
+                catch (Exception ex) when (!IsExitGui(ex)) { Report(ex, target); }
                 if (n == 0) firstResult = result;
                 n++;
                 if (firstOnly) break;
