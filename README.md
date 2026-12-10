@@ -48,7 +48,7 @@ dotnet src/Uwp.Cli/bin/Debug/net10.0/uwp.dll play path/to/game.unity3d
 | Command | What it does |
 |---|---|
 | `play <bundle> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--physics bepu\|kinematic] [--mute] [--host <player.unity3d>] [--verbose]` | Launch the game in a window. `--mute` skips OpenAL; otherwise, an unavailable OpenAL device or library falls back to silence. `--verbose` shows OpenAL voice activity. |
-| `screenshot <bundle> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--physics bepu\|kinematic] [--host <player.unity3d>] [--verbose]` | Run N frames and save a PNG |
+| `screenshot <bundle> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--physics bepu\|kinematic] [--trace-draws trace.json] [--host <player.unity3d>] [--verbose]` | Run N frames and save a PNG; `--trace-draws` also writes a JSON trace of the captured frame (cameras, renderers drawn or skipped with the reason, GUI draws, texture upload failures) |
 | `run-headless <bundle> [--frames N] [--level N] [--json] [--physics bepu\|kinematic] [--press KEY@FRAME[:HOLD]]... [--host <player.unity3d>] [--verbose]` | Boot a level and step N frames without a window |
 | `list <bundle>` | List files inside a bundle |
 | `inspect <bundle>` | Print bundle header, storage blocks, and file table |

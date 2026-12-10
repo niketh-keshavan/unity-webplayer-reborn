@@ -35,9 +35,16 @@ public sealed record GlWindowOptions
 
     /// <summary>Offscreen only: PNG written from the last frame.</summary>
     public string? ScreenshotPath { get; init; }
+
+    /// <summary>
+    /// Offscreen only: record a <see cref="DrawTrace"/> of the captured (last) frame into
+    /// <see cref="GlRunResult.DrawTrace"/>. Texture upload failures are collected over the whole run.
+    /// </summary>
+    public bool TraceDraws { get; init; }
 }
 
-public sealed record GlRunResult(int FramesRun, bool QuitRequested, string? ScreenshotPath, int FramebufferWidth, int FramebufferHeight);
+public sealed record GlRunResult(int FramesRun, bool QuitRequested, string? ScreenshotPath, int FramebufferWidth, int FramebufferHeight,
+    DrawTrace? DrawTrace = null);
 
 /// <summary>Thrown when the OpenGL window, context, or offscreen framebuffer cannot be initialized.</summary>
 public sealed class GlHostException : Exception
@@ -206,6 +213,8 @@ public sealed class GlWindowHost
 
             using var session = new RenderSession(gl, width, height, _loop);
             using var target = new OffscreenTarget(gl, width, height);
+            DrawTrace? trace = _options.TraceDraws ? new DrawTrace() : null;
+            if (trace != null) session.TraceTextureFailures(trace);
 
             int frames = _options.Frames ?? 0;
             int ran = 0;
@@ -213,14 +222,17 @@ public sealed class GlWindowHost
             {
                 _loop.Step();
                 target.Bind();
-                session.Render();
+                // The captured frame is the last one; a game quitting early leaves the trace of its last frame.
+                bool traced = trace != null && (ran == frames - 1 || _loop.QuitRequested);
+                if (traced) trace!.Frame = ran + 1;
+                session.Render(traced ? trace : null);
             }
 
             // Render the final state even when zero steps ran, so the image always reflects the renderer.
             if (ran == 0)
             {
                 target.Bind();
-                session.Render();
+                session.Render(trace);
             }
 
             string? written = null;
@@ -231,7 +243,7 @@ public sealed class GlWindowHost
                 written = _options.ScreenshotPath;
             }
 
-            return new GlRunResult(ran, _loop.QuitRequested, written, width, height);
+            return new GlRunResult(ran, _loop.QuitRequested, written, width, height, trace);
         }
         finally
         {
@@ -428,6 +440,33 @@ public sealed class GlWindowHost
         public GlContext Ctx { get; }
 
         public void Render() => _renderer.RenderFrame(Ctx);
+
+        /// <summary>Renders one frame, recording it into <paramref name="trace"/> when that is not null.</summary>
+        public void Render(DrawTrace? trace)
+        {
+            if (trace == null || _renderer is not GlFrameRenderer frame)
+            {
+                Render();
+                return;
+            }
+
+            frame.Trace = trace;
+            try
+            {
+                Render();
+            }
+            finally
+            {
+                frame.Trace = null;
+            }
+        }
+
+        /// <summary>Collects texture uploads that fall back to white into <paramref name="trace"/> for the whole run.</summary>
+        public void TraceTextureFailures(DrawTrace trace)
+        {
+            if (_textures is Textures.GlTextureCache cache)
+                cache.OnUploadFailed = (texture, reason) => trace.AddTextureFailure(texture, reason);
+        }
 
         public void Dispose()
         {

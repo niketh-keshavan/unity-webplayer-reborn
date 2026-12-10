@@ -2,7 +2,9 @@
 
 using System;
 using System.Buffers.Binary;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.IO.Compression;
 using System.Text;
 using System.Threading;
@@ -535,7 +537,8 @@ public class SilkWindowTests
         Assert.Equal(0, CliApp.Run(new[] { "--help" }, helpOut, helpErr));
         string help = helpOut.ToString();
         Assert.Contains("uwp play <bundle.unity3d> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--mute] [--host <player.unity3d>] [--verbose]", help);
-        Assert.Contains("uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--host <player.unity3d>] [--verbose]", help);
+        Assert.Contains("uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--trace-draws trace.json] [--host <player.unity3d>] [--verbose]", help);
+        Assert.Contains("--trace-draws PATH (screenshot)", help);
     }
 
     [Fact]
@@ -627,6 +630,73 @@ public class SilkWindowTests
             {
                 Assert.Equal(255, pixels[i]);
             }
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void TraceDrawsIsAScreenshotOptionThatNeedsAPath()
+    {
+        using var outw = new StringWriter();
+        using var playErr = new StringWriter();
+        Assert.Equal(1, CliApp.Run(new[] { "play", "x.unity3d", "--trace-draws", "t.json" }, outw, playErr));
+        Assert.Contains("unknown option '--trace-draws'", playErr.ToString());
+
+        using var shotErr = new StringWriter();
+        Assert.Equal(1, CliApp.Run(new[] { "screenshot", "x.unity3d", "--trace-draws" }, outw, shotErr));
+        Assert.Contains("--trace-draws needs an output path", shotErr.ToString());
+    }
+
+    /// <summary>
+    /// #185 end to end: the Blurst splash logos are GUITextures sized by their transform scale. The real CLI writes the
+    /// PNG and a draw trace whose GUI rows carry the logo's screen rect, and the frame is no longer one flat colour.
+    /// </summary>
+    [SkippableFact]
+    public async Task ScreenshotTraceDrawsRecordsTheFrameThatWasCaptured()
+    {
+        string bundle = TestBundles.Require("blurst.com__crane-wars__crane-wars.unity3d");
+        string uwpDll = typeof(CliApp).Assembly.Location;
+        string dir = Path.Combine(Path.GetTempPath(), "uwp-trace-tests-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            string png = Path.Combine(dir, "shot.png");
+            string json = Path.Combine(dir, "trace.json");
+            var psi = new System.Diagnostics.ProcessStartInfo(DotnetHost.Resolve())
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+            };
+            psi.ArgumentList.Add(uwpDll);
+            foreach (string a in new[] { "screenshot", bundle, "--frames", "300", "-o", png, "--trace-draws", json })
+                psi.ArgumentList.Add(a);
+
+            using var proc = System.Diagnostics.Process.Start(psi)!;
+            Task<string> stderrTask = proc.StandardError.ReadToEndAsync();
+            Task<string> stdoutTask = proc.StandardOutput.ReadToEndAsync();
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(180));
+            await proc.WaitForExitAsync(cts.Token);
+            string err = await stderrTask;
+            if (proc.ExitCode != 0 && IsHeadlessGlUnavailable(err)) return;
+            Assert.True(proc.ExitCode == 0, $"uwp screenshot failed ({proc.ExitCode}): {err} {await stdoutTask}");
+
+            using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(json));
+            System.Text.Json.JsonElement root = doc.RootElement;
+            Assert.Equal(300, root.GetProperty("Frame").GetInt32());
+            Assert.Contains(root.GetProperty("Cameras").EnumerateArray(), c => c.GetProperty("Rendered").GetBoolean());
+            System.Text.Json.JsonElement logo = root.GetProperty("Gui").EnumerateArray()
+                .First(g => g.GetProperty("Source").GetString()!.StartsWith("GUITexture Logo - Flashbang", StringComparison.Ordinal));
+            float[] rect = logo.GetProperty("Rect").EnumerateArray().Select(e => e.GetSingle()).ToArray();
+            Assert.True(rect[2] > 100f && rect[3] > 100f, $"logo rect {string.Join(",", rect)} has no size");
+
+            (_, _, byte[] pixels) = DecodeRgba(File.ReadAllBytes(png));
+            var colours = new HashSet<int>();
+            for (int i = 0; i < pixels.Length; i += 4) colours.Add(pixels[i] << 16 | pixels[i + 1] << 8 | pixels[i + 2]);
+            Assert.True(colours.Count > 50, $"frame has {colours.Count} colours; the logo did not draw");
         }
         finally
         {

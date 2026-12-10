@@ -91,6 +91,7 @@ public static class PlayCommand
             TargetFps = a.Fps,
             Frames = a.Frames,
             ScreenshotPath = a.Output,
+            TraceDraws = offscreen && a.TraceDrawsPath is not null,
         });
 
         Func<IAudioBackend?>? factory = offscreen || a.Mute || openAudio is null ? null
@@ -205,6 +206,8 @@ internal enum PlayerArgOptions
     Json = 8,
     /// <summary>--mute (windowed play only).</summary>
     Mute = 16,
+    /// <summary>--trace-draws PATH (screenshot only).</summary>
+    TraceDraws = 32,
 }
 
 /// <summary>Option parsing shared by <c>play</c>, <c>screenshot</c> and <c>run-headless</c>.</summary>
@@ -227,6 +230,9 @@ internal sealed class PlayerArgs
     /// Without it, a bundle that ships no assemblies looks for its host one or two levels up (<see cref="HostBundle"/>).
     /// </summary>
     public string? HostBundlePath { get; set; }
+
+    /// <summary>screenshot --trace-draws: where to write the captured frame's draw trace (JSON).</summary>
+    public string? TraceDrawsPath { get; set; }
 
     /// <summary>Scripted key presses from repeated <c>--press KEY@FRAME[:HOLD]</c> (screenshot and run-headless).</summary>
     public List<ScriptedKeyPress> KeyPresses { get; } = new();
@@ -287,6 +293,11 @@ internal sealed class PlayerArgs
                     string mode = args[++i];
                     if (mode is not ("bepu" or "kinematic")) return Fail($"--physics must be 'bepu' or 'kinematic', not '{mode}'.");
                     parsed.Physics = mode;
+                    break;
+                case "--trace-draws":
+                    if (!options.HasFlag(PlayerArgOptions.TraceDraws)) return Fail("unknown option '--trace-draws'.");
+                    if (i + 1 >= args.Length) return Fail("--trace-draws needs an output path, for example trace.json.");
+                    parsed.TraceDrawsPath = args[++i];
                     break;
                 case "--press":
                     if (!allowPress) return Fail("unknown option '--press'.");

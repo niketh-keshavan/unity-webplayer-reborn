@@ -49,6 +49,12 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     /// <summary>Context used by RenderCamera when the game calls Camera.Render(). Set by GlFrameRenderer each frame.</summary>
     public GlContext? Context { get; set; }
 
+    /// <summary>When set, DrawCamera records cameras and renderer decisions into it (see <see cref="DrawTrace"/>).</summary>
+    public DrawTrace? Trace { get; set; }
+
+    // View-projection of the camera being traced, for the frustum flag. Only read while Trace is set.
+    private float[]? _traceViewProj;
+
     /// <summary>Number of meshes currently retained in the GPU mesh cache.</summary>
     internal int CachedMeshCount => _meshes?.Count ?? 0;
 
@@ -143,8 +149,20 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     public bool DrawCamera(GlContext ctx, Camera camera, Shader? replacementShader = null, string? replacementTag = null)
     {
         if (camera == null) return false;
+        CameraTrace? trace = null;
+        if (Trace != null)
+        {
+            trace = DrawTraceRecorder.Camera(camera, replacementShader != null ? "RenderWithShader" : null);
+            Trace.Cameras.Add(trace);
+            Trace.CurrentCamera = trace;
+        }
+
         // Render-texture targets are not supported in M3; those cameras are skipped so they cannot paint the window.
-        if (camera.targetTexture != null) return false;
+        if (camera.targetTexture != null)
+        {
+            if (trace != null) trace.SkipReason = "targetTexture (render textures are not drawn)";
+            return false;
+        }
 
         GL gl = ctx.Gl;
         EnsureResources(gl);
@@ -157,7 +175,11 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         int y = (int)Math.Round(pr.y * sy);
         int w = (int)Math.Round(pr.width * sx);
         int h = (int)Math.Round(pr.height * sy);
-        if (w <= 0 || h <= 0) return false;
+        if (w <= 0 || h <= 0)
+        {
+            if (trace != null) trace.SkipReason = "empty pixel rect";
+            return false;
+        }
 
         gl.Enable(EnableCap.ScissorTest);
         gl.Scissor(x, y, (uint)w, (uint)h);
@@ -173,8 +195,15 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         List<DrawItem> opaque = new List<DrawItem>();
         List<DrawItem> transparent = new List<DrawItem>();
         CollectLights(out float[] lightPos, out float[] lightColor, out float[] lightSpotDir, out int lightCount);
+        _traceViewProj = trace != null ? viewProj : null;
         CollectDraws(ctx, camera, shimView, replacementShader, replacementTag, opaque, transparent);
         int particleVertices = CollectParticleDraws(camera, shimView, replacementShader, transparent);
+        if (trace != null)
+        {
+            trace.Rendered = true;
+            trace.SubmeshDraws = opaque.Count + transparent.Count;
+            trace.ParticleVertices = particleVertices;
+        }
 
         float[] ambient = { DefaultAmbient.x, DefaultAmbient.y, DefaultAmbient.z };
         List<DrawItem> sortedOpaque = SceneSorting.SortOpaque(opaque, d => d.CameraDepth);
@@ -235,6 +264,14 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
         // over transparent geometry in front of it regardless of distance (known gap, same as the transparent pass).
         List<TextMeshDrawItem> texts = CollectTextDraws(camera, shimView);
         _textMeshes!.Draw(gl, texts, viewProj);
+        if (trace != null)
+        {
+            trace.Sprites = sprites?.Count ?? 0;
+            trace.TextMeshes = texts.Count;
+            GLEnum error = gl.GetError();
+            if (error != GLEnum.NoError) trace.GlError = error.ToString();
+            Trace!.CurrentCamera = null;
+        }
 
         gl.Disable(EnableCap.Blend);
         gl.Disable(EnableCap.CullFace);
@@ -380,27 +417,68 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
                               Shader? replacementShader, string? replacementTag,
                               List<DrawItem> opaque, List<DrawItem> transparent)
     {
+        CameraTrace? trace = Trace?.CurrentCamera;
         foreach (MeshRenderer renderer in ObjectRegistry.OfType<MeshRenderer>())
         {
-            if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
-            if (!LayerIncluded(camera, renderer.gameObject)) continue;
-            MeshFilter filter = renderer.gameObject.GetComponent<MeshFilter>();
-            Mesh? mesh = filter == null ? null : filter.EffectiveMesh;
-            if (mesh == null) continue;
-            AddRenderer(ctx, renderer, mesh, shimView, replacementShader, replacementTag, opaque, transparent);
+            if (trace != null) trace.Considered++;
+            string? skip = SkipReason(camera, renderer);
+            MeshFilter? filter = null;
+            Mesh? mesh = null;
+            if (skip == null)
+            {
+                filter = renderer.gameObject.GetComponent<MeshFilter>();
+                mesh = filter == null ? null : filter.EffectiveMesh;
+                if (filter == null) skip = "no MeshFilter";
+                else if (mesh == null) skip = "no mesh";
+            }
+            if (skip != null)
+            {
+                if (trace != null) DrawTraceRecorder.Skipped(trace, renderer, skip);
+                continue;
+            }
+            int before = opaque.Count + transparent.Count;
+            AddRenderer(ctx, renderer, mesh!, shimView, replacementShader, replacementTag, opaque, transparent);
+            if (trace != null) TraceDrawn(ctx, trace, renderer, mesh!, opaque.Count + transparent.Count - before);
         }
 
         foreach (SkinnedMeshRenderer renderer in ObjectRegistry.OfType<SkinnedMeshRenderer>())
         {
             // updateWhenOffscreen is hydrated for script reads; this GL path has no frustum/offscreen culling yet.
-            if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
-            if (!LayerIncluded(camera, renderer.gameObject)) continue;
-            if (renderer.sharedMesh == null) continue;
+            if (trace != null) trace.Considered++;
+            string? skip = SkipReason(camera, renderer);
+            if (skip == null && renderer.sharedMesh == null) skip = "no mesh";
+            if (skip != null)
+            {
+                if (trace != null) DrawTraceRecorder.Skipped(trace, renderer, skip);
+                continue;
+            }
             // Bones present: draw the CPU-skinned mesh for this frame. Otherwise the shared mesh's rest pose.
             Mesh? mesh = SkinnedDrawMesh(renderer, out GpuMesh? gpu);
-            if (mesh == null) continue;
+            if (mesh == null)
+            {
+                if (trace != null) DrawTraceRecorder.Skipped(trace, renderer, "no mesh");
+                continue;
+            }
+            int before = opaque.Count + transparent.Count;
             AddRenderer(ctx, renderer, mesh, shimView, replacementShader, replacementTag, opaque, transparent, gpu);
+            if (trace != null) TraceDrawn(ctx, trace, renderer, mesh, opaque.Count + transparent.Count - before);
         }
+    }
+
+    /// <summary>First-order reason a renderer is not drawn by this camera, or null when it passes.</summary>
+    internal static string? SkipReason(Camera camera, Renderer renderer)
+    {
+        if (!renderer.enabled) return "renderer disabled";
+        if (!renderer.gameObject.activeInHierarchy) return "inactive";
+        if (!LayerIncluded(camera, renderer.gameObject)) return "layer not in culling mask";
+        return null;
+    }
+
+    private void TraceDrawn(GlContext ctx, CameraTrace trace, Renderer renderer, Mesh mesh, int items)
+    {
+        float[] model = SceneMath.FromShim(renderer.transform.localToWorldMatrix);
+        List<string> flags = DrawTraceRecorder.DrawFlags(renderer, mesh, model, _traceViewProj, ctx.Textures);
+        DrawTraceRecorder.Drawn(trace, renderer, mesh, items, flags);
     }
 
     /// <summary>

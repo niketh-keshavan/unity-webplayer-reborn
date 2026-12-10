@@ -108,7 +108,8 @@ public static class CliApp
         writer.WriteLine("      --physics bepu|kinematic (play, screenshot, run-headless): BepuPhysics v2 is the default; kinematic keeps the shim's built-in queries.");
         writer.WriteLine($"  {PlayCommand.Usage}");
         writer.WriteLine("      --mute (play): do not open an audio device.");
-        writer.WriteLine("  uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--host <player.unity3d>] [--verbose]");
+        writer.WriteLine($"  {ScreenshotCommand.Usage}");
+        writer.WriteLine("      --trace-draws PATH (screenshot): also write a JSON draw trace of the captured frame: cameras, renderers drawn or skipped with the reason, GUI draws with screen rects, texture upload failures.");
         writer.WriteLine("      --press KEY@FRAME[:HOLD] (screenshot, run-headless): holds KEY for HOLD steps (default 1) starting at step FRAME, counted from boot (step 1 is the first frame). KEY is a KeyCode name such as Return, Escape or Space, or Enter. Repeatable.");
         writer.WriteLine("      Example: uwp screenshot game.unity3d --frames 800 --press Return@391:6 --press Return@403:6 -o out.png");
         writer.WriteLine("  uwp --help, -h");
