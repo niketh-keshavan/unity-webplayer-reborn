@@ -134,6 +134,7 @@ public sealed class PlayerLoop
     private int _currentLevel = -1;
     private string _currentLevelName = string.Empty;
     private bool _booted;
+    private bool _loadingLevel;
     private int _hostQuitRequested;
 
     public PlayerLoop(PlayerOptions? options = null)
@@ -164,7 +165,7 @@ public sealed class PlayerLoop
     internal int CurrentLevel => _currentLevel;
     internal string CurrentLevelName => _currentLevelName;
     internal int LevelCount => _loader?.LevelCount ?? 0;
-    internal bool HasPendingLevel => _pending.Count > 0;
+    internal bool IsLoadingLevel => _loadingLevel || _pending.Count > 0;
 
     /// <summary>
     /// Resets the shim, installs headless hosts and loads <paramref name="level"/>. Behaviours are woken
@@ -206,11 +207,13 @@ public sealed class PlayerLoop
             throw new PlayerBootException($"level {level} is out of range (LevelCount={count})");
         }
 
-        LoadedScene scene;
+        _loadingLevel = true;
         try
         {
-            scene = loader.LoadLevel(level)
+            LoadedScene scene = loader.LoadLevel(level)
                 ?? throw new PlayerBootException($"loader returned no scene for level {level}");
+            ActivateScene(scene, level, additive: false, reason: "boot");
+            _booted = true;
         }
         catch (PlayerBootException)
         {
@@ -220,9 +223,16 @@ public sealed class PlayerLoop
         {
             throw new PlayerBootException($"loading level {level} failed: {ex.GetType().Name}: {ex.Message}", ex);
         }
+        finally
+        {
+            _loadingLevel = false;
+            if (!_booted)
+            {
+                foreach (var (_, op) in _pending) op?.Complete();
+                _pending.Clear();
+            }
+        }
 
-        ActivateScene(scene, level, additive: false, reason: "boot");
-        _booted = true;
         RecordRunInstances();
     }
 
@@ -375,7 +385,9 @@ public sealed class PlayerLoop
     /// <summary>Queues a Unity-semantics level load for the end of the current frame.</summary>
     internal void RequestLevel(LevelLoadRequest request, AsyncOperation? op)
     {
-        if (!_booted)
+        // The host is already installed while the first scene is materialized and awakened.
+        // Its requests join the first frame's queue rather than loading a scene recursively.
+        if (!_booted && !_loadingLevel)
         {
             _diag.Error("Application.LoadLevel called before the player booted; request ignored.");
             op?.Complete();
@@ -562,8 +574,11 @@ public sealed class PlayerLoop
     {
         if (_pending.Count == 0) return;
 
+        // Detach this frame's batch before invoking scene code. Requests made during
+        // materialization or Awake are left pending for the next frame.
         var requests = _pending.ToArray();
         _pending.Clear();
+        _loadingLevel = true;
         try
         {
             // Unity applies the last LoadLevel of a frame.
@@ -575,6 +590,7 @@ public sealed class PlayerLoop
         }
         finally
         {
+            _loadingLevel = false;
             foreach (var (_, op) in requests)
             {
                 op?.Complete();

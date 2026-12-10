@@ -247,6 +247,52 @@ public class LoaderGapTests
     }
 
     [Fact]
+    public void Rgba4444_nibble_order_is_red_first()
+    {
+        // 2x1 RGBA4444. Word 0xABCD -> R=0xA, G=0xB, B=0xC, A=0xD; word 0x800F -> R=8, G=0, B=0, A=15.
+        // Little-endian storage: CD AB 0F 80. Nibbles expand with *17.
+        byte[] src = { 0xCD, 0xAB, 0x0F, 0x80 };
+        byte[]? rgba = TextureCodec.DecodeRgba(TextureCodec.RGBA4444, 2, 1, src);
+
+        Assert.NotNull(rgba);
+        Assert.Equal(2 * 4, rgba!.Length);
+        Assert.Equal(new byte[] { 170, 187, 204, 221 }, rgba[0..4]);
+        Assert.Equal(new byte[] { 136, 0, 0, 255 }, rgba[4..8]);
+        Assert.Equal(4, TextureCodec.LevelByteSize(TextureCodec.RGBA4444, 2, 1));
+    }
+
+    [Fact]
+    public void PopulateTexture_decodes_rgba4444_without_warning()
+    {
+        var reported = new List<string>();
+        var binder = new ValueBinder(_ => null, (key, _) => reported.Add(key));
+        // 2x1 RGBA4444: word 0xABCD (LE: CD AB), word 0x800F (LE: 0F 80).
+        var raw = new TypeTreeObject
+        {
+            ["m_Width"] = 2,
+            ["m_Height"] = 1,
+            ["m_TextureFormat"] = TextureCodec.RGBA4444,
+            ["image data"] = new byte[] { 0xCD, 0xAB, 0x0F, 0x80 },
+        };
+
+        var tex = Assert.IsType<UE.Texture2D>(BuiltinComponentFactory.CreateShell(ClassId.Texture2D, raw, binder));
+        BuiltinComponentFactory.Populate(tex, ClassId.Texture2D, raw, binder);
+
+        Assert.Empty(reported);
+        Assert.Equal(UE.TextureFormat.RGBA4444, tex.format);
+        UE.Color[] pixels = tex.GetPixels();
+        Assert.Equal(2, pixels.Length);
+        Assert.Equal(170f / 255f, pixels[0].r, precision: 5);
+        Assert.Equal(187f / 255f, pixels[0].g, precision: 5);
+        Assert.Equal(204f / 255f, pixels[0].b, precision: 5);
+        Assert.Equal(221f / 255f, pixels[0].a, precision: 5);
+        Assert.Equal(136f / 255f, pixels[1].r, precision: 5);
+        Assert.Equal(0f, pixels[1].g, precision: 5);
+        Assert.Equal(0f, pixels[1].b, precision: 5);
+        Assert.Equal(1f, pixels[1].a, precision: 5);
+    }
+
+    [Fact]
     public void Short_data_is_rejected_not_read_past_its_end()
     {
         Assert.Null(TextureCodec.DecodeRgba(TextureCodec.DXT1, 8, 8, new byte[10]));
