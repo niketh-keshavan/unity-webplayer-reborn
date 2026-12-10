@@ -451,6 +451,7 @@ internal static class BuiltinComponentFactory
         7 => UE.TextureFormat.RGB565,
         10 => UE.TextureFormat.DXT1,
         12 => UE.TextureFormat.DXT5,
+        13 => UE.TextureFormat.RGBA4444,
         14 => UE.TextureFormat.BGRA32,
         _ => null,
     };
