@@ -140,6 +140,12 @@ namespace UnityEngine
             return all.Length > 0 ? all[0] : null;
         }
 
+        /// <summary>Unity 4/5 spelling of <see cref="FindWithTag"/>.</summary>
+        public static GameObject FindGameObjectWithTag(string tag)
+        {
+            return FindWithTag(tag);
+        }
+
         public static GameObject[] FindGameObjectsWithTag(string tag)
         {
             var list = new List<GameObject>();
@@ -323,6 +329,11 @@ namespace UnityEngine
             Messaging.Send(this, methodName, false, null, DeliveryMode.Broadcast, options == SendMessageOptions.RequireReceiver);
         }
 
+        public void BroadcastMessage(string methodName, object value)
+        {
+            Messaging.Send(this, methodName, true, value, DeliveryMode.Broadcast, true);
+        }
+
         public void BroadcastMessage(string methodName, object value, SendMessageOptions options)
         {
             Messaging.Send(this, methodName, true, value, DeliveryMode.Broadcast, options == SendMessageOptions.RequireReceiver);
@@ -336,6 +347,11 @@ namespace UnityEngine
         public void SendMessageUpwards(string methodName, SendMessageOptions options)
         {
             Messaging.Send(this, methodName, false, null, DeliveryMode.Upwards, options == SendMessageOptions.RequireReceiver);
+        }
+
+        public void SendMessageUpwards(string methodName, object value)
+        {
+            Messaging.Send(this, methodName, true, value, DeliveryMode.Upwards, true);
         }
 
         public void SendMessageUpwards(string methodName, object value, SendMessageOptions options)

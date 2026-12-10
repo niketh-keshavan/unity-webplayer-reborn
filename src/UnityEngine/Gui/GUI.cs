@@ -701,5 +701,11 @@ namespace UnityEngine
         {
             return GuiState.NextId();
         }
+
+        // GUI.Window / GUI.ModalWindow remain generated stubs. A faithful window needs per-window rects,
+        // drag/raise state and a layout area around the callback; the shim has none of those, and the only
+        // bundle that reaches them does not draw a window in the frames we run. Invoking WindowFunction
+        // without that state would place the contents at the origin and paint over the scene, so the stub
+        // is the honest behaviour until window state is modelled.
     }
 }

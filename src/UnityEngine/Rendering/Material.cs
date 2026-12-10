@@ -13,6 +13,9 @@ namespace UnityEngine
         private static readonly Dictionary<string, Shader> Registry = new Dictionary<string, Shader>(StringComparer.Ordinal);
         private static readonly Dictionary<string, object> GlobalValues = new Dictionary<string, object>(StringComparer.Ordinal);
         private static readonly HashSet<string> GlobalKeywords = new HashSet<string>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, int> PropertyIds = new Dictionary<string, int>(StringComparer.Ordinal);
+        private static readonly Dictionary<int, string> PropertyNames = new Dictionary<int, string>();
+        private static int _nextPropertyId = 1;
         private static int _globalMaximumLOD = int.MaxValue;
 
         private readonly string _name;
@@ -82,6 +85,30 @@ namespace UnityEngine
         internal static bool IsRegistered(string name)
         {
             lock (Gate) return Registry.ContainsKey(name);
+        }
+
+        /// <summary>
+        /// Stable process-wide name-to-id map used by materials and property blocks. The ids are not the engine's
+        /// FNV hashes; only the contract matters here: the same name always yields the same non-zero id and
+        /// distinct names yield distinct ids for the life of the process.
+        /// </summary>
+        public static int PropertyToID(string name)
+        {
+            if (name == null) return 0;
+            lock (Gate)
+            {
+                int id;
+                if (PropertyIds.TryGetValue(name, out id)) return id;
+                id = _nextPropertyId++;
+                PropertyIds[name] = id;
+                PropertyNames[id] = name;
+                return id;
+            }
+        }
+
+        internal static bool TryGetPropertyName(int id, out string name)
+        {
+            lock (Gate) return PropertyNames.TryGetValue(id, out name);
         }
 
         public static void EnableKeyword(string keyword)
@@ -236,6 +263,12 @@ namespace UnityEngine
             return false;
         }
 
+        public bool HasProperty(int nameID)
+        {
+            string name;
+            return Shader.TryGetPropertyName(nameID, out name) && HasProperty(name);
+        }
+
         public bool SetPass(int pass)
         {
             return RenderHooks.Draw.SetPass(this, pass);
@@ -246,9 +279,21 @@ namespace UnityEngine
             return GetColorOr(name, new Color(0f, 0f, 0f, 0f));
         }
 
+        public Color GetColor(int nameID)
+        {
+            string name;
+            return Shader.TryGetPropertyName(nameID, out name) ? GetColor(name) : new Color(0f, 0f, 0f, 0f);
+        }
+
         public void SetColor(string name, Color value)
         {
             _values[name] = value;
+        }
+
+        public void SetColor(int nameID, Color value)
+        {
+            string name;
+            if (Shader.TryGetPropertyName(nameID, out name)) _values[name] = value;
         }
 
         public float GetFloat(string name)
@@ -260,6 +305,12 @@ namespace UnityEngine
         public void SetFloat(string name, float value)
         {
             _values[name] = value;
+        }
+
+        public void SetFloat(int nameID, float value)
+        {
+            string name;
+            if (Shader.TryGetPropertyName(nameID, out name)) _values[name] = value;
         }
 
         public int GetInt(string name)
@@ -281,6 +332,12 @@ namespace UnityEngine
         public void SetVector(string name, Vector4 value)
         {
             _values[name] = value;
+        }
+
+        public void SetVector(int nameID, Vector4 value)
+        {
+            string name;
+            if (Shader.TryGetPropertyName(nameID, out name)) _values[name] = value;
         }
 
         public Matrix4x4 GetMatrix(string name)
@@ -355,6 +412,27 @@ namespace UnityEngine
         public bool IsKeywordEnabled(string keyword)
         {
             return _keywords.Contains(keyword);
+        }
+
+        /// <summary>
+        /// Non-null snapshot of the enabled keywords (sorted for stable output). The setter replaces the set;
+        /// EnableKeyword/DisableKeyword/IsKeywordEnabled all read and write the same set.
+        /// </summary>
+        public string[] shaderKeywords
+        {
+            get
+            {
+                var keywords = new List<string>(_keywords);
+                keywords.Sort(StringComparer.Ordinal);
+                return keywords.ToArray();
+            }
+            set
+            {
+                _keywords.Clear();
+                if (value == null) return;
+                foreach (string keyword in value)
+                    if (keyword != null) _keywords.Add(keyword);
+            }
         }
 
         private Color GetColorOr(string name, Color fallback)

@@ -368,64 +368,54 @@ namespace @UnityEngine
             }
         }
         private static int __apiStubSite43;
-        public static global::@UnityEngine.@NetworkReachability @internetReachability
-        {
-            [global::UnityEngine.ApiStub]
-            get
-            {
-                global::UnityEngine.StubHits.Record("UnityEngine.Application.internetReachability", ref __apiStubSite43);
-                return default;
-            }
-        }
-        private static int __apiStubSite44;
         [global::UnityEngine.ApiStub]
         public static bool @HasProLicense()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Application.HasProLicense", ref __apiStubSite44);
+            global::UnityEngine.StubHits.Record("UnityEngine.Application.HasProLicense", ref __apiStubSite43);
+            return default;
+        }
+        private static int __apiStubSite44;
+        [global::UnityEngine.ApiStub]
+        public static bool @HasUserAuthorization(global::@UnityEngine.@UserAuthorization @mode)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Application.HasUserAuthorization", ref __apiStubSite44);
             return default;
         }
         private static int __apiStubSite45;
         [global::UnityEngine.ApiStub]
-        public static bool @HasUserAuthorization(global::@UnityEngine.@UserAuthorization @mode)
+        public static void @CancelQuit()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Application.HasUserAuthorization", ref __apiStubSite45);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.Application.CancelQuit", ref __apiStubSite45);
         }
         private static int __apiStubSite46;
         [global::UnityEngine.ApiStub]
-        public static void @CancelQuit()
+        public static void @CaptureScreenshot(string @filename)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Application.CancelQuit", ref __apiStubSite46);
+            global::UnityEngine.StubHits.Record("UnityEngine.Application.CaptureScreenshot", ref __apiStubSite46);
         }
         private static int __apiStubSite47;
         [global::UnityEngine.ApiStub]
-        public static void @CaptureScreenshot(string @filename)
+        public static void @CaptureScreenshot(string @filename, int @superSize)
         {
             global::UnityEngine.StubHits.Record("UnityEngine.Application.CaptureScreenshot", ref __apiStubSite47);
         }
         private static int __apiStubSite48;
         [global::UnityEngine.ApiStub]
-        public static void @CaptureScreenshot(string @filename, int @superSize)
+        public static void @DontDestroyOnLoad(global::@UnityEngine.@Object @mono)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Application.CaptureScreenshot", ref __apiStubSite48);
+            global::UnityEngine.StubHits.Record("UnityEngine.Application.DontDestroyOnLoad", ref __apiStubSite48);
         }
         private static int __apiStubSite49;
         [global::UnityEngine.ApiStub]
-        public static void @DontDestroyOnLoad(global::@UnityEngine.@Object @mono)
+        public static void @PreloadAndGarbageCollect()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Application.DontDestroyOnLoad", ref __apiStubSite49);
+            global::UnityEngine.StubHits.Record("UnityEngine.Application.PreloadAndGarbageCollect", ref __apiStubSite49);
         }
         private static int __apiStubSite50;
         [global::UnityEngine.ApiStub]
-        public static void @PreloadAndGarbageCollect()
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Application.PreloadAndGarbageCollect", ref __apiStubSite50);
-        }
-        private static int __apiStubSite51;
-        [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@AsynchronousOperation @LoadLevelAdditiveAsynchronous(string @levelName, int @priority, int @lateActivateFrames)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Application.LoadLevelAdditiveAsynchronous", ref __apiStubSite51);
+            global::UnityEngine.StubHits.Record("UnityEngine.Application.LoadLevelAdditiveAsynchronous", ref __apiStubSite50);
             return default;
         }
     }
@@ -433,76 +423,76 @@ namespace @UnityEngine
     public sealed partial class @AssetBundle : global::@UnityEngine.@Object
     {
         internal @AssetBundle() { }
-        private static int __apiStubSite52;
+        private static int __apiStubSite51;
         public global::@UnityEngine.@Object @mainAsset
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.mainAsset", ref __apiStubSite52);
+                global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.mainAsset", ref __apiStubSite51);
                 return default;
             }
         }
-        private static int __apiStubSite53;
+        private static int __apiStubSite52;
         [global::UnityEngine.ApiStub]
         public bool @Contains(string @name)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.Contains", ref __apiStubSite53);
+            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.Contains", ref __apiStubSite52);
             return default;
         }
-        private static int __apiStubSite54;
+        private static int __apiStubSite53;
         [global::UnityEngine.ApiStub]
         public void @Unload(bool @unloadAllLoadedObjects)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.Unload", ref __apiStubSite54);
+            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.Unload", ref __apiStubSite53);
         }
-        private static int __apiStubSite55;
+        private static int __apiStubSite54;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@AssetBundleRequest @LoadAsync(string @name, global::@System.@Type @type)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.LoadAsync", ref __apiStubSite55);
+            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.LoadAsync", ref __apiStubSite54);
+            return default;
+        }
+        private static int __apiStubSite55;
+        [global::UnityEngine.ApiStub]
+        public global::@UnityEngine.@AssetBundleRequest @LoadAsynchronous(string @name, global::@System.@Type @type, int @priority)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.LoadAsynchronous", ref __apiStubSite55);
             return default;
         }
         private static int __apiStubSite56;
         [global::UnityEngine.ApiStub]
-        public global::@UnityEngine.@AssetBundleRequest @LoadAsynchronous(string @name, global::@System.@Type @type, int @priority)
+        public global::@UnityEngine.@Object @Load(string @name)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.LoadAsynchronous", ref __apiStubSite56);
+            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.Load", ref __apiStubSite56);
             return default;
         }
         private static int __apiStubSite57;
         [global::UnityEngine.ApiStub]
-        public global::@UnityEngine.@Object @Load(string @name)
+        public global::@UnityEngine.@Object @Load(string @name, global::@System.@Type @type)
         {
             global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.Load", ref __apiStubSite57);
             return default;
         }
         private static int __apiStubSite58;
         [global::UnityEngine.ApiStub]
-        public global::@UnityEngine.@Object @Load(string @name, global::@System.@Type @type)
+        public global::@UnityEngine.@Object[] @LoadAll()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.Load", ref __apiStubSite58);
+            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.LoadAll", ref __apiStubSite58);
             return default;
         }
         private static int __apiStubSite59;
         [global::UnityEngine.ApiStub]
-        public global::@UnityEngine.@Object[] @LoadAll()
+        public global::@UnityEngine.@Object[] @LoadAll(global::@System.@Type @type)
         {
             global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.LoadAll", ref __apiStubSite59);
             return default;
         }
         private static int __apiStubSite60;
         [global::UnityEngine.ApiStub]
-        public global::@UnityEngine.@Object[] @LoadAll(global::@System.@Type @type)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.LoadAll", ref __apiStubSite60);
-            return default;
-        }
-        private static int __apiStubSite61;
-        [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@AssetBundleCreateRequest @CreateFromMemory(byte[] @binary)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.CreateFromMemory", ref __apiStubSite61);
+            global::UnityEngine.StubHits.Record("UnityEngine.AssetBundle.CreateFromMemory", ref __apiStubSite60);
             return default;
         }
     }
@@ -510,13 +500,13 @@ namespace @UnityEngine
     public sealed partial class @AssetBundleCreateRequest : global::@UnityEngine.@AsyncOperation
     {
         internal @AssetBundleCreateRequest() { }
-        private static int __apiStubSite62;
+        private static int __apiStubSite61;
         public global::@UnityEngine.@AssetBundle @assetBundle
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AssetBundleCreateRequest.assetBundle", ref __apiStubSite62);
+                global::UnityEngine.StubHits.Record("UnityEngine.AssetBundleCreateRequest.assetBundle", ref __apiStubSite61);
                 return default;
             }
         }
@@ -525,13 +515,13 @@ namespace @UnityEngine
     public sealed partial class @AssetBundleRequest : global::@UnityEngine.@AsyncOperation
     {
         internal @AssetBundleRequest() { }
-        private static int __apiStubSite63;
+        private static int __apiStubSite62;
         public global::@UnityEngine.@Object @asset
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AssetBundleRequest.asset", ref __apiStubSite63);
+                global::UnityEngine.StubHits.Record("UnityEngine.AssetBundleRequest.asset", ref __apiStubSite62);
                 return default;
             }
         }
@@ -540,13 +530,13 @@ namespace @UnityEngine
     public partial class @AsynchronousOperation : global::@UnityEngine.@YieldInstruction
     {
         internal @AsynchronousOperation() { }
-        private static int __apiStubSite64;
+        private static int __apiStubSite63;
         public bool @isDone
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AsynchronousOperation.isDone", ref __apiStubSite64);
+                global::UnityEngine.StubHits.Record("UnityEngine.AsynchronousOperation.isDone", ref __apiStubSite63);
                 return default;
             }
         }
@@ -558,31 +548,31 @@ namespace @UnityEngine
     }
     public partial class @AudioClip
     {
-        private static int __apiStubSite65;
+        private static int __apiStubSite64;
         public bool @preloadAudioData
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioClip.preloadAudioData", ref __apiStubSite65);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioClip.preloadAudioData", ref __apiStubSite64);
                 return default;
             }
         }
-        private static int __apiStubSite66;
+        private static int __apiStubSite65;
         public global::@UnityEngine.@AudioClipLoadType @loadType
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioClip.loadType", ref __apiStubSite66);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioClip.loadType", ref __apiStubSite65);
                 return default;
             }
         }
-        private static int __apiStubSite67;
+        private static int __apiStubSite66;
         [global::UnityEngine.ApiStub]
         public bool @UnloadAudioData()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.AudioClip.UnloadAudioData", ref __apiStubSite67);
+            global::UnityEngine.StubHits.Record("UnityEngine.AudioClip.UnloadAudioData", ref __apiStubSite66);
             return default;
         }
     }
@@ -602,40 +592,40 @@ namespace @UnityEngine
     public sealed partial class @AudioEchoFilter : global::@UnityEngine.@Behaviour
     {
         internal @AudioEchoFilter() { }
-        private static int __apiStubSite68;
+        private static int __apiStubSite67;
         public float @decayRatio
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioEchoFilter.decayRatio", ref __apiStubSite68);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioEchoFilter.decayRatio", ref __apiStubSite67);
             }
         }
-        private static int __apiStubSite69;
+        private static int __apiStubSite68;
         public float @delay
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioEchoFilter.delay", ref __apiStubSite69);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioEchoFilter.delay", ref __apiStubSite68);
             }
         }
-        private static int __apiStubSite70;
+        private static int __apiStubSite69;
         public float @dryMix
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioEchoFilter.dryMix", ref __apiStubSite70);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioEchoFilter.dryMix", ref __apiStubSite69);
             }
         }
-        private static int __apiStubSite71;
+        private static int __apiStubSite70;
         public float @wetMix
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioEchoFilter.wetMix", ref __apiStubSite71);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioEchoFilter.wetMix", ref __apiStubSite70);
             }
         }
     }
@@ -646,13 +636,13 @@ namespace @UnityEngine
     }
     public partial class @AudioListener
     {
-        private static int __apiStubSite72;
+        private static int __apiStubSite71;
         public global::@UnityEngine.@AudioVelocityUpdateMode @velocityUpdateMode
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioListener.velocityUpdateMode", ref __apiStubSite72);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioListener.velocityUpdateMode", ref __apiStubSite71);
             }
         }
     }
@@ -660,36 +650,36 @@ namespace @UnityEngine
     public sealed partial class @AudioLowPassFilter : global::@UnityEngine.@Behaviour
     {
         internal @AudioLowPassFilter() { }
+        private static int __apiStubSite72;
         private static int __apiStubSite73;
-        private static int __apiStubSite74;
         public float @cutoffFrequency
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioLowPassFilter.cutoffFrequency", ref __apiStubSite73);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioLowPassFilter.cutoffFrequency", ref __apiStubSite72);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioLowPassFilter.cutoffFrequency", ref __apiStubSite74);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioLowPassFilter.cutoffFrequency", ref __apiStubSite73);
             }
         }
+        private static int __apiStubSite74;
         private static int __apiStubSite75;
-        private static int __apiStubSite76;
         public float @lowpassResonaceQ
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioLowPassFilter.lowpassResonaceQ", ref __apiStubSite75);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioLowPassFilter.lowpassResonaceQ", ref __apiStubSite74);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioLowPassFilter.lowpassResonaceQ", ref __apiStubSite76);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioLowPassFilter.lowpassResonaceQ", ref __apiStubSite75);
             }
         }
     }
@@ -697,130 +687,130 @@ namespace @UnityEngine
     public sealed partial class @AudioReverbFilter : global::@UnityEngine.@Behaviour
     {
         internal @AudioReverbFilter() { }
-        private static int __apiStubSite77;
+        private static int __apiStubSite76;
         public float @decayHFRatio
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.decayHFRatio", ref __apiStubSite77);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.decayHFRatio", ref __apiStubSite76);
             }
         }
-        private static int __apiStubSite78;
+        private static int __apiStubSite77;
         public float @decayTime
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.decayTime", ref __apiStubSite78);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.decayTime", ref __apiStubSite77);
             }
         }
-        private static int __apiStubSite79;
+        private static int __apiStubSite78;
         public float @density
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.density", ref __apiStubSite79);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.density", ref __apiStubSite78);
             }
         }
-        private static int __apiStubSite80;
+        private static int __apiStubSite79;
         public float @diffusion
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.diffusion", ref __apiStubSite80);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.diffusion", ref __apiStubSite79);
             }
         }
-        private static int __apiStubSite81;
+        private static int __apiStubSite80;
         public float @dryLevel
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.dryLevel", ref __apiStubSite81);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.dryLevel", ref __apiStubSite80);
             }
         }
-        private static int __apiStubSite82;
+        private static int __apiStubSite81;
         public float @hfReference
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.hfReference", ref __apiStubSite82);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.hfReference", ref __apiStubSite81);
             }
         }
-        private static int __apiStubSite83;
+        private static int __apiStubSite82;
         public float @lFReference
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.lFReference", ref __apiStubSite83);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.lFReference", ref __apiStubSite82);
             }
         }
-        private static int __apiStubSite84;
+        private static int __apiStubSite83;
         public float @reflectionsDelay
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.reflectionsDelay", ref __apiStubSite84);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.reflectionsDelay", ref __apiStubSite83);
             }
         }
-        private static int __apiStubSite85;
+        private static int __apiStubSite84;
         public float @reflectionsLevel
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.reflectionsLevel", ref __apiStubSite85);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.reflectionsLevel", ref __apiStubSite84);
             }
         }
-        private static int __apiStubSite86;
+        private static int __apiStubSite85;
         public float @reverbDelay
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.reverbDelay", ref __apiStubSite86);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.reverbDelay", ref __apiStubSite85);
             }
         }
-        private static int __apiStubSite87;
+        private static int __apiStubSite86;
         public float @reverbLevel
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.reverbLevel", ref __apiStubSite87);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.reverbLevel", ref __apiStubSite86);
             }
         }
-        private static int __apiStubSite88;
+        private static int __apiStubSite87;
         public float @roomHF
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.roomHF", ref __apiStubSite88);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.roomHF", ref __apiStubSite87);
             }
         }
-        private static int __apiStubSite89;
+        private static int __apiStubSite88;
         public float @roomLF
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.roomLF", ref __apiStubSite89);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.roomLF", ref __apiStubSite88);
             }
         }
-        private static int __apiStubSite90;
+        private static int __apiStubSite89;
         public float @room
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.room", ref __apiStubSite90);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioReverbFilter.room", ref __apiStubSite89);
             }
         }
     }
@@ -831,220 +821,220 @@ namespace @UnityEngine
     }
     public partial class @AudioSource
     {
+        private static int __apiStubSite90;
         private static int __apiStubSite91;
-        private static int __apiStubSite92;
         public bool @ignoreListenerPause
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.ignoreListenerPause", ref __apiStubSite91);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.ignoreListenerPause", ref __apiStubSite90);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.ignoreListenerPause", ref __apiStubSite92);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.ignoreListenerPause", ref __apiStubSite91);
             }
         }
+        private static int __apiStubSite92;
         private static int __apiStubSite93;
-        private static int __apiStubSite94;
         public bool @ignoreListenerVolume
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.ignoreListenerVolume", ref __apiStubSite93);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.ignoreListenerVolume", ref __apiStubSite92);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.ignoreListenerVolume", ref __apiStubSite94);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.ignoreListenerVolume", ref __apiStubSite93);
             }
         }
+        private static int __apiStubSite94;
         private static int __apiStubSite95;
-        private static int __apiStubSite96;
         public int @timeSamples
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.timeSamples", ref __apiStubSite95);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.timeSamples", ref __apiStubSite94);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.timeSamples", ref __apiStubSite96);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.timeSamples", ref __apiStubSite95);
             }
         }
+        private static int __apiStubSite96;
         private static int __apiStubSite97;
-        private static int __apiStubSite98;
         public float @dopplerLevel
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.dopplerLevel", ref __apiStubSite97);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.dopplerLevel", ref __apiStubSite96);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.dopplerLevel", ref __apiStubSite98);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.dopplerLevel", ref __apiStubSite97);
             }
         }
+        private static int __apiStubSite98;
         private static int __apiStubSite99;
-        private static int __apiStubSite100;
         public float @panLevel
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.panLevel", ref __apiStubSite99);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.panLevel", ref __apiStubSite98);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.panLevel", ref __apiStubSite100);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.panLevel", ref __apiStubSite99);
             }
         }
+        private static int __apiStubSite100;
         private static int __apiStubSite101;
-        private static int __apiStubSite102;
         public float @pan
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.pan", ref __apiStubSite101);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.pan", ref __apiStubSite100);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.pan", ref __apiStubSite102);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.pan", ref __apiStubSite101);
             }
         }
+        private static int __apiStubSite102;
         private static int __apiStubSite103;
-        private static int __apiStubSite104;
         public float @spread
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.spread", ref __apiStubSite103);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.spread", ref __apiStubSite102);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.spread", ref __apiStubSite104);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.spread", ref __apiStubSite103);
             }
         }
-        private static int __apiStubSite105;
+        private static int __apiStubSite104;
         public bool @bypassListenerEffects
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.bypassListenerEffects", ref __apiStubSite105);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.bypassListenerEffects", ref __apiStubSite104);
             }
         }
-        private static int __apiStubSite106;
+        private static int __apiStubSite105;
         public bool @bypassReverbZones
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.bypassReverbZones", ref __apiStubSite106);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.bypassReverbZones", ref __apiStubSite105);
             }
         }
-        private static int __apiStubSite107;
+        private static int __apiStubSite106;
         public float @maxVolume
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.maxVolume", ref __apiStubSite107);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.maxVolume", ref __apiStubSite106);
             }
         }
-        private static int __apiStubSite108;
+        private static int __apiStubSite107;
         public float @minVolume
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.minVolume", ref __apiStubSite108);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.minVolume", ref __apiStubSite107);
             }
         }
-        private static int __apiStubSite109;
+        private static int __apiStubSite108;
         public global::@UnityEngine.@Audio.@AudioMixerGroup @outputAudioMixerGroup
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.outputAudioMixerGroup", ref __apiStubSite109);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.outputAudioMixerGroup", ref __apiStubSite108);
             }
         }
-        private static int __apiStubSite110;
+        private static int __apiStubSite109;
         public float @rolloffFactor
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.rolloffFactor", ref __apiStubSite110);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.rolloffFactor", ref __apiStubSite109);
             }
         }
-        private static int __apiStubSite111;
+        private static int __apiStubSite110;
         public float @spatialBlend
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.spatialBlend", ref __apiStubSite111);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.spatialBlend", ref __apiStubSite110);
             }
         }
+        private static int __apiStubSite111;
         private static int __apiStubSite112;
-        private static int __apiStubSite113;
         public global::@UnityEngine.@AudioVelocityUpdateMode @velocityUpdateMode
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.velocityUpdateMode", ref __apiStubSite112);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.velocityUpdateMode", ref __apiStubSite111);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.velocityUpdateMode", ref __apiStubSite113);
+                global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.velocityUpdateMode", ref __apiStubSite112);
             }
         }
-        private static int __apiStubSite114;
+        private static int __apiStubSite113;
         [global::UnityEngine.ApiStub]
         public void @GetOutputData(float[] @samples, int @channel)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.GetOutputData", ref __apiStubSite114);
+            global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.GetOutputData", ref __apiStubSite113);
         }
-        private static int __apiStubSite115;
+        private static int __apiStubSite114;
         [global::UnityEngine.ApiStub]
         public void @GetSpectrumData(float[] @samples, int @channel, global::@UnityEngine.@FFTWindow @window)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.GetSpectrumData", ref __apiStubSite115);
+            global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.GetSpectrumData", ref __apiStubSite114);
         }
-        private static int __apiStubSite116;
+        private static int __apiStubSite115;
         [global::UnityEngine.ApiStub]
         public void @SetScheduledEndTime(double @time)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.SetScheduledEndTime", ref __apiStubSite116);
+            global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.SetScheduledEndTime", ref __apiStubSite115);
         }
-        private static int __apiStubSite117;
+        private static int __apiStubSite116;
         [global::UnityEngine.ApiStub]
         public void @SetScheduledStartTime(double @time)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.SetScheduledStartTime", ref __apiStubSite117);
+            global::UnityEngine.StubHits.Record("UnityEngine.AudioSource.SetScheduledStartTime", ref __apiStubSite116);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -1063,51 +1053,51 @@ namespace @UnityEngine
     public sealed partial class @BitStream
     {
         internal @BitStream() { }
-        private static int __apiStubSite118;
+        private static int __apiStubSite117;
         public bool @isWriting
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.BitStream.isWriting", ref __apiStubSite118);
+                global::UnityEngine.StubHits.Record("UnityEngine.BitStream.isWriting", ref __apiStubSite117);
                 return default;
             }
         }
-        private static int __apiStubSite119;
+        private static int __apiStubSite118;
         [global::UnityEngine.ApiStub]
         public void @Serialize(ref bool @value)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.BitStream.Serialize", ref __apiStubSite118);
+        }
+        private static int __apiStubSite119;
+        [global::UnityEngine.ApiStub]
+        public void @Serialize(ref char @value)
         {
             global::UnityEngine.StubHits.Record("UnityEngine.BitStream.Serialize", ref __apiStubSite119);
         }
         private static int __apiStubSite120;
         [global::UnityEngine.ApiStub]
-        public void @Serialize(ref char @value)
+        public void @Serialize(ref int @value)
         {
             global::UnityEngine.StubHits.Record("UnityEngine.BitStream.Serialize", ref __apiStubSite120);
         }
         private static int __apiStubSite121;
         [global::UnityEngine.ApiStub]
-        public void @Serialize(ref int @value)
+        public void @Serialize(ref float @value)
         {
             global::UnityEngine.StubHits.Record("UnityEngine.BitStream.Serialize", ref __apiStubSite121);
         }
         private static int __apiStubSite122;
         [global::UnityEngine.ApiStub]
-        public void @Serialize(ref float @value)
+        public void @Serialize(ref global::@UnityEngine.@Quaternion @value)
         {
             global::UnityEngine.StubHits.Record("UnityEngine.BitStream.Serialize", ref __apiStubSite122);
         }
         private static int __apiStubSite123;
         [global::UnityEngine.ApiStub]
-        public void @Serialize(ref global::@UnityEngine.@Quaternion @value)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.BitStream.Serialize", ref __apiStubSite123);
-        }
-        private static int __apiStubSite124;
-        [global::UnityEngine.ApiStub]
         public void @Serialize(ref global::@UnityEngine.@Vector3 @value)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.BitStream.Serialize", ref __apiStubSite124);
+            global::UnityEngine.StubHits.Record("UnityEngine.BitStream.Serialize", ref __apiStubSite123);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -1119,20 +1109,20 @@ namespace @UnityEngine
     }
     public partial class @BoxCollider
     {
+        private static int __apiStubSite124;
         private static int __apiStubSite125;
-        private static int __apiStubSite126;
         public global::@UnityEngine.@Vector3 @extents
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.BoxCollider.extents", ref __apiStubSite125);
+                global::UnityEngine.StubHits.Record("UnityEngine.BoxCollider.extents", ref __apiStubSite124);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.BoxCollider.extents", ref __apiStubSite126);
+                global::UnityEngine.StubHits.Record("UnityEngine.BoxCollider.extents", ref __apiStubSite125);
             }
         }
     }
@@ -1140,237 +1130,227 @@ namespace @UnityEngine
     public sealed partial class @Caching
     {
         internal @Caching() { }
-        private static int __apiStubSite127;
+        private static int __apiStubSite126;
         public static bool @ready
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Caching.ready", ref __apiStubSite127);
+                global::UnityEngine.StubHits.Record("UnityEngine.Caching.ready", ref __apiStubSite126);
                 return default;
             }
         }
-        private static int __apiStubSite128;
+        private static int __apiStubSite127;
         [global::UnityEngine.ApiStub]
         public static bool @Authorize(string @name, string @domain, long @size, int @expiration, string @signature)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Caching.Authorize", ref __apiStubSite128);
+            global::UnityEngine.StubHits.Record("UnityEngine.Caching.Authorize", ref __apiStubSite127);
             return default;
         }
-        private static int __apiStubSite129;
+        private static int __apiStubSite128;
         [global::UnityEngine.ApiStub]
         public static bool @Authorize(string @name, string @domain, long @size, string @signature)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Caching.Authorize", ref __apiStubSite129);
+            global::UnityEngine.StubHits.Record("UnityEngine.Caching.Authorize", ref __apiStubSite128);
             return default;
         }
     }
     public partial class @Camera
     {
+        private static int __apiStubSite129;
         private static int __apiStubSite130;
-        private static int __apiStubSite131;
         public bool @clearStencilAfterLightingPass
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.clearStencilAfterLightingPass", ref __apiStubSite130);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.clearStencilAfterLightingPass", ref __apiStubSite129);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.clearStencilAfterLightingPass", ref __apiStubSite131);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.clearStencilAfterLightingPass", ref __apiStubSite130);
             }
         }
+        private static int __apiStubSite131;
         private static int __apiStubSite132;
-        private static int __apiStubSite133;
         public bool @hdr
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.hdr", ref __apiStubSite132);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.hdr", ref __apiStubSite131);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.hdr", ref __apiStubSite133);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.hdr", ref __apiStubSite132);
             }
         }
+        private static int __apiStubSite133;
         private static int __apiStubSite134;
-        private static int __apiStubSite135;
         public bool @layerCullSpherical
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.layerCullSpherical", ref __apiStubSite134);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.layerCullSpherical", ref __apiStubSite133);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.layerCullSpherical", ref __apiStubSite135);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.layerCullSpherical", ref __apiStubSite134);
             }
         }
+        private static int __apiStubSite135;
         private static int __apiStubSite136;
-        private static int __apiStubSite137;
         public float @fov
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.fov", ref __apiStubSite136);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.fov", ref __apiStubSite135);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.fov", ref __apiStubSite137);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.fov", ref __apiStubSite136);
             }
         }
-        private static int __apiStubSite138;
+        private static int __apiStubSite137;
         public float @near
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.near", ref __apiStubSite138);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.near", ref __apiStubSite137);
                 return default;
             }
         }
+        private static int __apiStubSite138;
         private static int __apiStubSite139;
-        private static int __apiStubSite140;
         public float[] @layerCullDistances
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.layerCullDistances", ref __apiStubSite139);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.layerCullDistances", ref __apiStubSite138);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.layerCullDistances", ref __apiStubSite140);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.layerCullDistances", ref __apiStubSite139);
             }
         }
-        private static int __apiStubSite141;
+        private static int __apiStubSite140;
         public global::@UnityEngine.@Matrix4x4 @cameraToWorldMatrix
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.cameraToWorldMatrix", ref __apiStubSite141);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.cameraToWorldMatrix", ref __apiStubSite140);
                 return default;
             }
         }
-        private static int __apiStubSite142;
+        private static int __apiStubSite141;
         public global::@UnityEngine.@RenderingPath @actualRenderingPath
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.actualRenderingPath", ref __apiStubSite142);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.actualRenderingPath", ref __apiStubSite141);
                 return default;
             }
         }
-        private static int __apiStubSite143;
+        private static int __apiStubSite142;
         public global::@UnityEngine.@Vector3 @velocity
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.velocity", ref __apiStubSite143);
+                global::UnityEngine.StubHits.Record("UnityEngine.Camera.velocity", ref __apiStubSite142);
                 return default;
             }
         }
-        private static int __apiStubSite144;
-        public static global::@UnityEngine.@Camera @mainCamera
+        private static int __apiStubSite143;
+        [global::UnityEngine.ApiStub]
+        public bool @RenderToCubemap(global::@UnityEngine.@Cubemap @cubemap)
         {
-            [global::UnityEngine.ApiStub]
-            get
-            {
-                global::UnityEngine.StubHits.Record("UnityEngine.Camera.mainCamera", ref __apiStubSite144);
-                return default;
-            }
+            global::UnityEngine.StubHits.Record("UnityEngine.Camera.RenderToCubemap", ref __apiStubSite143);
+            return default;
+        }
+        private static int __apiStubSite144;
+        [global::UnityEngine.ApiStub]
+        public bool @RenderToCubemap(global::@UnityEngine.@RenderTexture @cubemap)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Camera.RenderToCubemap", ref __apiStubSite144);
+            return default;
         }
         private static int __apiStubSite145;
         [global::UnityEngine.ApiStub]
-        public bool @RenderToCubemap(global::@UnityEngine.@Cubemap @cubemap)
+        public bool @RenderToCubemap(global::@UnityEngine.@RenderTexture @cubemap, int @faceMask)
         {
             global::UnityEngine.StubHits.Record("UnityEngine.Camera.RenderToCubemap", ref __apiStubSite145);
             return default;
         }
         private static int __apiStubSite146;
         [global::UnityEngine.ApiStub]
-        public bool @RenderToCubemap(global::@UnityEngine.@RenderTexture @cubemap)
+        public void @CopyFrom(global::@UnityEngine.@Camera @other)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Camera.RenderToCubemap", ref __apiStubSite146);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.Camera.CopyFrom", ref __apiStubSite146);
         }
         private static int __apiStubSite147;
         [global::UnityEngine.ApiStub]
-        public bool @RenderToCubemap(global::@UnityEngine.@RenderTexture @cubemap, int @faceMask)
+        public void @RenderDontRestore()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Camera.RenderToCubemap", ref __apiStubSite147);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.Camera.RenderDontRestore", ref __apiStubSite147);
         }
         private static int __apiStubSite148;
         [global::UnityEngine.ApiStub]
-        public void @CopyFrom(global::@UnityEngine.@Camera @other)
+        public void @ResetReplacementShader()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Camera.CopyFrom", ref __apiStubSite148);
+            global::UnityEngine.StubHits.Record("UnityEngine.Camera.ResetReplacementShader", ref __apiStubSite148);
         }
         private static int __apiStubSite149;
         [global::UnityEngine.ApiStub]
-        public void @RenderDontRestore()
+        public void @SetReplacementShader(global::@UnityEngine.@Shader @shader, string @replacementTag)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Camera.RenderDontRestore", ref __apiStubSite149);
+            global::UnityEngine.StubHits.Record("UnityEngine.Camera.SetReplacementShader", ref __apiStubSite149);
         }
         private static int __apiStubSite150;
         [global::UnityEngine.ApiStub]
-        public void @ResetReplacementShader()
+        public void @SetTargetBuffers(global::@UnityEngine.@RenderBuffer @colorBuffer, global::@UnityEngine.@RenderBuffer @depthBuffer)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Camera.ResetReplacementShader", ref __apiStubSite150);
+            global::UnityEngine.StubHits.Record("UnityEngine.Camera.SetTargetBuffers", ref __apiStubSite150);
         }
         private static int __apiStubSite151;
         [global::UnityEngine.ApiStub]
-        public void @SetReplacementShader(global::@UnityEngine.@Shader @shader, string @replacementTag)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Camera.SetReplacementShader", ref __apiStubSite151);
-        }
-        private static int __apiStubSite152;
-        [global::UnityEngine.ApiStub]
-        public void @SetTargetBuffers(global::@UnityEngine.@RenderBuffer @colorBuffer, global::@UnityEngine.@RenderBuffer @depthBuffer)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Camera.SetTargetBuffers", ref __apiStubSite152);
-        }
-        private static int __apiStubSite153;
-        [global::UnityEngine.ApiStub]
         public static void @SetupCurrent(global::@UnityEngine.@Camera @cur)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Camera.SetupCurrent", ref __apiStubSite153);
+            global::UnityEngine.StubHits.Record("UnityEngine.Camera.SetupCurrent", ref __apiStubSite151);
         }
     }
     public partial class @Canvas
     {
-        private static int __apiStubSite154;
-        private static int __apiStubSite155;
+        private static int __apiStubSite152;
+        private static int __apiStubSite153;
         public global::@UnityEngine.@Camera @worldCamera
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Canvas.worldCamera", ref __apiStubSite154);
+                global::UnityEngine.StubHits.Record("UnityEngine.Canvas.worldCamera", ref __apiStubSite152);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Canvas.worldCamera", ref __apiStubSite155);
+                global::UnityEngine.StubHits.Record("UnityEngine.Canvas.worldCamera", ref __apiStubSite153);
             }
         }
     }
@@ -1378,38 +1358,38 @@ namespace @UnityEngine
     public sealed partial class @CanvasGroup : global::@UnityEngine.@Component
     {
         internal @CanvasGroup() { }
-        private static int __apiStubSite156;
-        private static int __apiStubSite157;
+        private static int __apiStubSite154;
+        private static int __apiStubSite155;
         public float @alpha
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CanvasGroup.alpha", ref __apiStubSite156);
+                global::UnityEngine.StubHits.Record("UnityEngine.CanvasGroup.alpha", ref __apiStubSite154);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CanvasGroup.alpha", ref __apiStubSite157);
+                global::UnityEngine.StubHits.Record("UnityEngine.CanvasGroup.alpha", ref __apiStubSite155);
             }
         }
-        private static int __apiStubSite158;
+        private static int __apiStubSite156;
         public bool @blocksRaycasts
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CanvasGroup.blocksRaycasts", ref __apiStubSite158);
+                global::UnityEngine.StubHits.Record("UnityEngine.CanvasGroup.blocksRaycasts", ref __apiStubSite156);
             }
         }
-        private static int __apiStubSite159;
+        private static int __apiStubSite157;
         public bool @interactable
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CanvasGroup.interactable", ref __apiStubSite159);
+                global::UnityEngine.StubHits.Record("UnityEngine.CanvasGroup.interactable", ref __apiStubSite157);
             }
         }
     }
@@ -1417,68 +1397,68 @@ namespace @UnityEngine
     public sealed partial class @CharacterJoint : global::@UnityEngine.@Joint
     {
         internal @CharacterJoint() { }
-        private static int __apiStubSite160;
-        private static int __apiStubSite161;
+        private static int __apiStubSite158;
+        private static int __apiStubSite159;
         public global::@UnityEngine.@SoftJointLimit @highTwistLimit
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.highTwistLimit", ref __apiStubSite160);
+                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.highTwistLimit", ref __apiStubSite158);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.highTwistLimit", ref __apiStubSite161);
+                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.highTwistLimit", ref __apiStubSite159);
             }
         }
-        private static int __apiStubSite162;
-        private static int __apiStubSite163;
+        private static int __apiStubSite160;
+        private static int __apiStubSite161;
         public global::@UnityEngine.@SoftJointLimit @lowTwistLimit
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.lowTwistLimit", ref __apiStubSite162);
+                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.lowTwistLimit", ref __apiStubSite160);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.lowTwistLimit", ref __apiStubSite163);
+                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.lowTwistLimit", ref __apiStubSite161);
             }
         }
-        private static int __apiStubSite164;
-        private static int __apiStubSite165;
+        private static int __apiStubSite162;
+        private static int __apiStubSite163;
         public global::@UnityEngine.@SoftJointLimit @swing1Limit
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.swing1Limit", ref __apiStubSite164);
+                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.swing1Limit", ref __apiStubSite162);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.swing1Limit", ref __apiStubSite165);
+                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.swing1Limit", ref __apiStubSite163);
             }
         }
-        private static int __apiStubSite166;
-        private static int __apiStubSite167;
+        private static int __apiStubSite164;
+        private static int __apiStubSite165;
         public global::@UnityEngine.@SoftJointLimit @swing2Limit
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.swing2Limit", ref __apiStubSite166);
+                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.swing2Limit", ref __apiStubSite164);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.swing2Limit", ref __apiStubSite167);
+                global::UnityEngine.StubHits.Record("UnityEngine.CharacterJoint.swing2Limit", ref __apiStubSite165);
             }
         }
     }
@@ -1486,13 +1466,13 @@ namespace @UnityEngine
     public partial class @Cloth : global::@UnityEngine.@Component
     {
         internal @Cloth() { }
-        private static int __apiStubSite168;
+        private static int __apiStubSite166;
         public bool @enabled
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Cloth.enabled", ref __apiStubSite168);
+                global::UnityEngine.StubHits.Record("UnityEngine.Cloth.enabled", ref __apiStubSite166);
             }
         }
     }
@@ -1503,26 +1483,26 @@ namespace @UnityEngine
     }
     public partial class @Collision
     {
-        private static int __apiStubSite169;
+        private static int __apiStubSite167;
         public global::@UnityEngine.@Vector3 @impactForceSum
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Collision.impactForceSum", ref __apiStubSite169);
+                global::UnityEngine.StubHits.Record("UnityEngine.Collision.impactForceSum", ref __apiStubSite167);
                 return default;
             }
         }
     }
     public partial class @Collision2D
     {
-        private static int __apiStubSite170;
+        private static int __apiStubSite168;
         public global::@UnityEngine.@Vector2 @relativeVelocity
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Collision2D.relativeVelocity", ref __apiStubSite170);
+                global::UnityEngine.StubHits.Record("UnityEngine.Collision2D.relativeVelocity", ref __apiStubSite168);
                 return default;
             }
         }
@@ -1543,105 +1523,93 @@ namespace @UnityEngine
     }
     public partial class @Component
     {
-        private static int __apiStubSite171;
-        private static int __apiStubSite172;
+        private static int __apiStubSite169;
+        private static int __apiStubSite170;
         public bool @active
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Component.active", ref __apiStubSite171);
+                global::UnityEngine.StubHits.Record("UnityEngine.Component.active", ref __apiStubSite169);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Component.active", ref __apiStubSite172);
+                global::UnityEngine.StubHits.Record("UnityEngine.Component.active", ref __apiStubSite170);
             }
         }
-        private static int __apiStubSite173;
+        private static int __apiStubSite171;
         public global::@UnityEngine.@ConstantForce @constantForce
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Component.constantForce", ref __apiStubSite173);
+                global::UnityEngine.StubHits.Record("UnityEngine.Component.constantForce", ref __apiStubSite171);
                 return default;
             }
         }
-        private static int __apiStubSite174;
+        private static int __apiStubSite172;
         public global::@UnityEngine.@HingeJoint @hingeJoint
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Component.hingeJoint", ref __apiStubSite174);
+                global::UnityEngine.StubHits.Record("UnityEngine.Component.hingeJoint", ref __apiStubSite172);
                 return default;
             }
         }
-        private static int __apiStubSite175;
+        private static int __apiStubSite173;
         public global::@UnityEngine.@NetworkView @networkView
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Component.networkView", ref __apiStubSite175);
+                global::UnityEngine.StubHits.Record("UnityEngine.Component.networkView", ref __apiStubSite173);
                 return default;
             }
         }
-        private static int __apiStubSite176;
+        private static int __apiStubSite174;
         [global::UnityEngine.ApiStub]
         public M0 @GetComponentInParent<M0>()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Component.GetComponentInParent", ref __apiStubSite176);
+            global::UnityEngine.StubHits.Record("UnityEngine.Component.GetComponentInParent", ref __apiStubSite174);
             return default;
         }
-        private static int __apiStubSite177;
+        private static int __apiStubSite175;
         [global::UnityEngine.ApiStub]
         public M0[] @GetComponentsInParent<M0>()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Component.GetComponentsInParent", ref __apiStubSite177);
+            global::UnityEngine.StubHits.Record("UnityEngine.Component.GetComponentsInParent", ref __apiStubSite175);
             return default;
-        }
-        private static int __apiStubSite178;
-        [global::UnityEngine.ApiStub]
-        public void @BroadcastMessage(string @methodName, object @parameter)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Component.BroadcastMessage", ref __apiStubSite178);
-        }
-        private static int __apiStubSite179;
-        [global::UnityEngine.ApiStub]
-        public void @SendMessageUpwards(string @methodName, object @value)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Component.SendMessageUpwards", ref __apiStubSite179);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @ComputeBuffer
     {
-        private static int __apiStubSite180;
+        private static int __apiStubSite176;
         [global::UnityEngine.ApiStub]
         public @ComputeBuffer(int @count, int @stride, global::@UnityEngine.@ComputeBufferType @type)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ComputeBuffer.ctor", ref __apiStubSite180);
+            global::UnityEngine.StubHits.Record("UnityEngine.ComputeBuffer.ctor", ref __apiStubSite176);
         }
-        private static int __apiStubSite181;
+        private static int __apiStubSite177;
         [global::UnityEngine.ApiStub]
         public void @Release()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ComputeBuffer.Release", ref __apiStubSite181);
+            global::UnityEngine.StubHits.Record("UnityEngine.ComputeBuffer.Release", ref __apiStubSite177);
         }
-        private static int __apiStubSite182;
+        private static int __apiStubSite178;
         [global::UnityEngine.ApiStub]
         public void @SetData(global::@System.@Array @data)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ComputeBuffer.SetData", ref __apiStubSite182);
+            global::UnityEngine.StubHits.Record("UnityEngine.ComputeBuffer.SetData", ref __apiStubSite178);
         }
-        private static int __apiStubSite183;
+        private static int __apiStubSite179;
         [global::UnityEngine.ApiStub]
         public static void @CopyCount(global::@UnityEngine.@ComputeBuffer @src, global::@UnityEngine.@ComputeBuffer @dst, int @dstOffset)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ComputeBuffer.CopyCount", ref __apiStubSite183);
+            global::UnityEngine.StubHits.Record("UnityEngine.ComputeBuffer.CopyCount", ref __apiStubSite179);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -1659,213 +1627,213 @@ namespace @UnityEngine
     public sealed partial class @ConfigurableJoint : global::@UnityEngine.@Joint
     {
         internal @ConfigurableJoint() { }
-        private static int __apiStubSite184;
-        private static int __apiStubSite185;
+        private static int __apiStubSite180;
+        private static int __apiStubSite181;
         public global::@UnityEngine.@JointDrive @angularXDrive
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularXDrive", ref __apiStubSite184);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularXDrive", ref __apiStubSite180);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularXDrive", ref __apiStubSite185);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularXDrive", ref __apiStubSite181);
             }
         }
-        private static int __apiStubSite186;
+        private static int __apiStubSite182;
         public global::@UnityEngine.@ConfigurableJointMotion @angularXMotion
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularXMotion", ref __apiStubSite186);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularXMotion", ref __apiStubSite182);
             }
         }
-        private static int __apiStubSite187;
-        private static int __apiStubSite188;
+        private static int __apiStubSite183;
+        private static int __apiStubSite184;
         public global::@UnityEngine.@SoftJointLimit @angularYLimit
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularYLimit", ref __apiStubSite187);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularYLimit", ref __apiStubSite183);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularYLimit", ref __apiStubSite188);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularYLimit", ref __apiStubSite184);
             }
         }
-        private static int __apiStubSite189;
+        private static int __apiStubSite185;
         public global::@UnityEngine.@ConfigurableJointMotion @angularYMotion
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularYMotion", ref __apiStubSite189);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularYMotion", ref __apiStubSite185);
             }
         }
-        private static int __apiStubSite190;
-        private static int __apiStubSite191;
+        private static int __apiStubSite186;
+        private static int __apiStubSite187;
         public global::@UnityEngine.@JointDrive @angularYZDrive
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularYZDrive", ref __apiStubSite190);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularYZDrive", ref __apiStubSite186);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularYZDrive", ref __apiStubSite191);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularYZDrive", ref __apiStubSite187);
             }
         }
-        private static int __apiStubSite192;
-        private static int __apiStubSite193;
+        private static int __apiStubSite188;
+        private static int __apiStubSite189;
         public global::@UnityEngine.@SoftJointLimit @angularZLimit
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularZLimit", ref __apiStubSite192);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularZLimit", ref __apiStubSite188);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularZLimit", ref __apiStubSite193);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularZLimit", ref __apiStubSite189);
             }
         }
-        private static int __apiStubSite194;
+        private static int __apiStubSite190;
         public global::@UnityEngine.@ConfigurableJointMotion @angularZMotion
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularZMotion", ref __apiStubSite194);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.angularZMotion", ref __apiStubSite190);
             }
         }
-        private static int __apiStubSite195;
+        private static int __apiStubSite191;
         public bool @configuredInWorldSpace
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.configuredInWorldSpace", ref __apiStubSite195);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.configuredInWorldSpace", ref __apiStubSite191);
             }
         }
-        private static int __apiStubSite196;
-        private static int __apiStubSite197;
+        private static int __apiStubSite192;
+        private static int __apiStubSite193;
         public global::@UnityEngine.@SoftJointLimit @highAngularXLimit
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.highAngularXLimit", ref __apiStubSite196);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.highAngularXLimit", ref __apiStubSite192);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.highAngularXLimit", ref __apiStubSite197);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.highAngularXLimit", ref __apiStubSite193);
             }
         }
-        private static int __apiStubSite198;
-        private static int __apiStubSite199;
+        private static int __apiStubSite194;
+        private static int __apiStubSite195;
         public global::@UnityEngine.@SoftJointLimit @linearLimit
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.linearLimit", ref __apiStubSite198);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.linearLimit", ref __apiStubSite194);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.linearLimit", ref __apiStubSite199);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.linearLimit", ref __apiStubSite195);
             }
         }
-        private static int __apiStubSite200;
-        private static int __apiStubSite201;
+        private static int __apiStubSite196;
+        private static int __apiStubSite197;
         public global::@UnityEngine.@SoftJointLimit @lowAngularXLimit
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.lowAngularXLimit", ref __apiStubSite200);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.lowAngularXLimit", ref __apiStubSite196);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.lowAngularXLimit", ref __apiStubSite201);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.lowAngularXLimit", ref __apiStubSite197);
             }
         }
-        private static int __apiStubSite202;
+        private static int __apiStubSite198;
         public global::@UnityEngine.@JointProjectionMode @projectionMode
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.projectionMode", ref __apiStubSite202);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.projectionMode", ref __apiStubSite198);
             }
         }
-        private static int __apiStubSite203;
-        private static int __apiStubSite204;
+        private static int __apiStubSite199;
+        private static int __apiStubSite200;
         public global::@UnityEngine.@JointDrive @slerpDrive
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.slerpDrive", ref __apiStubSite203);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.slerpDrive", ref __apiStubSite199);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.slerpDrive", ref __apiStubSite204);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.slerpDrive", ref __apiStubSite200);
             }
         }
-        private static int __apiStubSite205;
+        private static int __apiStubSite201;
         public global::@UnityEngine.@Quaternion @targetRotation
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.targetRotation", ref __apiStubSite205);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.targetRotation", ref __apiStubSite201);
             }
         }
-        private static int __apiStubSite206;
+        private static int __apiStubSite202;
         public global::@UnityEngine.@ConfigurableJointMotion @xMotion
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.xMotion", ref __apiStubSite206);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.xMotion", ref __apiStubSite202);
             }
         }
-        private static int __apiStubSite207;
+        private static int __apiStubSite203;
         public global::@UnityEngine.@ConfigurableJointMotion @yMotion
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.yMotion", ref __apiStubSite207);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.yMotion", ref __apiStubSite203);
             }
         }
-        private static int __apiStubSite208;
+        private static int __apiStubSite204;
         public global::@UnityEngine.@ConfigurableJointMotion @zMotion
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.zMotion", ref __apiStubSite208);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConfigurableJoint.zMotion", ref __apiStubSite204);
             }
         }
     }
@@ -1895,46 +1863,46 @@ namespace @UnityEngine
     public sealed partial class @ConstantForce : global::@UnityEngine.@Behaviour
     {
         internal @ConstantForce() { }
-        private static int __apiStubSite209;
+        private static int __apiStubSite205;
         public global::@UnityEngine.@Vector3 @force
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ConstantForce.force", ref __apiStubSite209);
+                global::UnityEngine.StubHits.Record("UnityEngine.ConstantForce.force", ref __apiStubSite205);
             }
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @ContextMenu : global::@System.@Attribute
     {
-        private static int __apiStubSite210;
+        private static int __apiStubSite206;
         [global::UnityEngine.ApiStub]
         public @ContextMenu(string @name)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ContextMenu.ctor", ref __apiStubSite210);
+            global::UnityEngine.StubHits.Record("UnityEngine.ContextMenu.ctor", ref __apiStubSite206);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     [global::System.AttributeUsage((global::System.AttributeTargets)256, Inherited = true, AllowMultiple = true)]
     public partial class @ContextMenuItemAttribute : global::@UnityEngine.@PropertyAttribute
     {
-        private static int __apiStubSite211;
+        private static int __apiStubSite207;
         [global::UnityEngine.ApiStub]
         public @ContextMenuItemAttribute(string @name, string @function)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ContextMenuItemAttribute.ctor", ref __apiStubSite211);
+            global::UnityEngine.StubHits.Record("UnityEngine.ContextMenuItemAttribute.ctor", ref __apiStubSite207);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @Cursor
     {
         internal @Cursor() { }
-        private static int __apiStubSite212;
+        private static int __apiStubSite208;
         [global::UnityEngine.ApiStub]
         public static void @SetCursor(global::@UnityEngine.@Texture2D @texture, global::@UnityEngine.@Vector2 @hotspot, global::@UnityEngine.@CursorMode @cursorMode)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Cursor.SetCursor", ref __apiStubSite212);
+            global::UnityEngine.StubHits.Record("UnityEngine.Cursor.SetCursor", ref __apiStubSite208);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -1945,45 +1913,45 @@ namespace @UnityEngine
     }
     public static partial class @Debug
     {
-        private static int __apiStubSite213;
-        private static int __apiStubSite214;
+        private static int __apiStubSite209;
+        private static int __apiStubSite210;
         public static bool @developerConsoleVisible
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Debug.developerConsoleVisible", ref __apiStubSite213);
+                global::UnityEngine.StubHits.Record("UnityEngine.Debug.developerConsoleVisible", ref __apiStubSite209);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Debug.developerConsoleVisible", ref __apiStubSite214);
+                global::UnityEngine.StubHits.Record("UnityEngine.Debug.developerConsoleVisible", ref __apiStubSite210);
             }
         }
-        private static int __apiStubSite215;
+        private static int __apiStubSite211;
         [global::UnityEngine.ApiStub]
         public static void @ClearDeveloperConsole()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Debug.ClearDeveloperConsole", ref __apiStubSite215);
+            global::UnityEngine.StubHits.Record("UnityEngine.Debug.ClearDeveloperConsole", ref __apiStubSite211);
         }
-        private static int __apiStubSite216;
+        private static int __apiStubSite212;
         [global::UnityEngine.ApiStub]
         public static void @DebugBreak()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Debug.DebugBreak", ref __apiStubSite216);
+            global::UnityEngine.StubHits.Record("UnityEngine.Debug.DebugBreak", ref __apiStubSite212);
         }
-        private static int __apiStubSite217;
+        private static int __apiStubSite213;
         [global::UnityEngine.ApiStub]
         public static void @DrawLine(global::@UnityEngine.@Vector3 @start, global::@UnityEngine.@Vector3 @end, global::@UnityEngine.@Color @color, float @duration, bool @depthTest)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Debug.DrawLine", ref __apiStubSite217);
+            global::UnityEngine.StubHits.Record("UnityEngine.Debug.DrawLine", ref __apiStubSite213);
         }
-        private static int __apiStubSite218;
+        private static int __apiStubSite214;
         [global::UnityEngine.ApiStub]
         public static void @DrawRay(global::@UnityEngine.@Vector3 @start, global::@UnityEngine.@Vector3 @dir, global::@UnityEngine.@Color @color, float @duration, bool @depthTest)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Debug.DrawRay", ref __apiStubSite218);
+            global::UnityEngine.StubHits.Record("UnityEngine.Debug.DrawRay", ref __apiStubSite214);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -1992,33 +1960,25 @@ namespace @UnityEngine
         internal @DetailPrototype() { }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
-    public enum @DeviceType : int
-    {
-        @Console = 2,
-        @Desktop = 3,
-        @Handheld = 1,
-        @Unknown = 0,
-    }
-    [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @DistanceJoint2D : global::@UnityEngine.@AnchoredJoint2D
     {
         internal @DistanceJoint2D() { }
-        private static int __apiStubSite219;
+        private static int __apiStubSite215;
         public float @distance
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.DistanceJoint2D.distance", ref __apiStubSite219);
+                global::UnityEngine.StubHits.Record("UnityEngine.DistanceJoint2D.distance", ref __apiStubSite215);
             }
         }
-        private static int __apiStubSite220;
+        private static int __apiStubSite216;
         public bool @maxDistanceOnly
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.DistanceJoint2D.maxDistanceOnly", ref __apiStubSite220);
+                global::UnityEngine.StubHits.Record("UnityEngine.DistanceJoint2D.maxDistanceOnly", ref __apiStubSite216);
             }
         }
     }
@@ -2026,47 +1986,40 @@ namespace @UnityEngine
     public sealed partial class @EdgeCollider2D : global::@UnityEngine.@Collider2D
     {
         internal @EdgeCollider2D() { }
-        private static int __apiStubSite221;
+        private static int __apiStubSite217;
         public global::@UnityEngine.@Vector2[] @points
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.EdgeCollider2D.points", ref __apiStubSite221);
+                global::UnityEngine.StubHits.Record("UnityEngine.EdgeCollider2D.points", ref __apiStubSite217);
             }
         }
     }
     public partial class @Event
     {
-        private static int __apiStubSite222;
+        private static int __apiStubSite218;
         public global::@UnityEngine.@EventType @rawType
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Event.rawType", ref __apiStubSite222);
+                global::UnityEngine.StubHits.Record("UnityEngine.Event.rawType", ref __apiStubSite218);
                 return default;
             }
         }
-        private static int __apiStubSite223;
-        [global::UnityEngine.ApiStub]
-        public virtual bool @Equals(object @obj)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Event.Equals", ref __apiStubSite223);
-            return default;
-        }
-        private static int __apiStubSite224;
+        private static int __apiStubSite219;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@EventType @GetTypeForControl(int @controlID)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Event.GetTypeForControl", ref __apiStubSite224);
+            global::UnityEngine.StubHits.Record("UnityEngine.Event.GetTypeForControl", ref __apiStubSite219);
             return default;
         }
-        private static int __apiStubSite225;
+        private static int __apiStubSite220;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Event @KeyboardEvent(string @key)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Event.KeyboardEvent", ref __apiStubSite225);
+            global::UnityEngine.StubHits.Record("UnityEngine.Event.KeyboardEvent", ref __apiStubSite220);
             return default;
         }
     }
@@ -2092,44 +2045,44 @@ namespace @UnityEngine
     }
     public partial class @Font
     {
-        private static int __apiStubSite226;
+        private static int __apiStubSite221;
         public string[] @fontNames
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Font.fontNames", ref __apiStubSite226);
+                global::UnityEngine.StubHits.Record("UnityEngine.Font.fontNames", ref __apiStubSite221);
                 return default;
             }
         }
-        private static int __apiStubSite227;
+        private static int __apiStubSite222;
         public global::@UnityEngine.@CharacterInfo[] @characterInfo
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Font.characterInfo", ref __apiStubSite227);
+                global::UnityEngine.StubHits.Record("UnityEngine.Font.characterInfo", ref __apiStubSite222);
             }
         }
-        private static int __apiStubSite228;
+        private static int __apiStubSite223;
         [global::UnityEngine.ApiStub]
         public bool @GetCharacterInfo(char @ch, out global::@UnityEngine.@CharacterInfo @info, int @size, global::@UnityEngine.@FontStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Font.GetCharacterInfo", ref __apiStubSite228);
+            global::UnityEngine.StubHits.Record("UnityEngine.Font.GetCharacterInfo", ref __apiStubSite223);
             @info = default;
             return default;
         }
-        private static int __apiStubSite229;
+        private static int __apiStubSite224;
         [global::UnityEngine.ApiStub]
         public void @RequestCharactersInTexture(string @characters, int @size)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Font.RequestCharactersInTexture", ref __apiStubSite229);
+            global::UnityEngine.StubHits.Record("UnityEngine.Font.RequestCharactersInTexture", ref __apiStubSite224);
         }
-        private static int __apiStubSite230;
+        private static int __apiStubSite225;
         [global::UnityEngine.ApiStub]
         public void @RequestCharactersInTexture(string @characters, int @size, global::@UnityEngine.@FontStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Font.RequestCharactersInTexture", ref __apiStubSite230);
+            global::UnityEngine.StubHits.Record("UnityEngine.Font.RequestCharactersInTexture", ref __apiStubSite225);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -2140,291 +2093,291 @@ namespace @UnityEngine
     }
     public static partial class @GL
     {
-        private static int __apiStubSite231;
+        private static int __apiStubSite226;
         public static bool @wireframe
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GL.wireframe", ref __apiStubSite231);
+                global::UnityEngine.StubHits.Record("UnityEngine.GL.wireframe", ref __apiStubSite226);
             }
         }
-        private static int __apiStubSite232;
+        private static int __apiStubSite227;
         [global::UnityEngine.ApiStub]
         public static void @ClearWithSkybox(bool @clearDepth, global::@UnityEngine.@Camera @camera)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.ClearWithSkybox", ref __apiStubSite232);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.ClearWithSkybox", ref __apiStubSite227);
         }
-        private static int __apiStubSite233;
+        private static int __apiStubSite228;
         [global::UnityEngine.ApiStub]
         public static void @Color(global::@UnityEngine.@Color @c)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.Color", ref __apiStubSite233);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.Color", ref __apiStubSite228);
         }
-        private static int __apiStubSite234;
+        private static int __apiStubSite229;
         [global::UnityEngine.ApiStub]
         public static void @InvalidateState()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.InvalidateState", ref __apiStubSite234);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.InvalidateState", ref __apiStubSite229);
         }
-        private static int __apiStubSite235;
+        private static int __apiStubSite230;
         [global::UnityEngine.ApiStub]
         public static void @IssuePluginEvent(int @eventID)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.IssuePluginEvent", ref __apiStubSite235);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.IssuePluginEvent", ref __apiStubSite230);
         }
-        private static int __apiStubSite236;
+        private static int __apiStubSite231;
         [global::UnityEngine.ApiStub]
         public static void @LoadPixelMatrix()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.LoadPixelMatrix", ref __apiStubSite236);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.LoadPixelMatrix", ref __apiStubSite231);
         }
-        private static int __apiStubSite237;
+        private static int __apiStubSite232;
         [global::UnityEngine.ApiStub]
         public static void @LoadPixelMatrix(float @left, float @right, float @bottom, float @top)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.LoadPixelMatrix", ref __apiStubSite237);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.LoadPixelMatrix", ref __apiStubSite232);
         }
-        private static int __apiStubSite238;
+        private static int __apiStubSite233;
         [global::UnityEngine.ApiStub]
         public static void @LoadProjectionMatrix(global::@UnityEngine.@Matrix4x4 @mat)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.LoadProjectionMatrix", ref __apiStubSite238);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.LoadProjectionMatrix", ref __apiStubSite233);
         }
-        private static int __apiStubSite239;
+        private static int __apiStubSite234;
         [global::UnityEngine.ApiStub]
         public static void @MultMatrix(global::@UnityEngine.@Matrix4x4 @mat)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.MultMatrix", ref __apiStubSite239);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.MultMatrix", ref __apiStubSite234);
         }
-        private static int __apiStubSite240;
+        private static int __apiStubSite235;
         [global::UnityEngine.ApiStub]
         public static void @TexCoord3(float @x, float @y, float @z)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.TexCoord3", ref __apiStubSite240);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.TexCoord3", ref __apiStubSite235);
         }
-        private static int __apiStubSite241;
+        private static int __apiStubSite236;
         [global::UnityEngine.ApiStub]
         public static void @TexCoord(global::@UnityEngine.@Vector3 @v)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.TexCoord", ref __apiStubSite241);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.TexCoord", ref __apiStubSite236);
         }
-        private static int __apiStubSite242;
+        private static int __apiStubSite237;
         [global::UnityEngine.ApiStub]
         public static void @Vertex(global::@UnityEngine.@Vector3 @v)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.Vertex", ref __apiStubSite242);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.Vertex", ref __apiStubSite237);
         }
-        private static int __apiStubSite243;
+        private static int __apiStubSite238;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Matrix4x4 @GetGPUProjectionMatrix(global::@UnityEngine.@Matrix4x4 @proj, bool @renderIntoTexture)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GL.GetGPUProjectionMatrix", ref __apiStubSite243);
+            global::UnityEngine.StubHits.Record("UnityEngine.GL.GetGPUProjectionMatrix", ref __apiStubSite238);
             return default;
         }
     }
     public static partial class @GUI
     {
-        private static int __apiStubSite244;
+        private static int __apiStubSite239;
         [global::UnityEngine.ApiStub]
         public static bool @Button(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Texture @image, global::@UnityEngine.@GUIStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Button", ref __apiStubSite244);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Button", ref __apiStubSite239);
+            return default;
+        }
+        private static int __apiStubSite240;
+        [global::UnityEngine.ApiStub]
+        public static bool @ScrollTowards(global::@UnityEngine.@Rect @position, float @maxDelta)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.ScrollTowards", ref __apiStubSite240);
+            return default;
+        }
+        private static int __apiStubSite241;
+        [global::UnityEngine.ApiStub]
+        public static bool @Toggle(global::@UnityEngine.@Rect @position, bool @value, global::@UnityEngine.@GUIContent @content)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Toggle", ref __apiStubSite241);
+            return default;
+        }
+        private static int __apiStubSite242;
+        [global::UnityEngine.ApiStub]
+        public static bool @Toggle(global::@UnityEngine.@Rect @position, bool @value, global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Toggle", ref __apiStubSite242);
+            return default;
+        }
+        private static int __apiStubSite243;
+        [global::UnityEngine.ApiStub]
+        public static bool @Toggle(global::@UnityEngine.@Rect @position, bool @value, global::@UnityEngine.@Texture @image)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Toggle", ref __apiStubSite243);
+            return default;
+        }
+        private static int __apiStubSite244;
+        [global::UnityEngine.ApiStub]
+        public static int @SelectionGrid(global::@UnityEngine.@Rect @position, int @selected, string[] @texts, int @xCount)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.SelectionGrid", ref __apiStubSite244);
             return default;
         }
         private static int __apiStubSite245;
         [global::UnityEngine.ApiStub]
-        public static bool @ScrollTowards(global::@UnityEngine.@Rect @position, float @maxDelta)
+        public static int @SelectionGrid(global::@UnityEngine.@Rect @position, int @selected, string[] @texts, int @xCount, global::@UnityEngine.@GUIStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.ScrollTowards", ref __apiStubSite245);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.SelectionGrid", ref __apiStubSite245);
             return default;
         }
         private static int __apiStubSite246;
         [global::UnityEngine.ApiStub]
-        public static bool @Toggle(global::@UnityEngine.@Rect @position, bool @value, global::@UnityEngine.@GUIContent @content)
+        public static int @SelectionGrid(global::@UnityEngine.@Rect @position, int @selected, global::@UnityEngine.@GUIContent[] @contents, int @xCount, global::@UnityEngine.@GUIStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Toggle", ref __apiStubSite246);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.SelectionGrid", ref __apiStubSite246);
             return default;
         }
         private static int __apiStubSite247;
         [global::UnityEngine.ApiStub]
-        public static bool @Toggle(global::@UnityEngine.@Rect @position, bool @value, global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style)
+        public static int @SelectionGrid(global::@UnityEngine.@Rect @position, int @selected, global::@UnityEngine.@Texture[] @images, int @xCount, global::@UnityEngine.@GUIStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Toggle", ref __apiStubSite247);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.SelectionGrid", ref __apiStubSite247);
             return default;
         }
         private static int __apiStubSite248;
         [global::UnityEngine.ApiStub]
-        public static bool @Toggle(global::@UnityEngine.@Rect @position, bool @value, global::@UnityEngine.@Texture @image)
+        public static float @HorizontalScrollbar(global::@UnityEngine.@Rect @position, float @value, float @size, float @leftValue, float @rightValue)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Toggle", ref __apiStubSite248);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.HorizontalScrollbar", ref __apiStubSite248);
             return default;
         }
         private static int __apiStubSite249;
         [global::UnityEngine.ApiStub]
-        public static int @SelectionGrid(global::@UnityEngine.@Rect @position, int @selected, string[] @texts, int @xCount)
+        public static float @HorizontalSlider(global::@UnityEngine.@Rect @position, float @value, float @leftValue, float @rightValue, global::@UnityEngine.@GUIStyle @slider, global::@UnityEngine.@GUIStyle @thumb)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.SelectionGrid", ref __apiStubSite249);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.HorizontalSlider", ref __apiStubSite249);
             return default;
         }
         private static int __apiStubSite250;
         [global::UnityEngine.ApiStub]
-        public static int @SelectionGrid(global::@UnityEngine.@Rect @position, int @selected, string[] @texts, int @xCount, global::@UnityEngine.@GUIStyle @style)
+        public static float @VerticalScrollbar(global::@UnityEngine.@Rect @position, float @value, float @size, float @topValue, float @bottomValue)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.SelectionGrid", ref __apiStubSite250);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.VerticalScrollbar", ref __apiStubSite250);
             return default;
         }
         private static int __apiStubSite251;
         [global::UnityEngine.ApiStub]
-        public static int @SelectionGrid(global::@UnityEngine.@Rect @position, int @selected, global::@UnityEngine.@GUIContent[] @contents, int @xCount, global::@UnityEngine.@GUIStyle @style)
+        public static float @VerticalSlider(global::@UnityEngine.@Rect @position, float @value, float @topValue, float @bottomValue, global::@UnityEngine.@GUIStyle @slider, global::@UnityEngine.@GUIStyle @thumb)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.SelectionGrid", ref __apiStubSite251);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.VerticalSlider", ref __apiStubSite251);
             return default;
         }
         private static int __apiStubSite252;
         [global::UnityEngine.ApiStub]
-        public static int @SelectionGrid(global::@UnityEngine.@Rect @position, int @selected, global::@UnityEngine.@Texture[] @images, int @xCount, global::@UnityEngine.@GUIStyle @style)
+        public static string @PasswordField(global::@UnityEngine.@Rect @position, string @password, char @maskChar, int @maxLength)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.SelectionGrid", ref __apiStubSite252);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.PasswordField", ref __apiStubSite252);
             return default;
         }
         private static int __apiStubSite253;
         [global::UnityEngine.ApiStub]
-        public static float @HorizontalScrollbar(global::@UnityEngine.@Rect @position, float @value, float @size, float @leftValue, float @rightValue)
+        public static string @PasswordField(global::@UnityEngine.@Rect @position, string @password, char @maskChar, int @maxLength, global::@UnityEngine.@GUIStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.HorizontalScrollbar", ref __apiStubSite253);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.PasswordField", ref __apiStubSite253);
             return default;
         }
         private static int __apiStubSite254;
         [global::UnityEngine.ApiStub]
-        public static float @HorizontalSlider(global::@UnityEngine.@Rect @position, float @value, float @leftValue, float @rightValue, global::@UnityEngine.@GUIStyle @slider, global::@UnityEngine.@GUIStyle @thumb)
+        public static void @BeginGroup(global::@UnityEngine.@Rect @position, string @text, global::@UnityEngine.@GUIStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.HorizontalSlider", ref __apiStubSite254);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.BeginGroup", ref __apiStubSite254);
         }
         private static int __apiStubSite255;
         [global::UnityEngine.ApiStub]
-        public static float @VerticalScrollbar(global::@UnityEngine.@Rect @position, float @value, float @size, float @topValue, float @bottomValue)
+        public static void @BeginGroup(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Texture @image)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.VerticalScrollbar", ref __apiStubSite255);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.BeginGroup", ref __apiStubSite255);
         }
         private static int __apiStubSite256;
         [global::UnityEngine.ApiStub]
-        public static float @VerticalSlider(global::@UnityEngine.@Rect @position, float @value, float @topValue, float @bottomValue, global::@UnityEngine.@GUIStyle @slider, global::@UnityEngine.@GUIStyle @thumb)
+        public static void @DrawTextureWithTexCoords(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Texture @image, global::@UnityEngine.@Rect @texCoords)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.VerticalSlider", ref __apiStubSite256);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.DrawTextureWithTexCoords", ref __apiStubSite256);
         }
         private static int __apiStubSite257;
         [global::UnityEngine.ApiStub]
-        public static string @PasswordField(global::@UnityEngine.@Rect @position, string @password, char @maskChar, int @maxLength)
+        public static void @DrawTextureWithTexCoords(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Texture @image, global::@UnityEngine.@Rect @texCoords, bool @alphaBlend)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.PasswordField", ref __apiStubSite257);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.DrawTextureWithTexCoords", ref __apiStubSite257);
         }
         private static int __apiStubSite258;
         [global::UnityEngine.ApiStub]
-        public static string @PasswordField(global::@UnityEngine.@Rect @position, string @password, char @maskChar, int @maxLength, global::@UnityEngine.@GUIStyle @style)
+        public static void @EndScrollView()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.PasswordField", ref __apiStubSite258);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.EndScrollView", ref __apiStubSite258);
         }
         private static int __apiStubSite259;
         [global::UnityEngine.ApiStub]
-        public static void @BeginGroup(global::@UnityEngine.@Rect @position, string @text, global::@UnityEngine.@GUIStyle @style)
+        public static void @EndScrollView(bool @handleScrollWheel)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.BeginGroup", ref __apiStubSite259);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.EndScrollView", ref __apiStubSite259);
         }
         private static int __apiStubSite260;
         [global::UnityEngine.ApiStub]
-        public static void @BeginGroup(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Texture @image)
+        public static void @Label(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Texture @image, global::@UnityEngine.@GUIStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.BeginGroup", ref __apiStubSite260);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Label", ref __apiStubSite260);
         }
         private static int __apiStubSite261;
         [global::UnityEngine.ApiStub]
-        public static void @DrawTextureWithTexCoords(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Texture @image, global::@UnityEngine.@Rect @texCoords)
+        public static void @ScrollTo(global::@UnityEngine.@Rect @position)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.DrawTextureWithTexCoords", ref __apiStubSite261);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.ScrollTo", ref __apiStubSite261);
         }
         private static int __apiStubSite262;
         [global::UnityEngine.ApiStub]
-        public static void @DrawTextureWithTexCoords(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Texture @image, global::@UnityEngine.@Rect @texCoords, bool @alphaBlend)
+        public static global::@UnityEngine.@Rect @ModalWindow(int @id, global::@UnityEngine.@Rect @clientRect, global::@UnityEngine.@GUI.@WindowFunction @func, string @text)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.DrawTextureWithTexCoords", ref __apiStubSite262);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.ModalWindow", ref __apiStubSite262);
+            return default;
         }
         private static int __apiStubSite263;
         [global::UnityEngine.ApiStub]
-        public static void @EndScrollView()
+        public static global::@UnityEngine.@Rect @Window(int @id, global::@UnityEngine.@Rect @clientRect, global::@UnityEngine.@GUI.@WindowFunction @func, string @text, global::@UnityEngine.@GUIStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.EndScrollView", ref __apiStubSite263);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Window", ref __apiStubSite263);
+            return default;
         }
         private static int __apiStubSite264;
         [global::UnityEngine.ApiStub]
-        public static void @EndScrollView(bool @handleScrollWheel)
+        public static global::@UnityEngine.@Rect @Window(int @id, global::@UnityEngine.@Rect @clientRect, global::@UnityEngine.@GUI.@WindowFunction @func, global::@UnityEngine.@GUIContent @content)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.EndScrollView", ref __apiStubSite264);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Window", ref __apiStubSite264);
+            return default;
         }
         private static int __apiStubSite265;
         [global::UnityEngine.ApiStub]
-        public static void @Label(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Texture @image, global::@UnityEngine.@GUIStyle @style)
+        public static global::@UnityEngine.@Rect @Window(int @id, global::@UnityEngine.@Rect @clientRect, global::@UnityEngine.@GUI.@WindowFunction @func, global::@UnityEngine.@Texture @image, global::@UnityEngine.@GUIStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Label", ref __apiStubSite265);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Window", ref __apiStubSite265);
+            return default;
         }
         private static int __apiStubSite266;
         [global::UnityEngine.ApiStub]
-        public static void @ScrollTo(global::@UnityEngine.@Rect @position)
+        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Vector2 @scrollPosition, global::@UnityEngine.@Rect @viewRect)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.ScrollTo", ref __apiStubSite266);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.BeginScrollView", ref __apiStubSite266);
+            return default;
         }
         private static int __apiStubSite267;
         [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@Rect @ModalWindow(int @id, global::@UnityEngine.@Rect @clientRect, global::@UnityEngine.@GUI.@WindowFunction @func, string @text)
+        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Vector2 @scrollPosition, global::@UnityEngine.@Rect @viewRect, bool @alwaysShowHorizontal, bool @alwaysShowVertical)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.ModalWindow", ref __apiStubSite267);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.BeginScrollView", ref __apiStubSite267);
             return default;
         }
         private static int __apiStubSite268;
         [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@Rect @Window(int @id, global::@UnityEngine.@Rect @clientRect, global::@UnityEngine.@GUI.@WindowFunction @func, string @text, global::@UnityEngine.@GUIStyle @style)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Window", ref __apiStubSite268);
-            return default;
-        }
-        private static int __apiStubSite269;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@Rect @Window(int @id, global::@UnityEngine.@Rect @clientRect, global::@UnityEngine.@GUI.@WindowFunction @func, global::@UnityEngine.@GUIContent @content)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Window", ref __apiStubSite269);
-            return default;
-        }
-        private static int __apiStubSite270;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@Rect @Window(int @id, global::@UnityEngine.@Rect @clientRect, global::@UnityEngine.@GUI.@WindowFunction @func, global::@UnityEngine.@Texture @image, global::@UnityEngine.@GUIStyle @style)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.Window", ref __apiStubSite270);
-            return default;
-        }
-        private static int __apiStubSite271;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Vector2 @scrollPosition, global::@UnityEngine.@Rect @viewRect)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.BeginScrollView", ref __apiStubSite271);
-            return default;
-        }
-        private static int __apiStubSite272;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Vector2 @scrollPosition, global::@UnityEngine.@Rect @viewRect, bool @alwaysShowHorizontal, bool @alwaysShowVertical)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.BeginScrollView", ref __apiStubSite272);
-            return default;
-        }
-        private static int __apiStubSite273;
-        [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Rect @position, global::@UnityEngine.@Vector2 @scrollPosition, global::@UnityEngine.@Rect @viewRect, global::@UnityEngine.@GUIStyle @horizontalScrollbar, global::@UnityEngine.@GUIStyle @verticalScrollbar)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUI.BeginScrollView", ref __apiStubSite273);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUI.BeginScrollView", ref __apiStubSite268);
             return default;
         }
     }
@@ -2432,332 +2385,332 @@ namespace @UnityEngine
     public partial class @GUIClip
     {
         internal @GUIClip() { }
-        private static int __apiStubSite274;
+        private static int __apiStubSite269;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Rect @Unclip(global::@UnityEngine.@Rect @rect)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUIClip.Unclip", ref __apiStubSite274);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUIClip.Unclip", ref __apiStubSite269);
             return default;
         }
     }
     public partial class @GUIContent
     {
-        private static int __apiStubSite275;
+        private static int __apiStubSite270;
         [global::UnityEngine.ApiStub]
         public @GUIContent(string @text, global::@UnityEngine.@Texture @image, string @tooltip)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUIContent.ctor", ref __apiStubSite275);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUIContent.ctor", ref __apiStubSite270);
         }
-        private static int __apiStubSite276;
+        private static int __apiStubSite271;
         [global::UnityEngine.ApiStub]
         public @GUIContent(global::@UnityEngine.@Texture @image, string @tooltip)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUIContent.ctor", ref __apiStubSite276);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUIContent.ctor", ref __apiStubSite271);
         }
     }
     public partial class @GUIElement
     {
-        private static int __apiStubSite277;
+        private static int __apiStubSite272;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Rect @GetScreenRect()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUIElement.GetScreenRect", ref __apiStubSite277);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUIElement.GetScreenRect", ref __apiStubSite272);
             return default;
         }
     }
     public partial class @GUILayer
     {
-        private static int __apiStubSite278;
+        private static int __apiStubSite273;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@GUIElement @HitTest(global::@UnityEngine.@Vector3 @screenPosition)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayer.HitTest", ref __apiStubSite278);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayer.HitTest", ref __apiStubSite273);
             return default;
         }
     }
     public static partial class @GUILayout
     {
-        private static int __apiStubSite279;
+        private static int __apiStubSite274;
         [global::UnityEngine.ApiStub]
         public static bool @RepeatButton(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.RepeatButton", ref __apiStubSite279);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.RepeatButton", ref __apiStubSite274);
+            return default;
+        }
+        private static int __apiStubSite275;
+        [global::UnityEngine.ApiStub]
+        public static bool @RepeatButton(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.RepeatButton", ref __apiStubSite275);
+            return default;
+        }
+        private static int __apiStubSite276;
+        [global::UnityEngine.ApiStub]
+        public static bool @Toggle(bool @value, string @text, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toggle", ref __apiStubSite276);
+            return default;
+        }
+        private static int __apiStubSite277;
+        [global::UnityEngine.ApiStub]
+        public static bool @Toggle(bool @value, global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUILayoutOption[] @options)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toggle", ref __apiStubSite277);
+            return default;
+        }
+        private static int __apiStubSite278;
+        [global::UnityEngine.ApiStub]
+        public static bool @Toggle(bool @value, global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toggle", ref __apiStubSite278);
+            return default;
+        }
+        private static int __apiStubSite279;
+        [global::UnityEngine.ApiStub]
+        public static bool @Toggle(bool @value, global::@UnityEngine.@Texture @image, global::@UnityEngine.@GUILayoutOption[] @options)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toggle", ref __apiStubSite279);
             return default;
         }
         private static int __apiStubSite280;
         [global::UnityEngine.ApiStub]
-        public static bool @RepeatButton(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static bool @Toggle(bool @value, global::@UnityEngine.@Texture @image, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.RepeatButton", ref __apiStubSite280);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toggle", ref __apiStubSite280);
             return default;
         }
         private static int __apiStubSite281;
         [global::UnityEngine.ApiStub]
-        public static bool @Toggle(bool @value, string @text, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static int @SelectionGrid(int @selected, string[] @texts, int @xCount, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toggle", ref __apiStubSite281);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.SelectionGrid", ref __apiStubSite281);
             return default;
         }
         private static int __apiStubSite282;
         [global::UnityEngine.ApiStub]
-        public static bool @Toggle(bool @value, global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static int @SelectionGrid(int @selected, string[] @texts, int @xCount, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toggle", ref __apiStubSite282);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.SelectionGrid", ref __apiStubSite282);
             return default;
         }
         private static int __apiStubSite283;
         [global::UnityEngine.ApiStub]
-        public static bool @Toggle(bool @value, global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static int @SelectionGrid(int @selected, global::@UnityEngine.@GUIContent[] @content, int @xCount, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toggle", ref __apiStubSite283);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.SelectionGrid", ref __apiStubSite283);
             return default;
         }
         private static int __apiStubSite284;
         [global::UnityEngine.ApiStub]
-        public static bool @Toggle(bool @value, global::@UnityEngine.@Texture @image, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static int @SelectionGrid(int @selected, global::@UnityEngine.@Texture[] @images, int @xCount, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toggle", ref __apiStubSite284);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.SelectionGrid", ref __apiStubSite284);
             return default;
         }
         private static int __apiStubSite285;
         [global::UnityEngine.ApiStub]
-        public static bool @Toggle(bool @value, global::@UnityEngine.@Texture @image, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static int @Toolbar(int @selected, string[] @texts, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toggle", ref __apiStubSite285);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toolbar", ref __apiStubSite285);
             return default;
         }
         private static int __apiStubSite286;
         [global::UnityEngine.ApiStub]
-        public static int @SelectionGrid(int @selected, string[] @texts, int @xCount, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static int @Toolbar(int @selected, string[] @texts, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.SelectionGrid", ref __apiStubSite286);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toolbar", ref __apiStubSite286);
             return default;
         }
         private static int __apiStubSite287;
         [global::UnityEngine.ApiStub]
-        public static int @SelectionGrid(int @selected, string[] @texts, int @xCount, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static int @Toolbar(int @selected, global::@UnityEngine.@GUIContent[] @contents, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.SelectionGrid", ref __apiStubSite287);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toolbar", ref __apiStubSite287);
             return default;
         }
         private static int __apiStubSite288;
         [global::UnityEngine.ApiStub]
-        public static int @SelectionGrid(int @selected, global::@UnityEngine.@GUIContent[] @content, int @xCount, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static float @HorizontalScrollbar(float @value, float @size, float @leftValue, float @rightValue, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.SelectionGrid", ref __apiStubSite288);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.HorizontalScrollbar", ref __apiStubSite288);
             return default;
         }
         private static int __apiStubSite289;
         [global::UnityEngine.ApiStub]
-        public static int @SelectionGrid(int @selected, global::@UnityEngine.@Texture[] @images, int @xCount, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static float @HorizontalSlider(float @value, float @leftValue, float @rightValue, global::@UnityEngine.@GUIStyle @slider, global::@UnityEngine.@GUIStyle @thumb, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.SelectionGrid", ref __apiStubSite289);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.HorizontalSlider", ref __apiStubSite289);
             return default;
         }
         private static int __apiStubSite290;
         [global::UnityEngine.ApiStub]
-        public static int @Toolbar(int @selected, string[] @texts, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static float @VerticalScrollbar(float @value, float @size, float @topValue, float @bottomValue, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toolbar", ref __apiStubSite290);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.VerticalScrollbar", ref __apiStubSite290);
             return default;
         }
         private static int __apiStubSite291;
         [global::UnityEngine.ApiStub]
-        public static int @Toolbar(int @selected, string[] @texts, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static float @VerticalSlider(float @value, float @leftValue, float @rightValue, global::@UnityEngine.@GUIStyle @slider, global::@UnityEngine.@GUIStyle @thumb, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toolbar", ref __apiStubSite291);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.VerticalSlider", ref __apiStubSite291);
             return default;
         }
         private static int __apiStubSite292;
         [global::UnityEngine.ApiStub]
-        public static int @Toolbar(int @selected, global::@UnityEngine.@GUIContent[] @contents, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static string @PasswordField(string @password, char @maskChar, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Toolbar", ref __apiStubSite292);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.PasswordField", ref __apiStubSite292);
             return default;
         }
         private static int __apiStubSite293;
         [global::UnityEngine.ApiStub]
-        public static float @HorizontalScrollbar(float @value, float @size, float @leftValue, float @rightValue, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static string @TextArea(string @text, int @maxLength, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.HorizontalScrollbar", ref __apiStubSite293);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextArea", ref __apiStubSite293);
             return default;
         }
         private static int __apiStubSite294;
         [global::UnityEngine.ApiStub]
-        public static float @HorizontalSlider(float @value, float @leftValue, float @rightValue, global::@UnityEngine.@GUIStyle @slider, global::@UnityEngine.@GUIStyle @thumb, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static string @TextArea(string @text, int @maxLength, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.HorizontalSlider", ref __apiStubSite294);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextArea", ref __apiStubSite294);
             return default;
         }
         private static int __apiStubSite295;
         [global::UnityEngine.ApiStub]
-        public static float @VerticalScrollbar(float @value, float @size, float @topValue, float @bottomValue, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static string @TextArea(string @text, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.VerticalScrollbar", ref __apiStubSite295);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextArea", ref __apiStubSite295);
             return default;
         }
         private static int __apiStubSite296;
         [global::UnityEngine.ApiStub]
-        public static float @VerticalSlider(float @value, float @leftValue, float @rightValue, global::@UnityEngine.@GUIStyle @slider, global::@UnityEngine.@GUIStyle @thumb, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static string @TextArea(string @text, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.VerticalSlider", ref __apiStubSite296);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextArea", ref __apiStubSite296);
             return default;
         }
         private static int __apiStubSite297;
         [global::UnityEngine.ApiStub]
-        public static string @PasswordField(string @password, char @maskChar, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static string @TextField(string @text, int @maxLength, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.PasswordField", ref __apiStubSite297);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextField", ref __apiStubSite297);
             return default;
         }
         private static int __apiStubSite298;
         [global::UnityEngine.ApiStub]
-        public static string @TextArea(string @text, int @maxLength, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static string @TextField(string @text, int @maxLength, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextArea", ref __apiStubSite298);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextField", ref __apiStubSite298);
             return default;
         }
         private static int __apiStubSite299;
         [global::UnityEngine.ApiStub]
-        public static string @TextArea(string @text, int @maxLength, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static string @TextField(string @text, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextArea", ref __apiStubSite299);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextField", ref __apiStubSite299);
             return default;
         }
         private static int __apiStubSite300;
         [global::UnityEngine.ApiStub]
-        public static string @TextArea(string @text, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static void @BeginHorizontal(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextArea", ref __apiStubSite300);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginHorizontal", ref __apiStubSite300);
         }
         private static int __apiStubSite301;
         [global::UnityEngine.ApiStub]
-        public static string @TextArea(string @text, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static void @BeginVertical(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextArea", ref __apiStubSite301);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginVertical", ref __apiStubSite301);
         }
         private static int __apiStubSite302;
         [global::UnityEngine.ApiStub]
-        public static string @TextField(string @text, int @maxLength, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static void @Box(string @text, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextField", ref __apiStubSite302);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Box", ref __apiStubSite302);
         }
         private static int __apiStubSite303;
         [global::UnityEngine.ApiStub]
-        public static string @TextField(string @text, int @maxLength, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static void @Box(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextField", ref __apiStubSite303);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Box", ref __apiStubSite303);
         }
         private static int __apiStubSite304;
         [global::UnityEngine.ApiStub]
-        public static string @TextField(string @text, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static void @Box(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.TextField", ref __apiStubSite304);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Box", ref __apiStubSite304);
         }
         private static int __apiStubSite305;
         [global::UnityEngine.ApiStub]
-        public static void @BeginHorizontal(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static void @Label(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginHorizontal", ref __apiStubSite305);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Label", ref __apiStubSite305);
         }
         private static int __apiStubSite306;
         [global::UnityEngine.ApiStub]
-        public static void @BeginVertical(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static void @Label(global::@UnityEngine.@Texture @image, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginVertical", ref __apiStubSite306);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Label", ref __apiStubSite306);
         }
         private static int __apiStubSite307;
         [global::UnityEngine.ApiStub]
-        public static void @Box(string @text, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Vector2 @scrollPosition, bool @alwaysShowHorizontal, bool @alwaysShowVertical, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Box", ref __apiStubSite307);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite307);
+            return default;
         }
         private static int __apiStubSite308;
         [global::UnityEngine.ApiStub]
-        public static void @Box(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Vector2 @scrollPosition, bool @alwaysShowHorizontal, bool @alwaysShowVertical, global::@UnityEngine.@GUIStyle @horizontalScrollbar, global::@UnityEngine.@GUIStyle @verticalScrollbar, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Box", ref __apiStubSite308);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite308);
+            return default;
         }
         private static int __apiStubSite309;
         [global::UnityEngine.ApiStub]
-        public static void @Box(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Vector2 @scrollPosition, bool @alwaysShowHorizontal, bool @alwaysShowVertical, global::@UnityEngine.@GUIStyle @horizontalScrollbar, global::@UnityEngine.@GUIStyle @verticalScrollbar, global::@UnityEngine.@GUIStyle @background, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Box", ref __apiStubSite309);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite309);
+            return default;
         }
         private static int __apiStubSite310;
         [global::UnityEngine.ApiStub]
-        public static void @Label(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Vector2 @scrollPosition, global::@UnityEngine.@GUIStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Label", ref __apiStubSite310);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite310);
+            return default;
         }
         private static int __apiStubSite311;
         [global::UnityEngine.ApiStub]
-        public static void @Label(global::@UnityEngine.@Texture @image, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
+        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Vector2 @scrollPosition, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.Label", ref __apiStubSite311);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite311);
+            return default;
         }
         private static int __apiStubSite312;
         [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Vector2 @scrollPosition, bool @alwaysShowHorizontal, bool @alwaysShowVertical, global::@UnityEngine.@GUILayoutOption[] @options)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite312);
-            return default;
-        }
-        private static int __apiStubSite313;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Vector2 @scrollPosition, bool @alwaysShowHorizontal, bool @alwaysShowVertical, global::@UnityEngine.@GUIStyle @horizontalScrollbar, global::@UnityEngine.@GUIStyle @verticalScrollbar, global::@UnityEngine.@GUILayoutOption[] @options)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite313);
-            return default;
-        }
-        private static int __apiStubSite314;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Vector2 @scrollPosition, bool @alwaysShowHorizontal, bool @alwaysShowVertical, global::@UnityEngine.@GUIStyle @horizontalScrollbar, global::@UnityEngine.@GUIStyle @verticalScrollbar, global::@UnityEngine.@GUIStyle @background, global::@UnityEngine.@GUILayoutOption[] @options)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite314);
-            return default;
-        }
-        private static int __apiStubSite315;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Vector2 @scrollPosition, global::@UnityEngine.@GUIStyle @style)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite315);
-            return default;
-        }
-        private static int __apiStubSite316;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Vector2 @scrollPosition, global::@UnityEngine.@GUIStyle @style, global::@UnityEngine.@GUILayoutOption[] @options)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite316);
-            return default;
-        }
-        private static int __apiStubSite317;
-        [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Vector2 @BeginScrollView(global::@UnityEngine.@Vector2 @scrollPosition, global::@UnityEngine.@GUIStyle @horizontalScrollbar, global::@UnityEngine.@GUIStyle @verticalScrollbar, global::@UnityEngine.@GUILayoutOption[] @options)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite317);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayout.BeginScrollView", ref __apiStubSite312);
             return default;
         }
     }
     public static partial class @GUILayoutUtility
     {
-        private static int __apiStubSite318;
+        private static int __apiStubSite313;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Rect @GetRect(float @width, float @height)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayoutUtility.GetRect", ref __apiStubSite318);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayoutUtility.GetRect", ref __apiStubSite313);
             return default;
         }
-        private static int __apiStubSite319;
+        private static int __apiStubSite314;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Rect @GetRect(global::@UnityEngine.@GUIContent @content, global::@UnityEngine.@GUIStyle @style)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUILayoutUtility.GetRect", ref __apiStubSite319);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUILayoutUtility.GetRect", ref __apiStubSite314);
             return default;
         }
     }
@@ -2765,327 +2718,308 @@ namespace @UnityEngine
     public sealed partial class @GUISettings
     {
         internal @GUISettings() { }
-        private static int __apiStubSite320;
-        private static int __apiStubSite321;
+        private static int __apiStubSite315;
+        private static int __apiStubSite316;
         public float @cursorFlashSpeed
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.cursorFlashSpeed", ref __apiStubSite320);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.cursorFlashSpeed", ref __apiStubSite315);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.cursorFlashSpeed", ref __apiStubSite321);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.cursorFlashSpeed", ref __apiStubSite316);
             }
         }
-        private static int __apiStubSite322;
-        private static int __apiStubSite323;
+        private static int __apiStubSite317;
+        private static int __apiStubSite318;
         public global::@UnityEngine.@Color @cursorColor
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.cursorColor", ref __apiStubSite322);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.cursorColor", ref __apiStubSite317);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.cursorColor", ref __apiStubSite323);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.cursorColor", ref __apiStubSite318);
             }
         }
-        private static int __apiStubSite324;
-        private static int __apiStubSite325;
+        private static int __apiStubSite319;
+        private static int __apiStubSite320;
         public global::@UnityEngine.@Color @selectionColor
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.selectionColor", ref __apiStubSite324);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.selectionColor", ref __apiStubSite319);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.selectionColor", ref __apiStubSite325);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISettings.selectionColor", ref __apiStubSite320);
             }
         }
     }
     public partial class @GUISkin
     {
-        private static int __apiStubSite326;
-        private static int __apiStubSite327;
+        private static int __apiStubSite321;
+        private static int __apiStubSite322;
         public global::@UnityEngine.@GUIStyle @horizontalScrollbar
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.horizontalScrollbar", ref __apiStubSite326);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.horizontalScrollbar", ref __apiStubSite321);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.horizontalScrollbar", ref __apiStubSite327);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.horizontalScrollbar", ref __apiStubSite322);
             }
         }
-        private static int __apiStubSite328;
-        private static int __apiStubSite329;
+        private static int __apiStubSite323;
+        private static int __apiStubSite324;
         public global::@UnityEngine.@GUIStyle @scrollView
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.scrollView", ref __apiStubSite328);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.scrollView", ref __apiStubSite323);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.scrollView", ref __apiStubSite329);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.scrollView", ref __apiStubSite324);
             }
         }
-        private static int __apiStubSite330;
-        private static int __apiStubSite331;
+        private static int __apiStubSite325;
+        private static int __apiStubSite326;
         public global::@UnityEngine.@GUIStyle @verticalScrollbarDownButton
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarDownButton", ref __apiStubSite330);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarDownButton", ref __apiStubSite325);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarDownButton", ref __apiStubSite331);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarDownButton", ref __apiStubSite326);
             }
         }
-        private static int __apiStubSite332;
-        private static int __apiStubSite333;
+        private static int __apiStubSite327;
+        private static int __apiStubSite328;
         public global::@UnityEngine.@GUIStyle @verticalScrollbarThumb
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarThumb", ref __apiStubSite332);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarThumb", ref __apiStubSite327);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarThumb", ref __apiStubSite333);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarThumb", ref __apiStubSite328);
             }
         }
-        private static int __apiStubSite334;
-        private static int __apiStubSite335;
+        private static int __apiStubSite329;
+        private static int __apiStubSite330;
         public global::@UnityEngine.@GUIStyle @verticalScrollbarUpButton
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarUpButton", ref __apiStubSite334);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarUpButton", ref __apiStubSite329);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarUpButton", ref __apiStubSite335);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbarUpButton", ref __apiStubSite330);
             }
         }
-        private static int __apiStubSite336;
-        private static int __apiStubSite337;
+        private static int __apiStubSite331;
+        private static int __apiStubSite332;
         public global::@UnityEngine.@GUIStyle @verticalScrollbar
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbar", ref __apiStubSite336);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbar", ref __apiStubSite331);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbar", ref __apiStubSite337);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.verticalScrollbar", ref __apiStubSite332);
             }
         }
-        private static int __apiStubSite338;
+        private static int __apiStubSite333;
         public global::@UnityEngine.@GUISettings @settings
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.settings", ref __apiStubSite338);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.settings", ref __apiStubSite333);
                 return default;
             }
         }
-        private static int __apiStubSite339;
+        private static int __apiStubSite334;
         public global::@UnityEngine.@GUIStyle @horizontalScrollbarLeftButton
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.horizontalScrollbarLeftButton", ref __apiStubSite339);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.horizontalScrollbarLeftButton", ref __apiStubSite334);
                 return default;
             }
         }
-        private static int __apiStubSite340;
+        private static int __apiStubSite335;
         public global::@UnityEngine.@GUIStyle @horizontalScrollbarRightButton
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.horizontalScrollbarRightButton", ref __apiStubSite340);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.horizontalScrollbarRightButton", ref __apiStubSite335);
                 return default;
             }
         }
-        private static int __apiStubSite341;
+        private static int __apiStubSite336;
         public global::@UnityEngine.@GUIStyle @horizontalScrollbarThumb
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.horizontalScrollbarThumb", ref __apiStubSite341);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.horizontalScrollbarThumb", ref __apiStubSite336);
                 return default;
             }
         }
-        private static int __apiStubSite342;
+        private static int __apiStubSite337;
         [global::UnityEngine.ApiStub]
         public global::@System.@Collections.@IEnumerator @GetEnumerator()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.GetEnumerator", ref __apiStubSite342);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.GetEnumerator", ref __apiStubSite337);
             return default;
         }
-        private static int __apiStubSite343;
+        private static int __apiStubSite338;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@GUIStyle @FindStyle(string @styleName)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.FindStyle", ref __apiStubSite343);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUISkin.FindStyle", ref __apiStubSite338);
             return default;
         }
     }
     public partial class @GUIStyle
     {
-        private static int __apiStubSite344;
+        private static int __apiStubSite339;
         public float @lineHeight
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUIStyle.lineHeight", ref __apiStubSite344);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUIStyle.lineHeight", ref __apiStubSite339);
                 return default;
             }
         }
-        private static int __apiStubSite345;
-        private static int __apiStubSite346;
+        private static int __apiStubSite340;
+        private static int __apiStubSite341;
         public global::@UnityEngine.@ImagePosition @imagePosition
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUIStyle.imagePosition", ref __apiStubSite345);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUIStyle.imagePosition", ref __apiStubSite340);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GUIStyle.imagePosition", ref __apiStubSite346);
+                global::UnityEngine.StubHits.Record("UnityEngine.GUIStyle.imagePosition", ref __apiStubSite341);
             }
         }
-        private static int __apiStubSite347;
+        private static int __apiStubSite342;
         [global::UnityEngine.ApiStub]
         public void @CalcMinMaxWidth(global::@UnityEngine.@GUIContent @content, out float @minWidth, out float @maxWidth)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUIStyle.CalcMinMaxWidth", ref __apiStubSite347);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUIStyle.CalcMinMaxWidth", ref __apiStubSite342);
             @minWidth = default;
             @maxWidth = default;
         }
     }
     public static partial class @GUIUtility
     {
-        private static int __apiStubSite348;
+        private static int __apiStubSite343;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Vector2 @GUIToScreenPoint(global::@UnityEngine.@Vector2 @guiPoint)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GUIUtility.GUIToScreenPoint", ref __apiStubSite348);
+            global::UnityEngine.StubHits.Record("UnityEngine.GUIUtility.GUIToScreenPoint", ref __apiStubSite343);
             return default;
         }
     }
     public partial class @GameObject
     {
-        private static int __apiStubSite349;
-        private static int __apiStubSite350;
+        private static int __apiStubSite344;
+        private static int __apiStubSite345;
         public bool @isStatic
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GameObject.isStatic", ref __apiStubSite349);
+                global::UnityEngine.StubHits.Record("UnityEngine.GameObject.isStatic", ref __apiStubSite344);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GameObject.isStatic", ref __apiStubSite350);
+                global::UnityEngine.StubHits.Record("UnityEngine.GameObject.isStatic", ref __apiStubSite345);
             }
         }
-        private static int __apiStubSite351;
+        private static int __apiStubSite346;
         public global::@UnityEngine.@ConstantForce @constantForce
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GameObject.constantForce", ref __apiStubSite351);
+                global::UnityEngine.StubHits.Record("UnityEngine.GameObject.constantForce", ref __apiStubSite346);
                 return default;
             }
         }
-        private static int __apiStubSite352;
+        private static int __apiStubSite347;
         public global::@UnityEngine.@HingeJoint @hingeJoint
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GameObject.hingeJoint", ref __apiStubSite352);
+                global::UnityEngine.StubHits.Record("UnityEngine.GameObject.hingeJoint", ref __apiStubSite347);
                 return default;
             }
         }
-        private static int __apiStubSite353;
+        private static int __apiStubSite348;
         public global::@UnityEngine.@NetworkView @networkView
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.GameObject.networkView", ref __apiStubSite353);
+                global::UnityEngine.StubHits.Record("UnityEngine.GameObject.networkView", ref __apiStubSite348);
                 return default;
             }
         }
-        private static int __apiStubSite354;
+        private static int __apiStubSite349;
         [global::UnityEngine.ApiStub]
         public M0 @GetComponentInParent<M0>()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GameObject.GetComponentInParent", ref __apiStubSite354);
-            return default;
-        }
-        private static int __apiStubSite355;
-        [global::UnityEngine.ApiStub]
-        public void @BroadcastMessage(string @methodName, object @parameter)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GameObject.BroadcastMessage", ref __apiStubSite355);
-        }
-        private static int __apiStubSite356;
-        [global::UnityEngine.ApiStub]
-        public void @SendMessageUpwards(string @methodName, object @value)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GameObject.SendMessageUpwards", ref __apiStubSite356);
-        }
-        private static int __apiStubSite357;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@GameObject @FindGameObjectWithTag(string @tag)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.GameObject.FindGameObjectWithTag", ref __apiStubSite357);
+            global::UnityEngine.StubHits.Record("UnityEngine.GameObject.GetComponentInParent", ref __apiStubSite349);
             return default;
         }
     }
@@ -3093,205 +3027,205 @@ namespace @UnityEngine
     public sealed partial class @GeometryUtility
     {
         internal @GeometryUtility() { }
-        private static int __apiStubSite358;
+        private static int __apiStubSite350;
         [global::UnityEngine.ApiStub]
         public static bool @TestPlanesAABB(global::@UnityEngine.@Plane[] @planes, global::@UnityEngine.@Bounds @bounds)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GeometryUtility.TestPlanesAABB", ref __apiStubSite358);
+            global::UnityEngine.StubHits.Record("UnityEngine.GeometryUtility.TestPlanesAABB", ref __apiStubSite350);
             return default;
         }
-        private static int __apiStubSite359;
+        private static int __apiStubSite351;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Plane[] @CalculateFrustumPlanes(global::@UnityEngine.@Camera @camera)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GeometryUtility.CalculateFrustumPlanes", ref __apiStubSite359);
+            global::UnityEngine.StubHits.Record("UnityEngine.GeometryUtility.CalculateFrustumPlanes", ref __apiStubSite351);
             return default;
         }
-        private static int __apiStubSite360;
+        private static int __apiStubSite352;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Plane[] @CalculateFrustumPlanes(global::@UnityEngine.@Matrix4x4 @worldToProjectionMatrix)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.GeometryUtility.CalculateFrustumPlanes", ref __apiStubSite360);
+            global::UnityEngine.StubHits.Record("UnityEngine.GeometryUtility.CalculateFrustumPlanes", ref __apiStubSite352);
             return default;
         }
     }
     public static partial class @Gizmos
     {
-        private static int __apiStubSite361;
+        private static int __apiStubSite353;
         [global::UnityEngine.ApiStub]
         public static void @DrawFrustum(global::@UnityEngine.@Vector3 @center, float @fov, float @maxRange, float @minRange, float @aspect)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Gizmos.DrawFrustum", ref __apiStubSite361);
+            global::UnityEngine.StubHits.Record("UnityEngine.Gizmos.DrawFrustum", ref __apiStubSite353);
         }
-        private static int __apiStubSite362;
+        private static int __apiStubSite354;
         [global::UnityEngine.ApiStub]
         public static void @DrawIcon(global::@UnityEngine.@Vector3 @center, string @name)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Gizmos.DrawIcon", ref __apiStubSite362);
+            global::UnityEngine.StubHits.Record("UnityEngine.Gizmos.DrawIcon", ref __apiStubSite354);
         }
-        private static int __apiStubSite363;
+        private static int __apiStubSite355;
         [global::UnityEngine.ApiStub]
         public static void @DrawIcon(global::@UnityEngine.@Vector3 @center, string @name, bool @allowScaling)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Gizmos.DrawIcon", ref __apiStubSite363);
+            global::UnityEngine.StubHits.Record("UnityEngine.Gizmos.DrawIcon", ref __apiStubSite355);
         }
-        private static int __apiStubSite364;
+        private static int __apiStubSite356;
         [global::UnityEngine.ApiStub]
         public static void @DrawRay(global::@UnityEngine.@Ray @r)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Gizmos.DrawRay", ref __apiStubSite364);
+            global::UnityEngine.StubHits.Record("UnityEngine.Gizmos.DrawRay", ref __apiStubSite356);
         }
-        private static int __apiStubSite365;
+        private static int __apiStubSite357;
         [global::UnityEngine.ApiStub]
         public static void @DrawRay(global::@UnityEngine.@Vector3 @from, global::@UnityEngine.@Vector3 @direction)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Gizmos.DrawRay", ref __apiStubSite365);
+            global::UnityEngine.StubHits.Record("UnityEngine.Gizmos.DrawRay", ref __apiStubSite357);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @Gradient
     {
-        private static int __apiStubSite366;
+        private static int __apiStubSite358;
         [global::UnityEngine.ApiStub]
         public @Gradient()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Gradient.ctor", ref __apiStubSite366);
+            global::UnityEngine.StubHits.Record("UnityEngine.Gradient.ctor", ref __apiStubSite358);
         }
-        private static int __apiStubSite367;
+        private static int __apiStubSite359;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Color @Evaluate(float @time)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Gradient.Evaluate", ref __apiStubSite367);
+            global::UnityEngine.StubHits.Record("UnityEngine.Gradient.Evaluate", ref __apiStubSite359);
             return default;
         }
     }
     public static partial class @Graphics
     {
-        private static int __apiStubSite368;
+        private static int __apiStubSite360;
         public static global::@UnityEngine.@RenderBuffer @activeColorBuffer
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Graphics.activeColorBuffer", ref __apiStubSite368);
+                global::UnityEngine.StubHits.Record("UnityEngine.Graphics.activeColorBuffer", ref __apiStubSite360);
                 return default;
             }
         }
-        private static int __apiStubSite369;
+        private static int __apiStubSite361;
         public static global::@UnityEngine.@RenderBuffer @activeDepthBuffer
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Graphics.activeDepthBuffer", ref __apiStubSite369);
+                global::UnityEngine.StubHits.Record("UnityEngine.Graphics.activeDepthBuffer", ref __apiStubSite361);
                 return default;
             }
         }
-        private static int __apiStubSite370;
+        private static int __apiStubSite362;
         [global::UnityEngine.ApiStub]
         public static void @ClearRandomWriteTargets()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.ClearRandomWriteTargets", ref __apiStubSite370);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.ClearRandomWriteTargets", ref __apiStubSite362);
         }
-        private static int __apiStubSite371;
+        private static int __apiStubSite363;
         [global::UnityEngine.ApiStub]
         public static void @DrawMeshNow(global::@UnityEngine.@Mesh @mesh, global::@UnityEngine.@Matrix4x4 @matrix)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMeshNow", ref __apiStubSite371);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMeshNow", ref __apiStubSite363);
         }
-        private static int __apiStubSite372;
+        private static int __apiStubSite364;
         [global::UnityEngine.ApiStub]
         public static void @DrawMeshNow(global::@UnityEngine.@Mesh @mesh, global::@UnityEngine.@Matrix4x4 @matrix, int @materialIndex)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMeshNow", ref __apiStubSite372);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMeshNow", ref __apiStubSite364);
         }
-        private static int __apiStubSite373;
+        private static int __apiStubSite365;
         [global::UnityEngine.ApiStub]
         public static void @DrawMeshNow(global::@UnityEngine.@Mesh @mesh, global::@UnityEngine.@Vector3 @position, global::@UnityEngine.@Quaternion @rotation)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMeshNow", ref __apiStubSite373);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMeshNow", ref __apiStubSite365);
         }
-        private static int __apiStubSite374;
+        private static int __apiStubSite366;
         [global::UnityEngine.ApiStub]
         public static void @DrawMesh(global::@UnityEngine.@Mesh @mesh, global::@UnityEngine.@Matrix4x4 @matrix, global::@UnityEngine.@Material @material, int @layer)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMesh", ref __apiStubSite374);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMesh", ref __apiStubSite366);
         }
-        private static int __apiStubSite375;
+        private static int __apiStubSite367;
         [global::UnityEngine.ApiStub]
         public static void @DrawMesh(global::@UnityEngine.@Mesh @mesh, global::@UnityEngine.@Matrix4x4 @matrix, global::@UnityEngine.@Material @material, int @layer, global::@UnityEngine.@Camera @camera)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMesh", ref __apiStubSite375);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMesh", ref __apiStubSite367);
         }
-        private static int __apiStubSite376;
+        private static int __apiStubSite368;
         [global::UnityEngine.ApiStub]
         public static void @DrawMesh(global::@UnityEngine.@Mesh @mesh, global::@UnityEngine.@Matrix4x4 @matrix, global::@UnityEngine.@Material @material, int @layer, global::@UnityEngine.@Camera @camera, int @submeshIndex, global::@UnityEngine.@MaterialPropertyBlock @properties)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMesh", ref __apiStubSite376);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMesh", ref __apiStubSite368);
         }
-        private static int __apiStubSite377;
+        private static int __apiStubSite369;
         [global::UnityEngine.ApiStub]
         public static void @DrawMesh(global::@UnityEngine.@Mesh @mesh, global::@UnityEngine.@Vector3 @position, global::@UnityEngine.@Quaternion @rotation)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMesh", ref __apiStubSite377);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawMesh", ref __apiStubSite369);
         }
-        private static int __apiStubSite378;
+        private static int __apiStubSite370;
         [global::UnityEngine.ApiStub]
         public static void @DrawProceduralIndirect(global::@UnityEngine.@MeshTopology @topology, global::@UnityEngine.@ComputeBuffer @bufferWithArgs, int @argsOffset)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawProceduralIndirect", ref __apiStubSite378);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.DrawProceduralIndirect", ref __apiStubSite370);
         }
-        private static int __apiStubSite379;
+        private static int __apiStubSite371;
         [global::UnityEngine.ApiStub]
         public static void @SetRandomWriteTarget(int @index, global::@UnityEngine.@ComputeBuffer @uav)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.SetRandomWriteTarget", ref __apiStubSite379);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.SetRandomWriteTarget", ref __apiStubSite371);
         }
-        private static int __apiStubSite380;
+        private static int __apiStubSite372;
         [global::UnityEngine.ApiStub]
         public static void @SetRandomWriteTarget(int @index, global::@UnityEngine.@RenderTexture @uav)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.SetRandomWriteTarget", ref __apiStubSite380);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.SetRandomWriteTarget", ref __apiStubSite372);
         }
-        private static int __apiStubSite381;
+        private static int __apiStubSite373;
         [global::UnityEngine.ApiStub]
         public static void @SetRenderTarget(global::@UnityEngine.@RenderBuffer @colorBuffer, global::@UnityEngine.@RenderBuffer @depthBuffer)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.SetRenderTarget", ref __apiStubSite381);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.SetRenderTarget", ref __apiStubSite373);
         }
-        private static int __apiStubSite382;
+        private static int __apiStubSite374;
         [global::UnityEngine.ApiStub]
         public static void @SetRenderTarget(global::@UnityEngine.@RenderBuffer[] @colorBuffers, global::@UnityEngine.@RenderBuffer @depthBuffer)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.SetRenderTarget", ref __apiStubSite382);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.SetRenderTarget", ref __apiStubSite374);
         }
-        private static int __apiStubSite383;
+        private static int __apiStubSite375;
         [global::UnityEngine.ApiStub]
         public static void @SetRenderTarget(global::@UnityEngine.@RenderTexture @rt)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.SetRenderTarget", ref __apiStubSite383);
+            global::UnityEngine.StubHits.Record("UnityEngine.Graphics.SetRenderTarget", ref __apiStubSite375);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @Gyroscope
     {
         internal @Gyroscope() { }
-        private static int __apiStubSite384;
+        private static int __apiStubSite376;
         public float @updateInterval
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Gyroscope.updateInterval", ref __apiStubSite384);
+                global::UnityEngine.StubHits.Record("UnityEngine.Gyroscope.updateInterval", ref __apiStubSite376);
             }
         }
-        private static int __apiStubSite385;
+        private static int __apiStubSite377;
         public global::@UnityEngine.@Quaternion @attitude
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Gyroscope.attitude", ref __apiStubSite385);
+                global::UnityEngine.StubHits.Record("UnityEngine.Gyroscope.attitude", ref __apiStubSite377);
                 return default;
             }
         }
@@ -3300,70 +3234,70 @@ namespace @UnityEngine
     public sealed partial class @HingeJoint : global::@UnityEngine.@Joint
     {
         internal @HingeJoint() { }
-        private static int __apiStubSite386;
-        private static int __apiStubSite387;
+        private static int __apiStubSite378;
+        private static int __apiStubSite379;
         public bool @useLimits
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.useLimits", ref __apiStubSite386);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.useLimits", ref __apiStubSite378);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.useLimits", ref __apiStubSite387);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.useLimits", ref __apiStubSite379);
             }
         }
-        private static int __apiStubSite388;
-        private static int __apiStubSite389;
+        private static int __apiStubSite380;
+        private static int __apiStubSite381;
         public global::@UnityEngine.@JointLimits @limits
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.limits", ref __apiStubSite388);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.limits", ref __apiStubSite380);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.limits", ref __apiStubSite389);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.limits", ref __apiStubSite381);
             }
         }
-        private static int __apiStubSite390;
-        private static int __apiStubSite391;
+        private static int __apiStubSite382;
+        private static int __apiStubSite383;
         public global::@UnityEngine.@JointSpring @spring
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.spring", ref __apiStubSite390);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.spring", ref __apiStubSite382);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.spring", ref __apiStubSite391);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.spring", ref __apiStubSite383);
             }
         }
-        private static int __apiStubSite392;
+        private static int __apiStubSite384;
         public bool @useMotor
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.useMotor", ref __apiStubSite392);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.useMotor", ref __apiStubSite384);
             }
         }
-        private static int __apiStubSite393;
+        private static int __apiStubSite385;
         public bool @useSpring
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.useSpring", ref __apiStubSite393);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint.useSpring", ref __apiStubSite385);
             }
         }
     }
@@ -3371,210 +3305,210 @@ namespace @UnityEngine
     public sealed partial class @HingeJoint2D : global::@UnityEngine.@AnchoredJoint2D
     {
         internal @HingeJoint2D() { }
-        private static int __apiStubSite394;
-        private static int __apiStubSite395;
+        private static int __apiStubSite386;
+        private static int __apiStubSite387;
         public global::@UnityEngine.@JointAngleLimits2D @limits
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint2D.limits", ref __apiStubSite394);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint2D.limits", ref __apiStubSite386);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint2D.limits", ref __apiStubSite395);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint2D.limits", ref __apiStubSite387);
             }
         }
-        private static int __apiStubSite396;
-        private static int __apiStubSite397;
+        private static int __apiStubSite388;
+        private static int __apiStubSite389;
         public global::@UnityEngine.@JointMotor2D @motor
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint2D.motor", ref __apiStubSite396);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint2D.motor", ref __apiStubSite388);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint2D.motor", ref __apiStubSite397);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint2D.motor", ref __apiStubSite389);
             }
         }
-        private static int __apiStubSite398;
+        private static int __apiStubSite390;
         public bool @useMotor
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint2D.useMotor", ref __apiStubSite398);
+                global::UnityEngine.StubHits.Record("UnityEngine.HingeJoint2D.useMotor", ref __apiStubSite390);
             }
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @HostData
     {
-        private static int __apiStubSite399;
+        private static int __apiStubSite391;
         public bool @passwordProtected
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.passwordProtected", ref __apiStubSite399);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.passwordProtected", ref __apiStubSite391);
                 return default;
             }
         }
-        private static int __apiStubSite400;
-        private static int __apiStubSite401;
+        private static int __apiStubSite392;
+        private static int __apiStubSite393;
         public bool @useNat
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.useNat", ref __apiStubSite400);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.useNat", ref __apiStubSite392);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.useNat", ref __apiStubSite401);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.useNat", ref __apiStubSite393);
             }
         }
-        private static int __apiStubSite402;
-        private static int __apiStubSite403;
+        private static int __apiStubSite394;
+        private static int __apiStubSite395;
         public int @connectedPlayers
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.connectedPlayers", ref __apiStubSite402);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.connectedPlayers", ref __apiStubSite394);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.connectedPlayers", ref __apiStubSite403);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.connectedPlayers", ref __apiStubSite395);
             }
         }
-        private static int __apiStubSite404;
-        private static int __apiStubSite405;
+        private static int __apiStubSite396;
+        private static int __apiStubSite397;
         public int @playerLimit
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.playerLimit", ref __apiStubSite404);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.playerLimit", ref __apiStubSite396);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.playerLimit", ref __apiStubSite405);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.playerLimit", ref __apiStubSite397);
             }
         }
-        private static int __apiStubSite406;
-        private static int __apiStubSite407;
+        private static int __apiStubSite398;
+        private static int __apiStubSite399;
         public int @port
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.port", ref __apiStubSite406);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.port", ref __apiStubSite398);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.port", ref __apiStubSite407);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.port", ref __apiStubSite399);
             }
         }
-        private static int __apiStubSite408;
-        private static int __apiStubSite409;
+        private static int __apiStubSite400;
+        private static int __apiStubSite401;
         public string @comment
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.comment", ref __apiStubSite408);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.comment", ref __apiStubSite400);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.comment", ref __apiStubSite409);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.comment", ref __apiStubSite401);
             }
         }
-        private static int __apiStubSite410;
-        private static int __apiStubSite411;
+        private static int __apiStubSite402;
+        private static int __apiStubSite403;
         public string @gameName
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.gameName", ref __apiStubSite410);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.gameName", ref __apiStubSite402);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.gameName", ref __apiStubSite411);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.gameName", ref __apiStubSite403);
             }
         }
-        private static int __apiStubSite412;
-        private static int __apiStubSite413;
+        private static int __apiStubSite404;
+        private static int __apiStubSite405;
         public string @gameType
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.gameType", ref __apiStubSite412);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.gameType", ref __apiStubSite404);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.gameType", ref __apiStubSite413);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.gameType", ref __apiStubSite405);
             }
         }
-        private static int __apiStubSite414;
-        private static int __apiStubSite415;
+        private static int __apiStubSite406;
+        private static int __apiStubSite407;
         public string @guid
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.guid", ref __apiStubSite414);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.guid", ref __apiStubSite406);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.guid", ref __apiStubSite415);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.guid", ref __apiStubSite407);
             }
         }
-        private static int __apiStubSite416;
-        private static int __apiStubSite417;
+        private static int __apiStubSite408;
+        private static int __apiStubSite409;
         public string[] @ip
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.ip", ref __apiStubSite416);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.ip", ref __apiStubSite408);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.HostData.ip", ref __apiStubSite417);
+                global::UnityEngine.StubHits.Record("UnityEngine.HostData.ip", ref __apiStubSite409);
             }
         }
-        private static int __apiStubSite418;
+        private static int __apiStubSite410;
         [global::UnityEngine.ApiStub]
         public @HostData()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.HostData.ctor", ref __apiStubSite418);
+            global::UnityEngine.StubHits.Record("UnityEngine.HostData.ctor", ref __apiStubSite410);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -3652,21 +3586,21 @@ namespace @UnityEngine
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @ImageEffectOpaque : global::@System.@Attribute
     {
-        private static int __apiStubSite419;
+        private static int __apiStubSite411;
         [global::UnityEngine.ApiStub]
         public @ImageEffectOpaque()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ImageEffectOpaque.ctor", ref __apiStubSite419);
+            global::UnityEngine.StubHits.Record("UnityEngine.ImageEffectOpaque.ctor", ref __apiStubSite411);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @ImageEffectTransformsToLDR : global::@System.@Attribute
     {
-        private static int __apiStubSite420;
+        private static int __apiStubSite412;
         [global::UnityEngine.ApiStub]
         public @ImageEffectTransformsToLDR()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ImageEffectTransformsToLDR.ctor", ref __apiStubSite420);
+            global::UnityEngine.StubHits.Record("UnityEngine.ImageEffectTransformsToLDR.ctor", ref __apiStubSite412);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -3679,136 +3613,136 @@ namespace @UnityEngine
     }
     public static partial class @Input
     {
-        private static int __apiStubSite421;
+        private static int __apiStubSite413;
         public static bool @imeIsSelected
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Input.imeIsSelected", ref __apiStubSite421);
+                global::UnityEngine.StubHits.Record("UnityEngine.Input.imeIsSelected", ref __apiStubSite413);
                 return default;
             }
         }
-        private static int __apiStubSite422;
+        private static int __apiStubSite414;
         public static int @accelerationEventCount
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Input.accelerationEventCount", ref __apiStubSite422);
+                global::UnityEngine.StubHits.Record("UnityEngine.Input.accelerationEventCount", ref __apiStubSite414);
                 return default;
             }
         }
-        private static int __apiStubSite423;
+        private static int __apiStubSite415;
         public static string @compositionString
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Input.compositionString", ref __apiStubSite423);
+                global::UnityEngine.StubHits.Record("UnityEngine.Input.compositionString", ref __apiStubSite415);
                 return default;
             }
         }
-        private static int __apiStubSite424;
-        private static int __apiStubSite425;
+        private static int __apiStubSite416;
+        private static int __apiStubSite417;
         public static global::@UnityEngine.@Vector2 @compositionCursorPos
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Input.compositionCursorPos", ref __apiStubSite424);
+                global::UnityEngine.StubHits.Record("UnityEngine.Input.compositionCursorPos", ref __apiStubSite416);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Input.compositionCursorPos", ref __apiStubSite425);
+                global::UnityEngine.StubHits.Record("UnityEngine.Input.compositionCursorPos", ref __apiStubSite417);
             }
         }
-        private static int __apiStubSite426;
-        private static int __apiStubSite427;
+        private static int __apiStubSite418;
+        private static int __apiStubSite419;
         public static global::@UnityEngine.@IMECompositionMode @imeCompositionMode
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Input.imeCompositionMode", ref __apiStubSite426);
+                global::UnityEngine.StubHits.Record("UnityEngine.Input.imeCompositionMode", ref __apiStubSite418);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Input.imeCompositionMode", ref __apiStubSite427);
+                global::UnityEngine.StubHits.Record("UnityEngine.Input.imeCompositionMode", ref __apiStubSite419);
             }
         }
-        private static int __apiStubSite428;
+        private static int __apiStubSite420;
         public static global::@UnityEngine.@Gyroscope @gyro
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Input.gyro", ref __apiStubSite428);
+                global::UnityEngine.StubHits.Record("UnityEngine.Input.gyro", ref __apiStubSite420);
                 return default;
             }
         }
-        private static int __apiStubSite429;
+        private static int __apiStubSite421;
         public static global::@UnityEngine.@LocationService @location
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Input.location", ref __apiStubSite429);
+                global::UnityEngine.StubHits.Record("UnityEngine.Input.location", ref __apiStubSite421);
                 return default;
             }
         }
-        private static int __apiStubSite430;
+        private static int __apiStubSite422;
         [global::UnityEngine.ApiStub]
         public static string[] @GetJoystickNames()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Input.GetJoystickNames", ref __apiStubSite430);
+            global::UnityEngine.StubHits.Record("UnityEngine.Input.GetJoystickNames", ref __apiStubSite422);
             return default;
         }
-        private static int __apiStubSite431;
+        private static int __apiStubSite423;
         [global::UnityEngine.ApiStub]
         public static void @ResetInputAxes()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Input.ResetInputAxes", ref __apiStubSite431);
+            global::UnityEngine.StubHits.Record("UnityEngine.Input.ResetInputAxes", ref __apiStubSite423);
         }
     }
     public partial class @Joint
     {
-        private static int __apiStubSite432;
-        private static int __apiStubSite433;
+        private static int __apiStubSite424;
+        private static int __apiStubSite425;
         public global::@UnityEngine.@Vector3 @axis
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Joint.axis", ref __apiStubSite432);
+                global::UnityEngine.StubHits.Record("UnityEngine.Joint.axis", ref __apiStubSite424);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Joint.axis", ref __apiStubSite433);
+                global::UnityEngine.StubHits.Record("UnityEngine.Joint.axis", ref __apiStubSite425);
             }
         }
-        private static int __apiStubSite434;
+        private static int __apiStubSite426;
         public float @breakForce
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Joint.breakForce", ref __apiStubSite434);
+                global::UnityEngine.StubHits.Record("UnityEngine.Joint.breakForce", ref __apiStubSite426);
             }
         }
-        private static int __apiStubSite435;
+        private static int __apiStubSite427;
         public float @breakTorque
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Joint.breakTorque", ref __apiStubSite435);
+                global::UnityEngine.StubHits.Record("UnityEngine.Joint.breakTorque", ref __apiStubSite427);
             }
         }
     }
@@ -3816,94 +3750,94 @@ namespace @UnityEngine
     public partial class @Joint2D : global::@UnityEngine.@Behaviour
     {
         internal @Joint2D() { }
-        private static int __apiStubSite436;
+        private static int __apiStubSite428;
         public bool @collideConnected
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Joint2D.collideConnected", ref __apiStubSite436);
+                global::UnityEngine.StubHits.Record("UnityEngine.Joint2D.collideConnected", ref __apiStubSite428);
             }
         }
-        private static int __apiStubSite437;
+        private static int __apiStubSite429;
         public global::@UnityEngine.@Rigidbody2D @connectedBody
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Joint2D.connectedBody", ref __apiStubSite437);
+                global::UnityEngine.StubHits.Record("UnityEngine.Joint2D.connectedBody", ref __apiStubSite429);
             }
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public partial struct @JointAngleLimits2D
     {
-        private static int __apiStubSite438;
-        private static int __apiStubSite439;
+        private static int __apiStubSite430;
+        private static int __apiStubSite431;
         public float @max
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.JointAngleLimits2D.max", ref __apiStubSite438);
+                global::UnityEngine.StubHits.Record("UnityEngine.JointAngleLimits2D.max", ref __apiStubSite430);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.JointAngleLimits2D.max", ref __apiStubSite439);
+                global::UnityEngine.StubHits.Record("UnityEngine.JointAngleLimits2D.max", ref __apiStubSite431);
             }
         }
-        private static int __apiStubSite440;
-        private static int __apiStubSite441;
+        private static int __apiStubSite432;
+        private static int __apiStubSite433;
         public float @min
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.JointAngleLimits2D.min", ref __apiStubSite440);
+                global::UnityEngine.StubHits.Record("UnityEngine.JointAngleLimits2D.min", ref __apiStubSite432);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.JointAngleLimits2D.min", ref __apiStubSite441);
+                global::UnityEngine.StubHits.Record("UnityEngine.JointAngleLimits2D.min", ref __apiStubSite433);
             }
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public partial struct @JointDrive
     {
-        private static int __apiStubSite442;
-        private static int __apiStubSite443;
+        private static int __apiStubSite434;
+        private static int __apiStubSite435;
         public float @positionDamper
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.JointDrive.positionDamper", ref __apiStubSite442);
+                global::UnityEngine.StubHits.Record("UnityEngine.JointDrive.positionDamper", ref __apiStubSite434);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.JointDrive.positionDamper", ref __apiStubSite443);
+                global::UnityEngine.StubHits.Record("UnityEngine.JointDrive.positionDamper", ref __apiStubSite435);
             }
         }
-        private static int __apiStubSite444;
-        private static int __apiStubSite445;
+        private static int __apiStubSite436;
+        private static int __apiStubSite437;
         public float @positionSpring
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.JointDrive.positionSpring", ref __apiStubSite444);
+                global::UnityEngine.StubHits.Record("UnityEngine.JointDrive.positionSpring", ref __apiStubSite436);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.JointDrive.positionSpring", ref __apiStubSite445);
+                global::UnityEngine.StubHits.Record("UnityEngine.JointDrive.positionSpring", ref __apiStubSite437);
             }
         }
     }
@@ -3916,20 +3850,20 @@ namespace @UnityEngine
     }
     public partial struct @Keyframe
     {
-        private static int __apiStubSite446;
-        private static int __apiStubSite447;
+        private static int __apiStubSite438;
+        private static int __apiStubSite439;
         public int @tangentMode
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Keyframe.tangentMode", ref __apiStubSite446);
+                global::UnityEngine.StubHits.Record("UnityEngine.Keyframe.tangentMode", ref __apiStubSite438);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Keyframe.tangentMode", ref __apiStubSite447);
+                global::UnityEngine.StubHits.Record("UnityEngine.Keyframe.tangentMode", ref __apiStubSite439);
             }
         }
     }
@@ -3945,90 +3879,90 @@ namespace @UnityEngine
     }
     public partial class @Light
     {
-        private static int __apiStubSite448;
-        private static int __apiStubSite449;
+        private static int __apiStubSite440;
+        private static int __apiStubSite441;
         public float @shadowStrength
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Light.shadowStrength", ref __apiStubSite448);
+                global::UnityEngine.StubHits.Record("UnityEngine.Light.shadowStrength", ref __apiStubSite440);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Light.shadowStrength", ref __apiStubSite449);
+                global::UnityEngine.StubHits.Record("UnityEngine.Light.shadowStrength", ref __apiStubSite441);
             }
         }
-        private static int __apiStubSite450;
+        private static int __apiStubSite442;
         public bool @attenuate
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Light.attenuate", ref __apiStubSite450);
+                global::UnityEngine.StubHits.Record("UnityEngine.Light.attenuate", ref __apiStubSite442);
             }
         }
-        private static int __apiStubSite451;
+        private static int __apiStubSite443;
         public float @cookieSize
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Light.cookieSize", ref __apiStubSite451);
+                global::UnityEngine.StubHits.Record("UnityEngine.Light.cookieSize", ref __apiStubSite443);
             }
         }
-        private static int __apiStubSite452;
-        private static int __apiStubSite453;
+        private static int __apiStubSite444;
+        private static int __apiStubSite445;
         public global::@UnityEngine.@Texture @cookie
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Light.cookie", ref __apiStubSite452);
+                global::UnityEngine.StubHits.Record("UnityEngine.Light.cookie", ref __apiStubSite444);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Light.cookie", ref __apiStubSite453);
+                global::UnityEngine.StubHits.Record("UnityEngine.Light.cookie", ref __apiStubSite445);
             }
         }
-        private static int __apiStubSite454;
+        private static int __apiStubSite446;
         public int @cullingMask
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Light.cullingMask", ref __apiStubSite454);
+                global::UnityEngine.StubHits.Record("UnityEngine.Light.cullingMask", ref __apiStubSite446);
             }
         }
-        private static int __apiStubSite455;
+        private static int __apiStubSite447;
         public global::@UnityEngine.@Flare @flare
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Light.flare", ref __apiStubSite455);
+                global::UnityEngine.StubHits.Record("UnityEngine.Light.flare", ref __apiStubSite447);
             }
         }
-        private static int __apiStubSite456;
+        private static int __apiStubSite448;
         public global::@UnityEngine.@LightRenderMode @renderMode
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Light.renderMode", ref __apiStubSite456);
+                global::UnityEngine.StubHits.Record("UnityEngine.Light.renderMode", ref __apiStubSite448);
             }
         }
-        private static int __apiStubSite457;
+        private static int __apiStubSite449;
         public float @shadowBias
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Light.shadowBias", ref __apiStubSite457);
+                global::UnityEngine.StubHits.Record("UnityEngine.Light.shadowBias", ref __apiStubSite449);
             }
         }
     }
@@ -4046,36 +3980,36 @@ namespace @UnityEngine
     }
     public static partial class @LightmapSettings
     {
-        private static int __apiStubSite458;
+        private static int __apiStubSite450;
         public static global::@UnityEngine.@LightProbes @lightProbes
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.LightmapSettings.lightProbes", ref __apiStubSite458);
+                global::UnityEngine.StubHits.Record("UnityEngine.LightmapSettings.lightProbes", ref __apiStubSite450);
             }
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public partial struct @LocationInfo
     {
-        private static int __apiStubSite459;
+        private static int __apiStubSite451;
         public float @latitude
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.LocationInfo.latitude", ref __apiStubSite459);
+                global::UnityEngine.StubHits.Record("UnityEngine.LocationInfo.latitude", ref __apiStubSite451);
                 return default;
             }
         }
-        private static int __apiStubSite460;
+        private static int __apiStubSite452;
         public float @longitude
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.LocationInfo.longitude", ref __apiStubSite460);
+                global::UnityEngine.StubHits.Record("UnityEngine.LocationInfo.longitude", ref __apiStubSite452);
                 return default;
             }
         }
@@ -4084,37 +4018,37 @@ namespace @UnityEngine
     public sealed partial class @LocationService
     {
         internal @LocationService() { }
-        private static int __apiStubSite461;
+        private static int __apiStubSite453;
         public global::@UnityEngine.@LocationInfo @lastData
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.LocationService.lastData", ref __apiStubSite461);
+                global::UnityEngine.StubHits.Record("UnityEngine.LocationService.lastData", ref __apiStubSite453);
                 return default;
             }
         }
-        private static int __apiStubSite462;
+        private static int __apiStubSite454;
         public global::@UnityEngine.@LocationServiceStatus @status
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.LocationService.status", ref __apiStubSite462);
+                global::UnityEngine.StubHits.Record("UnityEngine.LocationService.status", ref __apiStubSite454);
                 return default;
             }
         }
-        private static int __apiStubSite463;
+        private static int __apiStubSite455;
         [global::UnityEngine.ApiStub]
         public void @Start()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.LocationService.Start", ref __apiStubSite463);
+            global::UnityEngine.StubHits.Record("UnityEngine.LocationService.Start", ref __apiStubSite455);
         }
-        private static int __apiStubSite464;
+        private static int __apiStubSite456;
         [global::UnityEngine.ApiStub]
         public void @Stop()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.LocationService.Stop", ref __apiStubSite464);
+            global::UnityEngine.StubHits.Record("UnityEngine.LocationService.Stop", ref __apiStubSite456);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -4129,105 +4063,105 @@ namespace @UnityEngine
     public sealed partial class @MasterServer
     {
         internal @MasterServer() { }
-        private static int __apiStubSite465;
-        private static int __apiStubSite466;
+        private static int __apiStubSite457;
+        private static int __apiStubSite458;
         public static bool @dedicatedServer
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.dedicatedServer", ref __apiStubSite465);
+                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.dedicatedServer", ref __apiStubSite457);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.dedicatedServer", ref __apiStubSite466);
+                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.dedicatedServer", ref __apiStubSite458);
             }
         }
-        private static int __apiStubSite467;
-        private static int __apiStubSite468;
+        private static int __apiStubSite459;
+        private static int __apiStubSite460;
         public static int @port
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.port", ref __apiStubSite467);
+                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.port", ref __apiStubSite459);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.port", ref __apiStubSite468);
+                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.port", ref __apiStubSite460);
             }
         }
-        private static int __apiStubSite469;
-        private static int __apiStubSite470;
+        private static int __apiStubSite461;
+        private static int __apiStubSite462;
         public static int @updateRate
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.updateRate", ref __apiStubSite469);
+                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.updateRate", ref __apiStubSite461);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.updateRate", ref __apiStubSite470);
+                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.updateRate", ref __apiStubSite462);
             }
         }
-        private static int __apiStubSite471;
-        private static int __apiStubSite472;
+        private static int __apiStubSite463;
+        private static int __apiStubSite464;
         public static string @ipAddress
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.ipAddress", ref __apiStubSite471);
+                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.ipAddress", ref __apiStubSite463);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.ipAddress", ref __apiStubSite472);
+                global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.ipAddress", ref __apiStubSite464);
             }
         }
-        private static int __apiStubSite473;
+        private static int __apiStubSite465;
         [global::UnityEngine.ApiStub]
         public static void @ClearHostList()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.ClearHostList", ref __apiStubSite473);
+            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.ClearHostList", ref __apiStubSite465);
         }
-        private static int __apiStubSite474;
+        private static int __apiStubSite466;
         [global::UnityEngine.ApiStub]
         public static void @RegisterHost(string @gameTypeName, string @gameName)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.RegisterHost", ref __apiStubSite474);
+            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.RegisterHost", ref __apiStubSite466);
         }
-        private static int __apiStubSite475;
+        private static int __apiStubSite467;
         [global::UnityEngine.ApiStub]
         public static void @RegisterHost(string @gameTypeName, string @gameName, string @comment)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.RegisterHost", ref __apiStubSite475);
+            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.RegisterHost", ref __apiStubSite467);
         }
-        private static int __apiStubSite476;
+        private static int __apiStubSite468;
         [global::UnityEngine.ApiStub]
         public static void @RequestHostList(string @gameTypeName)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.RequestHostList", ref __apiStubSite476);
+            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.RequestHostList", ref __apiStubSite468);
         }
-        private static int __apiStubSite477;
+        private static int __apiStubSite469;
         [global::UnityEngine.ApiStub]
         public static void @UnregisterHost()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.UnregisterHost", ref __apiStubSite477);
+            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.UnregisterHost", ref __apiStubSite469);
         }
-        private static int __apiStubSite478;
+        private static int __apiStubSite470;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@HostData[] @PollHostList()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.PollHostList", ref __apiStubSite478);
+            global::UnityEngine.StubHits.Record("UnityEngine.MasterServer.PollHostList", ref __apiStubSite470);
             return default;
         }
     }
@@ -4242,166 +4176,118 @@ namespace @UnityEngine
     }
     public partial class @Material
     {
-        private static int __apiStubSite479;
-        private static int __apiStubSite480;
-        public string[] @shaderKeywords
-        {
-            [global::UnityEngine.ApiStub]
-            get
-            {
-                global::UnityEngine.StubHits.Record("UnityEngine.Material.shaderKeywords", ref __apiStubSite479);
-                return default;
-            }
-            [global::UnityEngine.ApiStub]
-            set
-            {
-                global::UnityEngine.StubHits.Record("UnityEngine.Material.shaderKeywords", ref __apiStubSite480);
-            }
-        }
-        private static int __apiStubSite481;
-        [global::UnityEngine.ApiStub]
-        public bool @HasProperty(int @nameID)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Material.HasProperty", ref __apiStubSite481);
-            return default;
-        }
-        private static int __apiStubSite482;
+        private static int __apiStubSite471;
         [global::UnityEngine.ApiStub]
         public void @Lerp(global::@UnityEngine.@Material @start, global::@UnityEngine.@Material @end, float @t)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Material.Lerp", ref __apiStubSite482);
+            global::UnityEngine.StubHits.Record("UnityEngine.Material.Lerp", ref __apiStubSite471);
         }
-        private static int __apiStubSite483;
+        private static int __apiStubSite472;
         [global::UnityEngine.ApiStub]
         public void @SetBuffer(string @propertyName, global::@UnityEngine.@ComputeBuffer @buffer)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Material.SetBuffer", ref __apiStubSite483);
+            global::UnityEngine.StubHits.Record("UnityEngine.Material.SetBuffer", ref __apiStubSite472);
         }
-        private static int __apiStubSite484;
-        [global::UnityEngine.ApiStub]
-        public void @SetColor(int @nameID, global::@UnityEngine.@Color @color)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Material.SetColor", ref __apiStubSite484);
-        }
-        private static int __apiStubSite485;
-        [global::UnityEngine.ApiStub]
-        public void @SetFloat(int @nameID, float @value)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Material.SetFloat", ref __apiStubSite485);
-        }
-        private static int __apiStubSite486;
+        private static int __apiStubSite473;
         [global::UnityEngine.ApiStub]
         public void @SetTexturePivot(string @propertyName, global::@UnityEngine.@Vector2 @offset)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Material.SetTexturePivot", ref __apiStubSite486);
-        }
-        private static int __apiStubSite487;
-        [global::UnityEngine.ApiStub]
-        public void @SetVector(int @nameID, global::@UnityEngine.@Vector4 @vector)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Material.SetVector", ref __apiStubSite487);
-        }
-        private static int __apiStubSite488;
-        [global::UnityEngine.ApiStub]
-        public global::@UnityEngine.@Color @GetColor(int @nameID)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Material.GetColor", ref __apiStubSite488);
-            return default;
+            global::UnityEngine.StubHits.Record("UnityEngine.Material.SetTexturePivot", ref __apiStubSite473);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @MaterialPropertyBlock
     {
-        private static int __apiStubSite489;
+        private static int __apiStubSite474;
         [global::UnityEngine.ApiStub]
         public @MaterialPropertyBlock()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.MaterialPropertyBlock.ctor", ref __apiStubSite489);
+            global::UnityEngine.StubHits.Record("UnityEngine.MaterialPropertyBlock.ctor", ref __apiStubSite474);
         }
-        private static int __apiStubSite490;
+        private static int __apiStubSite475;
         [global::UnityEngine.ApiStub]
         public void @AddColor(string @name, global::@UnityEngine.@Color @value)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.MaterialPropertyBlock.AddColor", ref __apiStubSite490);
+            global::UnityEngine.StubHits.Record("UnityEngine.MaterialPropertyBlock.AddColor", ref __apiStubSite475);
         }
     }
     public static partial class @Mathf
     {
-        private static int __apiStubSite491;
+        private static int __apiStubSite476;
         [global::UnityEngine.ApiStub]
         public static int @ClosestPowerOfTwo(int @value)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Mathf.ClosestPowerOfTwo", ref __apiStubSite491);
+            global::UnityEngine.StubHits.Record("UnityEngine.Mathf.ClosestPowerOfTwo", ref __apiStubSite476);
             return default;
         }
-        private static int __apiStubSite492;
+        private static int __apiStubSite477;
         [global::UnityEngine.ApiStub]
         public static int @Max(int[] @values)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Mathf.Max", ref __apiStubSite492);
+            global::UnityEngine.StubHits.Record("UnityEngine.Mathf.Max", ref __apiStubSite477);
             return default;
         }
-        private static int __apiStubSite493;
+        private static int __apiStubSite478;
         [global::UnityEngine.ApiStub]
         public static int @Min(int[] @values)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Mathf.Min", ref __apiStubSite493);
+            global::UnityEngine.StubHits.Record("UnityEngine.Mathf.Min", ref __apiStubSite478);
             return default;
         }
-        private static int __apiStubSite494;
+        private static int __apiStubSite479;
         [global::UnityEngine.ApiStub]
         public static float @Gamma(float @value, float @absmax, float @gamma)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Mathf.Gamma", ref __apiStubSite494);
+            global::UnityEngine.StubHits.Record("UnityEngine.Mathf.Gamma", ref __apiStubSite479);
             return default;
         }
-        private static int __apiStubSite495;
+        private static int __apiStubSite480;
         [global::UnityEngine.ApiStub]
         public static float @PerlinNoise(float @x, float @y)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Mathf.PerlinNoise", ref __apiStubSite495);
+            global::UnityEngine.StubHits.Record("UnityEngine.Mathf.PerlinNoise", ref __apiStubSite480);
             return default;
         }
     }
     public partial class @Mesh
     {
-        private static int __apiStubSite496;
+        private static int __apiStubSite481;
         [global::UnityEngine.ApiStub]
         public void @Optimize()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Mesh.Optimize", ref __apiStubSite496);
+            global::UnityEngine.StubHits.Record("UnityEngine.Mesh.Optimize", ref __apiStubSite481);
         }
     }
     public partial class @MeshCollider
     {
-        private static int __apiStubSite497;
+        private static int __apiStubSite482;
         public bool @smoothSphereCollisions
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.MeshCollider.smoothSphereCollisions", ref __apiStubSite497);
+                global::UnityEngine.StubHits.Record("UnityEngine.MeshCollider.smoothSphereCollisions", ref __apiStubSite482);
             }
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public partial class @MissingComponentException : global::@System.@SystemException
     {
-        private static int __apiStubSite498;
+        private static int __apiStubSite483;
         [global::UnityEngine.ApiStub]
         public @MissingComponentException(string @message)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.MissingComponentException.ctor", ref __apiStubSite498);
+            global::UnityEngine.StubHits.Record("UnityEngine.MissingComponentException.ctor", ref __apiStubSite483);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public partial class @MissingReferenceException : global::@System.@SystemException
     {
-        private static int __apiStubSite499;
+        private static int __apiStubSite484;
         [global::UnityEngine.ApiStub]
         public @MissingReferenceException(string @message)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.MissingReferenceException.ctor", ref __apiStubSite499);
+            global::UnityEngine.StubHits.Record("UnityEngine.MissingReferenceException.ctor", ref __apiStubSite484);
         }
     }
     public partial class @MonoBehaviour
@@ -4419,73 +4305,73 @@ namespace @UnityEngine
     public static partial class @NavMesh
     {
         public const int @AllAreas = (int)(-1);
-        private static int __apiStubSite500;
+        private static int __apiStubSite485;
         [global::UnityEngine.ApiStub]
         public static bool @FindClosestEdge(global::@UnityEngine.@Vector3 @sourcePosition, out global::@UnityEngine.@NavMeshHit @hit, int @areaMask)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.NavMesh.FindClosestEdge", ref __apiStubSite500);
+            global::UnityEngine.StubHits.Record("UnityEngine.NavMesh.FindClosestEdge", ref __apiStubSite485);
             @hit = default;
             return default;
         }
-        private static int __apiStubSite501;
+        private static int __apiStubSite486;
         [global::UnityEngine.ApiStub]
         public static int @GetNavMeshLayerFromName(string @layerName)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.NavMesh.GetNavMeshLayerFromName", ref __apiStubSite501);
+            global::UnityEngine.StubHits.Record("UnityEngine.NavMesh.GetNavMeshLayerFromName", ref __apiStubSite486);
             return default;
         }
     }
     public partial class @NavMeshAgent
     {
-        private static int __apiStubSite502;
+        private static int __apiStubSite487;
         public bool @isOnOffMeshLink
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.isOnOffMeshLink", ref __apiStubSite502);
+                global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.isOnOffMeshLink", ref __apiStubSite487);
                 return default;
             }
         }
-        private static int __apiStubSite503;
-        private static int __apiStubSite504;
+        private static int __apiStubSite488;
+        private static int __apiStubSite489;
         public int @walkableMask
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.walkableMask", ref __apiStubSite503);
+                global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.walkableMask", ref __apiStubSite488);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.walkableMask", ref __apiStubSite504);
+                global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.walkableMask", ref __apiStubSite489);
             }
         }
-        private static int __apiStubSite505;
+        private static int __apiStubSite490;
         public float @baseOffset
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.baseOffset", ref __apiStubSite505);
+                global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.baseOffset", ref __apiStubSite490);
             }
         }
-        private static int __apiStubSite506;
+        private static int __apiStubSite491;
         public bool @updatePosition
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.updatePosition", ref __apiStubSite506);
+                global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.updatePosition", ref __apiStubSite491);
             }
         }
-        private static int __apiStubSite507;
+        private static int __apiStubSite492;
         [global::UnityEngine.ApiStub]
         public bool @SamplePathPosition(int @areaMask, float @maxDistance, out global::@UnityEngine.@NavMeshHit @hit)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.SamplePathPosition", ref __apiStubSite507);
+            global::UnityEngine.StubHits.Record("UnityEngine.NavMeshAgent.SamplePathPosition", ref __apiStubSite492);
             @hit = default;
             return default;
         }
@@ -4494,459 +4380,459 @@ namespace @UnityEngine
     public sealed partial class @Network
     {
         internal @Network() { }
-        private static int __apiStubSite508;
+        private static int __apiStubSite493;
         public static bool @isClient
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.isClient", ref __apiStubSite508);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.isClient", ref __apiStubSite493);
                 return default;
             }
         }
-        private static int __apiStubSite509;
-        private static int __apiStubSite510;
+        private static int __apiStubSite494;
+        private static int __apiStubSite495;
         public static bool @isMessageQueueRunning
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.isMessageQueueRunning", ref __apiStubSite509);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.isMessageQueueRunning", ref __apiStubSite494);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.isMessageQueueRunning", ref __apiStubSite510);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.isMessageQueueRunning", ref __apiStubSite495);
             }
         }
-        private static int __apiStubSite511;
+        private static int __apiStubSite496;
         public static bool @isServer
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.isServer", ref __apiStubSite511);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.isServer", ref __apiStubSite496);
                 return default;
             }
         }
-        private static int __apiStubSite512;
-        private static int __apiStubSite513;
+        private static int __apiStubSite497;
+        private static int __apiStubSite498;
         public static bool @useProxy
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.useProxy", ref __apiStubSite512);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.useProxy", ref __apiStubSite497);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.useProxy", ref __apiStubSite513);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.useProxy", ref __apiStubSite498);
             }
         }
-        private static int __apiStubSite514;
+        private static int __apiStubSite499;
         public static double @time
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.time", ref __apiStubSite514);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.time", ref __apiStubSite499);
                 return default;
             }
         }
-        private static int __apiStubSite515;
-        private static int __apiStubSite516;
+        private static int __apiStubSite500;
+        private static int __apiStubSite501;
         public static int @connectionTesterPort
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.connectionTesterPort", ref __apiStubSite515);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.connectionTesterPort", ref __apiStubSite500);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.connectionTesterPort", ref __apiStubSite516);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.connectionTesterPort", ref __apiStubSite501);
             }
         }
-        private static int __apiStubSite517;
-        private static int __apiStubSite518;
+        private static int __apiStubSite502;
+        private static int __apiStubSite503;
         public static int @maxConnections
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.maxConnections", ref __apiStubSite517);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.maxConnections", ref __apiStubSite502);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.maxConnections", ref __apiStubSite518);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.maxConnections", ref __apiStubSite503);
             }
         }
-        private static int __apiStubSite519;
-        private static int __apiStubSite520;
+        private static int __apiStubSite504;
+        private static int __apiStubSite505;
         public static int @minimumAllocatableViewIDs
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.minimumAllocatableViewIDs", ref __apiStubSite519);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.minimumAllocatableViewIDs", ref __apiStubSite504);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.minimumAllocatableViewIDs", ref __apiStubSite520);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.minimumAllocatableViewIDs", ref __apiStubSite505);
             }
         }
-        private static int __apiStubSite521;
-        private static int __apiStubSite522;
+        private static int __apiStubSite506;
+        private static int __apiStubSite507;
         public static int @natFacilitatorPort
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.natFacilitatorPort", ref __apiStubSite521);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.natFacilitatorPort", ref __apiStubSite506);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.natFacilitatorPort", ref __apiStubSite522);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.natFacilitatorPort", ref __apiStubSite507);
             }
         }
-        private static int __apiStubSite523;
-        private static int __apiStubSite524;
+        private static int __apiStubSite508;
+        private static int __apiStubSite509;
         public static int @proxyPort
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyPort", ref __apiStubSite523);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyPort", ref __apiStubSite508);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyPort", ref __apiStubSite524);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyPort", ref __apiStubSite509);
             }
         }
-        private static int __apiStubSite525;
-        private static int __apiStubSite526;
+        private static int __apiStubSite510;
+        private static int __apiStubSite511;
         public static float @sendRate
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.sendRate", ref __apiStubSite525);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.sendRate", ref __apiStubSite510);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.sendRate", ref __apiStubSite526);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.sendRate", ref __apiStubSite511);
             }
         }
-        private static int __apiStubSite527;
-        private static int __apiStubSite528;
+        private static int __apiStubSite512;
+        private static int __apiStubSite513;
         public static string @connectionTesterIP
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.connectionTesterIP", ref __apiStubSite527);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.connectionTesterIP", ref __apiStubSite512);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.connectionTesterIP", ref __apiStubSite528);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.connectionTesterIP", ref __apiStubSite513);
             }
         }
-        private static int __apiStubSite529;
-        private static int __apiStubSite530;
+        private static int __apiStubSite514;
+        private static int __apiStubSite515;
         public static string @incomingPassword
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.incomingPassword", ref __apiStubSite529);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.incomingPassword", ref __apiStubSite514);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.incomingPassword", ref __apiStubSite530);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.incomingPassword", ref __apiStubSite515);
             }
         }
-        private static int __apiStubSite531;
-        private static int __apiStubSite532;
+        private static int __apiStubSite516;
+        private static int __apiStubSite517;
         public static string @natFacilitatorIP
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.natFacilitatorIP", ref __apiStubSite531);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.natFacilitatorIP", ref __apiStubSite516);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.natFacilitatorIP", ref __apiStubSite532);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.natFacilitatorIP", ref __apiStubSite517);
             }
         }
-        private static int __apiStubSite533;
-        private static int __apiStubSite534;
+        private static int __apiStubSite518;
+        private static int __apiStubSite519;
         public static string @proxyIP
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyIP", ref __apiStubSite533);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyIP", ref __apiStubSite518);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyIP", ref __apiStubSite534);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyIP", ref __apiStubSite519);
             }
         }
-        private static int __apiStubSite535;
-        private static int __apiStubSite536;
+        private static int __apiStubSite520;
+        private static int __apiStubSite521;
         public static string @proxyPassword
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyPassword", ref __apiStubSite535);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyPassword", ref __apiStubSite520);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyPassword", ref __apiStubSite536);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.proxyPassword", ref __apiStubSite521);
             }
         }
-        private static int __apiStubSite537;
-        private static int __apiStubSite538;
+        private static int __apiStubSite522;
+        private static int __apiStubSite523;
         public static global::@UnityEngine.@NetworkLogLevel @logLevel
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.logLevel", ref __apiStubSite537);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.logLevel", ref __apiStubSite522);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.logLevel", ref __apiStubSite538);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.logLevel", ref __apiStubSite523);
             }
         }
-        private static int __apiStubSite539;
+        private static int __apiStubSite524;
         public static global::@UnityEngine.@NetworkPeerType @peerType
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.peerType", ref __apiStubSite539);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.peerType", ref __apiStubSite524);
                 return default;
             }
         }
-        private static int __apiStubSite540;
+        private static int __apiStubSite525;
         public static global::@UnityEngine.@NetworkPlayer @player
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.player", ref __apiStubSite540);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.player", ref __apiStubSite525);
                 return default;
             }
         }
-        private static int __apiStubSite541;
+        private static int __apiStubSite526;
         public static global::@UnityEngine.@NetworkPlayer[] @connections
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Network.connections", ref __apiStubSite541);
+                global::UnityEngine.StubHits.Record("UnityEngine.Network.connections", ref __apiStubSite526);
                 return default;
             }
         }
-        private static int __apiStubSite542;
+        private static int __apiStubSite527;
         [global::UnityEngine.ApiStub]
         public static bool @HavePublicAddress()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.HavePublicAddress", ref __apiStubSite542);
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.HavePublicAddress", ref __apiStubSite527);
+            return default;
+        }
+        private static int __apiStubSite528;
+        [global::UnityEngine.ApiStub]
+        public static int @GetAveragePing(global::@UnityEngine.@NetworkPlayer @player)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.GetAveragePing", ref __apiStubSite528);
+            return default;
+        }
+        private static int __apiStubSite529;
+        [global::UnityEngine.ApiStub]
+        public static int @GetLastPing(global::@UnityEngine.@NetworkPlayer @player)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.GetLastPing", ref __apiStubSite529);
+            return default;
+        }
+        private static int __apiStubSite530;
+        [global::UnityEngine.ApiStub]
+        public static void @CloseConnection(global::@UnityEngine.@NetworkPlayer @target, bool @sendDisconnectionNotification)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.CloseConnection", ref __apiStubSite530);
+        }
+        private static int __apiStubSite531;
+        [global::UnityEngine.ApiStub]
+        public static void @DestroyPlayerObjects(global::@UnityEngine.@NetworkPlayer @playerID)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.DestroyPlayerObjects", ref __apiStubSite531);
+        }
+        private static int __apiStubSite532;
+        [global::UnityEngine.ApiStub]
+        public static void @Destroy(global::@UnityEngine.@GameObject @gameObject)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.Destroy", ref __apiStubSite532);
+        }
+        private static int __apiStubSite533;
+        [global::UnityEngine.ApiStub]
+        public static void @Disconnect()
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.Disconnect", ref __apiStubSite533);
+        }
+        private static int __apiStubSite534;
+        [global::UnityEngine.ApiStub]
+        public static void @Disconnect(int @timeout)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.Disconnect", ref __apiStubSite534);
+        }
+        private static int __apiStubSite535;
+        [global::UnityEngine.ApiStub]
+        public static void @InitializeSecurity()
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.InitializeSecurity", ref __apiStubSite535);
+        }
+        private static int __apiStubSite536;
+        [global::UnityEngine.ApiStub]
+        public static void @RemoveRPCsInGroup(int @group)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.RemoveRPCsInGroup", ref __apiStubSite536);
+        }
+        private static int __apiStubSite537;
+        [global::UnityEngine.ApiStub]
+        public static void @RemoveRPCs(global::@UnityEngine.@NetworkPlayer @playerID)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.RemoveRPCs", ref __apiStubSite537);
+        }
+        private static int __apiStubSite538;
+        [global::UnityEngine.ApiStub]
+        public static void @RemoveRPCs(global::@UnityEngine.@NetworkViewID @viewID)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.RemoveRPCs", ref __apiStubSite538);
+        }
+        private static int __apiStubSite539;
+        [global::UnityEngine.ApiStub]
+        public static void @SetLevelPrefix(int @prefix)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.SetLevelPrefix", ref __apiStubSite539);
+        }
+        private static int __apiStubSite540;
+        [global::UnityEngine.ApiStub]
+        public static void @SetSendingEnabled(int @group, bool @enabled)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.SetSendingEnabled", ref __apiStubSite540);
+        }
+        private static int __apiStubSite541;
+        [global::UnityEngine.ApiStub]
+        public static global::@UnityEngine.@ConnectionTesterStatus @TestConnectionNAT()
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.TestConnectionNAT", ref __apiStubSite541);
+            return default;
+        }
+        private static int __apiStubSite542;
+        [global::UnityEngine.ApiStub]
+        public static global::@UnityEngine.@ConnectionTesterStatus @TestConnectionNAT(bool @forceTest)
+        {
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.TestConnectionNAT", ref __apiStubSite542);
             return default;
         }
         private static int __apiStubSite543;
         [global::UnityEngine.ApiStub]
-        public static int @GetAveragePing(global::@UnityEngine.@NetworkPlayer @player)
+        public static global::@UnityEngine.@ConnectionTesterStatus @TestConnection()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.GetAveragePing", ref __apiStubSite543);
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.TestConnection", ref __apiStubSite543);
             return default;
         }
         private static int __apiStubSite544;
         [global::UnityEngine.ApiStub]
-        public static int @GetLastPing(global::@UnityEngine.@NetworkPlayer @player)
+        public static global::@UnityEngine.@ConnectionTesterStatus @TestConnection(bool @forceTest)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.GetLastPing", ref __apiStubSite544);
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.TestConnection", ref __apiStubSite544);
             return default;
         }
         private static int __apiStubSite545;
         [global::UnityEngine.ApiStub]
-        public static void @CloseConnection(global::@UnityEngine.@NetworkPlayer @target, bool @sendDisconnectionNotification)
+        public static global::@UnityEngine.@NetworkConnectionError @Connect(string @GUID)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.CloseConnection", ref __apiStubSite545);
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.Connect", ref __apiStubSite545);
+            return default;
         }
         private static int __apiStubSite546;
         [global::UnityEngine.ApiStub]
-        public static void @DestroyPlayerObjects(global::@UnityEngine.@NetworkPlayer @playerID)
+        public static global::@UnityEngine.@NetworkConnectionError @Connect(string @IP, int @remotePort)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.DestroyPlayerObjects", ref __apiStubSite546);
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.Connect", ref __apiStubSite546);
+            return default;
         }
         private static int __apiStubSite547;
         [global::UnityEngine.ApiStub]
-        public static void @Destroy(global::@UnityEngine.@GameObject @gameObject)
+        public static global::@UnityEngine.@NetworkConnectionError @Connect(string @IP, int @remotePort, string @password)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.Destroy", ref __apiStubSite547);
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.Connect", ref __apiStubSite547);
+            return default;
         }
         private static int __apiStubSite548;
         [global::UnityEngine.ApiStub]
-        public static void @Disconnect()
+        public static global::@UnityEngine.@NetworkConnectionError @Connect(string @GUID, string @password)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.Disconnect", ref __apiStubSite548);
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.Connect", ref __apiStubSite548);
+            return default;
         }
         private static int __apiStubSite549;
         [global::UnityEngine.ApiStub]
-        public static void @Disconnect(int @timeout)
+        public static global::@UnityEngine.@NetworkConnectionError @Connect(string[] @IPs, int @remotePort)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.Disconnect", ref __apiStubSite549);
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.Connect", ref __apiStubSite549);
+            return default;
         }
         private static int __apiStubSite550;
         [global::UnityEngine.ApiStub]
-        public static void @InitializeSecurity()
+        public static global::@UnityEngine.@NetworkConnectionError @InitializeServer(int @connections, int @listenPort, bool @useNat)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.InitializeSecurity", ref __apiStubSite550);
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.InitializeServer", ref __apiStubSite550);
+            return default;
         }
         private static int __apiStubSite551;
         [global::UnityEngine.ApiStub]
-        public static void @RemoveRPCsInGroup(int @group)
+        public static global::@UnityEngine.@NetworkViewID @AllocateViewID()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.RemoveRPCsInGroup", ref __apiStubSite551);
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.AllocateViewID", ref __apiStubSite551);
+            return default;
         }
         private static int __apiStubSite552;
         [global::UnityEngine.ApiStub]
-        public static void @RemoveRPCs(global::@UnityEngine.@NetworkPlayer @playerID)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.RemoveRPCs", ref __apiStubSite552);
-        }
-        private static int __apiStubSite553;
-        [global::UnityEngine.ApiStub]
-        public static void @RemoveRPCs(global::@UnityEngine.@NetworkViewID @viewID)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.RemoveRPCs", ref __apiStubSite553);
-        }
-        private static int __apiStubSite554;
-        [global::UnityEngine.ApiStub]
-        public static void @SetLevelPrefix(int @prefix)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.SetLevelPrefix", ref __apiStubSite554);
-        }
-        private static int __apiStubSite555;
-        [global::UnityEngine.ApiStub]
-        public static void @SetSendingEnabled(int @group, bool @enabled)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.SetSendingEnabled", ref __apiStubSite555);
-        }
-        private static int __apiStubSite556;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@ConnectionTesterStatus @TestConnectionNAT()
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.TestConnectionNAT", ref __apiStubSite556);
-            return default;
-        }
-        private static int __apiStubSite557;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@ConnectionTesterStatus @TestConnectionNAT(bool @forceTest)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.TestConnectionNAT", ref __apiStubSite557);
-            return default;
-        }
-        private static int __apiStubSite558;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@ConnectionTesterStatus @TestConnection()
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.TestConnection", ref __apiStubSite558);
-            return default;
-        }
-        private static int __apiStubSite559;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@ConnectionTesterStatus @TestConnection(bool @forceTest)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.TestConnection", ref __apiStubSite559);
-            return default;
-        }
-        private static int __apiStubSite560;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@NetworkConnectionError @Connect(string @GUID)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.Connect", ref __apiStubSite560);
-            return default;
-        }
-        private static int __apiStubSite561;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@NetworkConnectionError @Connect(string @IP, int @remotePort)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.Connect", ref __apiStubSite561);
-            return default;
-        }
-        private static int __apiStubSite562;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@NetworkConnectionError @Connect(string @IP, int @remotePort, string @password)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.Connect", ref __apiStubSite562);
-            return default;
-        }
-        private static int __apiStubSite563;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@NetworkConnectionError @Connect(string @GUID, string @password)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.Connect", ref __apiStubSite563);
-            return default;
-        }
-        private static int __apiStubSite564;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@NetworkConnectionError @Connect(string[] @IPs, int @remotePort)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.Connect", ref __apiStubSite564);
-            return default;
-        }
-        private static int __apiStubSite565;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@NetworkConnectionError @InitializeServer(int @connections, int @listenPort, bool @useNat)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.InitializeServer", ref __apiStubSite565);
-            return default;
-        }
-        private static int __apiStubSite566;
-        [global::UnityEngine.ApiStub]
-        public static global::@UnityEngine.@NetworkViewID @AllocateViewID()
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.AllocateViewID", ref __apiStubSite566);
-            return default;
-        }
-        private static int __apiStubSite567;
-        [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Object @Instantiate(global::@UnityEngine.@Object @prefab, global::@UnityEngine.@Vector3 @position, global::@UnityEngine.@Quaternion @rotation, int @group)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Network.Instantiate", ref __apiStubSite567);
+            global::UnityEngine.StubHits.Record("UnityEngine.Network.Instantiate", ref __apiStubSite552);
             return default;
         }
     }
@@ -4978,13 +4864,13 @@ namespace @UnityEngine
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public partial struct @NetworkMessageInfo
     {
-        private static int __apiStubSite568;
+        private static int __apiStubSite553;
         public global::@UnityEngine.@NetworkPlayer @sender
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NetworkMessageInfo.sender", ref __apiStubSite568);
+                global::UnityEngine.StubHits.Record("UnityEngine.NetworkMessageInfo.sender", ref __apiStubSite553);
                 return default;
             }
         }
@@ -4998,13 +4884,6 @@ namespace @UnityEngine
         @Server = 1,
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
-    public enum @NetworkReachability : int
-    {
-        @NotReachable = 0,
-        @ReachableViaCarrierDataNetwork = 1,
-        @ReachableViaLocalAreaNetwork = 2,
-    }
-    [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public enum @NetworkStateSynchronization : int
     {
         @Off = 0,
@@ -5015,107 +4894,107 @@ namespace @UnityEngine
     public sealed partial class @NetworkView : global::@UnityEngine.@Behaviour
     {
         internal @NetworkView() { }
-        private static int __apiStubSite569;
+        private static int __apiStubSite554;
         public bool @isMine
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.isMine", ref __apiStubSite569);
+                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.isMine", ref __apiStubSite554);
                 return default;
             }
         }
-        private static int __apiStubSite570;
+        private static int __apiStubSite555;
         public int @group
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.group", ref __apiStubSite570);
+                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.group", ref __apiStubSite555);
             }
         }
-        private static int __apiStubSite571;
+        private static int __apiStubSite556;
         public global::@UnityEngine.@Component @observed
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.observed", ref __apiStubSite571);
+                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.observed", ref __apiStubSite556);
             }
         }
-        private static int __apiStubSite572;
+        private static int __apiStubSite557;
         public global::@UnityEngine.@NetworkStateSynchronization @stateSynchronization
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.stateSynchronization", ref __apiStubSite572);
+                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.stateSynchronization", ref __apiStubSite557);
             }
         }
-        private static int __apiStubSite573;
-        private static int __apiStubSite574;
+        private static int __apiStubSite558;
+        private static int __apiStubSite559;
         public global::@UnityEngine.@NetworkViewID @viewID
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.viewID", ref __apiStubSite573);
+                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.viewID", ref __apiStubSite558);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.viewID", ref __apiStubSite574);
+                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.viewID", ref __apiStubSite559);
             }
         }
-        private static int __apiStubSite575;
+        private static int __apiStubSite560;
         public global::@UnityEngine.@NetworkPlayer @owner
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.owner", ref __apiStubSite575);
+                global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.owner", ref __apiStubSite560);
                 return default;
             }
         }
-        private static int __apiStubSite576;
+        private static int __apiStubSite561;
         [global::UnityEngine.ApiStub]
         public void @RPC(string @name, global::@UnityEngine.@NetworkPlayer @target, object[] @args)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.RPC", ref __apiStubSite576);
+            global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.RPC", ref __apiStubSite561);
         }
-        private static int __apiStubSite577;
+        private static int __apiStubSite562;
         [global::UnityEngine.ApiStub]
         public void @RPC(string @name, global::@UnityEngine.@RPCMode @mode, object[] @args)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.RPC", ref __apiStubSite577);
+            global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.RPC", ref __apiStubSite562);
         }
-        private static int __apiStubSite578;
+        private static int __apiStubSite563;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@NetworkView @Find(global::@UnityEngine.@NetworkViewID @viewID)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.Find", ref __apiStubSite578);
+            global::UnityEngine.StubHits.Record("UnityEngine.NetworkView.Find", ref __apiStubSite563);
             return default;
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public partial struct @NetworkViewID
     {
-        private static int __apiStubSite579;
+        private static int __apiStubSite564;
         public static global::@UnityEngine.@NetworkViewID @unassigned
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.NetworkViewID.unassigned", ref __apiStubSite579);
+                global::UnityEngine.StubHits.Record("UnityEngine.NetworkViewID.unassigned", ref __apiStubSite564);
                 return default;
             }
         }
-        private static int __apiStubSite580;
+        private static int __apiStubSite565;
         [global::UnityEngine.ApiStub]
         public bool @Equals(object @other)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.NetworkViewID.Equals", ref __apiStubSite580);
+            global::UnityEngine.StubHits.Record("UnityEngine.NetworkViewID.Equals", ref __apiStubSite565);
             return default;
         }
     }
@@ -5123,391 +5002,391 @@ namespace @UnityEngine
     [global::System.AttributeUsage((global::System.AttributeTargets)132)]
     public sealed partial class @NotConvertedAttribute : global::@System.@Attribute
     {
-        private static int __apiStubSite581;
+        private static int __apiStubSite566;
         [global::UnityEngine.ApiStub]
         public @NotConvertedAttribute()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.NotConvertedAttribute.ctor", ref __apiStubSite581);
+            global::UnityEngine.StubHits.Record("UnityEngine.NotConvertedAttribute.ctor", ref __apiStubSite566);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     [global::System.AttributeUsage((global::System.AttributeTargets)1516)]
     public sealed partial class @NotRenamedAttribute : global::@System.@Attribute
     {
-        private static int __apiStubSite582;
+        private static int __apiStubSite567;
         [global::UnityEngine.ApiStub]
         public @NotRenamedAttribute()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.NotRenamedAttribute.ctor", ref __apiStubSite582);
+            global::UnityEngine.StubHits.Record("UnityEngine.NotRenamedAttribute.ctor", ref __apiStubSite567);
         }
     }
     public partial class @Object
     {
-        private static int __apiStubSite583;
+        private static int __apiStubSite568;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Object[] @FindObjectsOfTypeAll(global::@System.@Type @type)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Object.FindObjectsOfTypeAll", ref __apiStubSite583);
+            global::UnityEngine.StubHits.Record("UnityEngine.Object.FindObjectsOfTypeAll", ref __apiStubSite568);
             return default;
         }
     }
     public partial class @ParticleRenderer
     {
-        private static int __apiStubSite584;
-        private static int __apiStubSite585;
+        private static int __apiStubSite569;
+        private static int __apiStubSite570;
         public global::@UnityEngine.@AnimationCurve @heightCurve
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleRenderer.heightCurve", ref __apiStubSite584);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleRenderer.heightCurve", ref __apiStubSite569);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleRenderer.heightCurve", ref __apiStubSite585);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleRenderer.heightCurve", ref __apiStubSite570);
             }
         }
-        private static int __apiStubSite586;
+        private static int __apiStubSite571;
         public global::@UnityEngine.@Rect[] @uvTiles
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleRenderer.uvTiles", ref __apiStubSite586);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleRenderer.uvTiles", ref __apiStubSite571);
             }
         }
-        private static int __apiStubSite587;
-        private static int __apiStubSite588;
+        private static int __apiStubSite572;
+        private static int __apiStubSite573;
         public global::@UnityEngine.@AnimationCurve @widthCurve
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleRenderer.widthCurve", ref __apiStubSite587);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleRenderer.widthCurve", ref __apiStubSite572);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleRenderer.widthCurve", ref __apiStubSite588);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleRenderer.widthCurve", ref __apiStubSite573);
             }
         }
     }
     public partial class @ParticleSystem
     {
-        private static int __apiStubSite589;
+        private static int __apiStubSite574;
         public bool @isPaused
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.isPaused", ref __apiStubSite589);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.isPaused", ref __apiStubSite574);
                 return default;
             }
         }
-        private static int __apiStubSite590;
+        private static int __apiStubSite575;
         public bool @isStopped
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.isStopped", ref __apiStubSite590);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.isStopped", ref __apiStubSite575);
                 return default;
             }
         }
-        private static int __apiStubSite591;
-        private static int __apiStubSite592;
+        private static int __apiStubSite576;
+        private static int __apiStubSite577;
         public bool @loop
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.loop", ref __apiStubSite591);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.loop", ref __apiStubSite576);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.loop", ref __apiStubSite592);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.loop", ref __apiStubSite577);
             }
         }
-        private static int __apiStubSite593;
-        private static int __apiStubSite594;
+        private static int __apiStubSite578;
+        private static int __apiStubSite579;
         public int @maxParticles
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.maxParticles", ref __apiStubSite593);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.maxParticles", ref __apiStubSite578);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.maxParticles", ref __apiStubSite594);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.maxParticles", ref __apiStubSite579);
             }
         }
-        private static int __apiStubSite595;
+        private static int __apiStubSite580;
         public int @particleCount
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.particleCount", ref __apiStubSite595);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.particleCount", ref __apiStubSite580);
                 return default;
             }
         }
-        private static int __apiStubSite596;
+        private static int __apiStubSite581;
         public int @safeCollisionEventSize
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.safeCollisionEventSize", ref __apiStubSite596);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.safeCollisionEventSize", ref __apiStubSite581);
                 return default;
             }
         }
-        private static int __apiStubSite597;
+        private static int __apiStubSite582;
         public float @duration
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.duration", ref __apiStubSite597);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.duration", ref __apiStubSite582);
                 return default;
             }
         }
-        private static int __apiStubSite598;
-        private static int __apiStubSite599;
+        private static int __apiStubSite583;
+        private static int __apiStubSite584;
         public float @playbackSpeed
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.playbackSpeed", ref __apiStubSite598);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.playbackSpeed", ref __apiStubSite583);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.playbackSpeed", ref __apiStubSite599);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.playbackSpeed", ref __apiStubSite584);
             }
         }
-        private static int __apiStubSite600;
-        private static int __apiStubSite601;
+        private static int __apiStubSite585;
+        private static int __apiStubSite586;
         public float @startDelay
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startDelay", ref __apiStubSite600);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startDelay", ref __apiStubSite585);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startDelay", ref __apiStubSite601);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startDelay", ref __apiStubSite586);
             }
         }
-        private static int __apiStubSite602;
-        private static int __apiStubSite603;
+        private static int __apiStubSite587;
+        private static int __apiStubSite588;
         public float @startLifetime
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startLifetime", ref __apiStubSite602);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startLifetime", ref __apiStubSite587);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startLifetime", ref __apiStubSite603);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startLifetime", ref __apiStubSite588);
             }
         }
-        private static int __apiStubSite604;
-        private static int __apiStubSite605;
+        private static int __apiStubSite589;
+        private static int __apiStubSite590;
         public float @startRotation
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startRotation", ref __apiStubSite604);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startRotation", ref __apiStubSite589);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startRotation", ref __apiStubSite605);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startRotation", ref __apiStubSite590);
             }
         }
-        private static int __apiStubSite606;
-        private static int __apiStubSite607;
+        private static int __apiStubSite591;
+        private static int __apiStubSite592;
         public float @startSize
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startSize", ref __apiStubSite606);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startSize", ref __apiStubSite591);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startSize", ref __apiStubSite607);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startSize", ref __apiStubSite592);
             }
         }
-        private static int __apiStubSite608;
-        private static int __apiStubSite609;
+        private static int __apiStubSite593;
+        private static int __apiStubSite594;
         public float @startSpeed
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startSpeed", ref __apiStubSite608);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startSpeed", ref __apiStubSite593);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startSpeed", ref __apiStubSite609);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startSpeed", ref __apiStubSite594);
             }
         }
-        private static int __apiStubSite610;
+        private static int __apiStubSite595;
         public float @gravityModifier
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.gravityModifier", ref __apiStubSite610);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.gravityModifier", ref __apiStubSite595);
             }
         }
-        private static int __apiStubSite611;
-        private static int __apiStubSite612;
+        private static int __apiStubSite596;
+        private static int __apiStubSite597;
         public global::@UnityEngine.@Color @startColor
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startColor", ref __apiStubSite611);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startColor", ref __apiStubSite596);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startColor", ref __apiStubSite612);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.startColor", ref __apiStubSite597);
             }
         }
-        private static int __apiStubSite613;
+        private static int __apiStubSite598;
         [global::UnityEngine.ApiStub]
         public bool @IsAlive()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.IsAlive", ref __apiStubSite613);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.IsAlive", ref __apiStubSite598);
             return default;
         }
-        private static int __apiStubSite614;
+        private static int __apiStubSite599;
         [global::UnityEngine.ApiStub]
         public bool @IsAlive(bool @withChildren)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.IsAlive", ref __apiStubSite614);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.IsAlive", ref __apiStubSite599);
             return default;
         }
-        private static int __apiStubSite615;
+        private static int __apiStubSite600;
         [global::UnityEngine.ApiStub]
         public int @GetCollisionEvents(global::@UnityEngine.@GameObject @go, global::@UnityEngine.@ParticleSystem.@CollisionEvent[] @collisionEvents)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.GetCollisionEvents", ref __apiStubSite615);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.GetCollisionEvents", ref __apiStubSite600);
             return default;
         }
-        private static int __apiStubSite616;
+        private static int __apiStubSite601;
         [global::UnityEngine.ApiStub]
         public int @GetParticles(global::@UnityEngine.@ParticleSystem.@Particle[] @particles)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.GetParticles", ref __apiStubSite616);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.GetParticles", ref __apiStubSite601);
             return default;
         }
-        private static int __apiStubSite617;
+        private static int __apiStubSite602;
         [global::UnityEngine.ApiStub]
         public void @Clear()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Clear", ref __apiStubSite617);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Clear", ref __apiStubSite602);
         }
-        private static int __apiStubSite618;
+        private static int __apiStubSite603;
         [global::UnityEngine.ApiStub]
         public void @Clear(bool @withChildren)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Clear", ref __apiStubSite618);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Clear", ref __apiStubSite603);
         }
-        private static int __apiStubSite619;
+        private static int __apiStubSite604;
         [global::UnityEngine.ApiStub]
         public void @Emit(int @count)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Emit", ref __apiStubSite619);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Emit", ref __apiStubSite604);
         }
-        private static int __apiStubSite620;
+        private static int __apiStubSite605;
         [global::UnityEngine.ApiStub]
         public void @Emit(global::@UnityEngine.@ParticleSystem.@Particle @particle)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Emit", ref __apiStubSite620);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Emit", ref __apiStubSite605);
         }
-        private static int __apiStubSite621;
+        private static int __apiStubSite606;
         [global::UnityEngine.ApiStub]
         public void @Emit(global::@UnityEngine.@Vector3 @position, global::@UnityEngine.@Vector3 @velocity, float @size, float @lifetime, global::@UnityEngine.@Color32 @color)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Emit", ref __apiStubSite621);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Emit", ref __apiStubSite606);
         }
-        private static int __apiStubSite622;
+        private static int __apiStubSite607;
         [global::UnityEngine.ApiStub]
         public void @Play(bool @withChildren)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Play", ref __apiStubSite622);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Play", ref __apiStubSite607);
         }
-        private static int __apiStubSite623;
+        private static int __apiStubSite608;
         [global::UnityEngine.ApiStub]
         public void @SetParticles(global::@UnityEngine.@ParticleSystem.@Particle[] @particles, int @size)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.SetParticles", ref __apiStubSite623);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.SetParticles", ref __apiStubSite608);
         }
-        private static int __apiStubSite624;
+        private static int __apiStubSite609;
         [global::UnityEngine.ApiStub]
         public void @Simulate(float @t)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Simulate", ref __apiStubSite624);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Simulate", ref __apiStubSite609);
         }
-        private static int __apiStubSite625;
+        private static int __apiStubSite610;
         [global::UnityEngine.ApiStub]
         public void @Simulate(float @t, bool @withChildren, bool @restart)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Simulate", ref __apiStubSite625);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Simulate", ref __apiStubSite610);
         }
-        private static int __apiStubSite626;
+        private static int __apiStubSite611;
         [global::UnityEngine.ApiStub]
         public void @Stop(bool @withChildren)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Stop", ref __apiStubSite626);
+            global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem.Stop", ref __apiStubSite611);
         }
         [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
         public partial struct @CollisionEvent
         {
-            private static int __apiStubSite627;
+            private static int __apiStubSite612;
             public global::@UnityEngine.@Collider @collider
             {
                 [global::UnityEngine.ApiStub]
                 get
                 {
-                    global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem\u002BCollisionEvent.collider", ref __apiStubSite627);
+                    global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem\u002BCollisionEvent.collider", ref __apiStubSite612);
                     return default;
                 }
             }
-            private static int __apiStubSite628;
+            private static int __apiStubSite613;
             public global::@UnityEngine.@Vector3 @velocity
             {
                 [global::UnityEngine.ApiStub]
                 get
                 {
-                    global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem\u002BCollisionEvent.velocity", ref __apiStubSite628);
+                    global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystem\u002BCollisionEvent.velocity", ref __apiStubSite613);
                     return default;
                 }
             }
@@ -5517,73 +5396,73 @@ namespace @UnityEngine
     public sealed partial class @ParticleSystemRenderer : global::@UnityEngine.@Renderer
     {
         internal @ParticleSystemRenderer() { }
-        private static int __apiStubSite629;
-        private static int __apiStubSite630;
+        private static int __apiStubSite614;
+        private static int __apiStubSite615;
         public global::@UnityEngine.@Mesh @mesh
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystemRenderer.mesh", ref __apiStubSite629);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystemRenderer.mesh", ref __apiStubSite614);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystemRenderer.mesh", ref __apiStubSite630);
+                global::UnityEngine.StubHits.Record("UnityEngine.ParticleSystemRenderer.mesh", ref __apiStubSite615);
             }
         }
     }
     public partial class @PhysicMaterial
     {
-        private static int __apiStubSite631;
-        private static int __apiStubSite632;
+        private static int __apiStubSite616;
+        private static int __apiStubSite617;
         public float @dynamicFriction2
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.dynamicFriction2", ref __apiStubSite631);
+                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.dynamicFriction2", ref __apiStubSite616);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.dynamicFriction2", ref __apiStubSite632);
+                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.dynamicFriction2", ref __apiStubSite617);
             }
         }
-        private static int __apiStubSite633;
-        private static int __apiStubSite634;
+        private static int __apiStubSite618;
+        private static int __apiStubSite619;
         public float @staticFriction2
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.staticFriction2", ref __apiStubSite633);
+                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.staticFriction2", ref __apiStubSite618);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.staticFriction2", ref __apiStubSite634);
+                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.staticFriction2", ref __apiStubSite619);
             }
         }
-        private static int __apiStubSite635;
+        private static int __apiStubSite620;
         public global::@UnityEngine.@PhysicMaterialCombine @bounceCombine
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.bounceCombine", ref __apiStubSite635);
+                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.bounceCombine", ref __apiStubSite620);
             }
         }
-        private static int __apiStubSite636;
+        private static int __apiStubSite621;
         public global::@UnityEngine.@PhysicMaterialCombine @frictionCombine
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.frictionCombine", ref __apiStubSite636);
+                global::UnityEngine.StubHits.Record("UnityEngine.PhysicMaterial.frictionCombine", ref __apiStubSite621);
             }
         }
     }
@@ -5601,200 +5480,200 @@ namespace @UnityEngine
         public const int @kAllLayers = (int)(-1);
         public const int @kDefaultRaycastLayers = (int)(-5);
         public const int @kIgnoreRaycastLayer = (int)(4);
-        private static int __apiStubSite637;
-        private static int __apiStubSite638;
+        private static int __apiStubSite622;
+        private static int __apiStubSite623;
         public static int @solverIterationCount
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.solverIterationCount", ref __apiStubSite637);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.solverIterationCount", ref __apiStubSite622);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.solverIterationCount", ref __apiStubSite638);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.solverIterationCount", ref __apiStubSite623);
             }
         }
-        private static int __apiStubSite639;
-        private static int __apiStubSite640;
+        private static int __apiStubSite624;
+        private static int __apiStubSite625;
         public static float @bounceThreshold
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.bounceThreshold", ref __apiStubSite639);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.bounceThreshold", ref __apiStubSite624);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.bounceThreshold", ref __apiStubSite640);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.bounceThreshold", ref __apiStubSite625);
             }
         }
-        private static int __apiStubSite641;
-        private static int __apiStubSite642;
+        private static int __apiStubSite626;
+        private static int __apiStubSite627;
         public static float @maxAngularVelocity
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.maxAngularVelocity", ref __apiStubSite641);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.maxAngularVelocity", ref __apiStubSite626);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.maxAngularVelocity", ref __apiStubSite642);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.maxAngularVelocity", ref __apiStubSite627);
             }
         }
-        private static int __apiStubSite643;
-        private static int __apiStubSite644;
+        private static int __apiStubSite628;
+        private static int __apiStubSite629;
         public static float @minPenetrationForPenalty
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.minPenetrationForPenalty", ref __apiStubSite643);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.minPenetrationForPenalty", ref __apiStubSite628);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.minPenetrationForPenalty", ref __apiStubSite644);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.minPenetrationForPenalty", ref __apiStubSite629);
             }
         }
-        private static int __apiStubSite645;
-        private static int __apiStubSite646;
+        private static int __apiStubSite630;
+        private static int __apiStubSite631;
         public static float @sleepAngularVelocity
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.sleepAngularVelocity", ref __apiStubSite645);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.sleepAngularVelocity", ref __apiStubSite630);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.sleepAngularVelocity", ref __apiStubSite646);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.sleepAngularVelocity", ref __apiStubSite631);
             }
         }
-        private static int __apiStubSite647;
-        private static int __apiStubSite648;
+        private static int __apiStubSite632;
+        private static int __apiStubSite633;
         public static float @sleepVelocity
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.sleepVelocity", ref __apiStubSite647);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.sleepVelocity", ref __apiStubSite632);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics.sleepVelocity", ref __apiStubSite648);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics.sleepVelocity", ref __apiStubSite633);
             }
         }
-        private static int __apiStubSite649;
+        private static int __apiStubSite634;
         [global::UnityEngine.ApiStub]
         public static bool @CapsuleCast(global::@UnityEngine.@Vector3 @point1, global::@UnityEngine.@Vector3 @point2, float @radius, global::@UnityEngine.@Vector3 @direction)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CapsuleCast", ref __apiStubSite649);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CapsuleCast", ref __apiStubSite634);
             return default;
         }
-        private static int __apiStubSite650;
+        private static int __apiStubSite635;
         [global::UnityEngine.ApiStub]
         public static bool @CapsuleCast(global::@UnityEngine.@Vector3 @point1, global::@UnityEngine.@Vector3 @point2, float @radius, global::@UnityEngine.@Vector3 @direction, float @maxDistance)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CapsuleCast", ref __apiStubSite650);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CapsuleCast", ref __apiStubSite635);
             return default;
         }
-        private static int __apiStubSite651;
+        private static int __apiStubSite636;
         [global::UnityEngine.ApiStub]
         public static bool @CapsuleCast(global::@UnityEngine.@Vector3 @point1, global::@UnityEngine.@Vector3 @point2, float @radius, global::@UnityEngine.@Vector3 @direction, float @maxDistance, int @layerMask)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CapsuleCast", ref __apiStubSite651);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CapsuleCast", ref __apiStubSite636);
             return default;
         }
-        private static int __apiStubSite652;
+        private static int __apiStubSite637;
         [global::UnityEngine.ApiStub]
         public static bool @CapsuleCast(global::@UnityEngine.@Vector3 @point1, global::@UnityEngine.@Vector3 @point2, float @radius, global::@UnityEngine.@Vector3 @direction, out global::@UnityEngine.@RaycastHit @hitInfo, float @maxDistance)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CapsuleCast", ref __apiStubSite652);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CapsuleCast", ref __apiStubSite637);
             @hitInfo = default;
             return default;
         }
-        private static int __apiStubSite653;
+        private static int __apiStubSite638;
         [global::UnityEngine.ApiStub]
         public static bool @CapsuleCast(global::@UnityEngine.@Vector3 @point1, global::@UnityEngine.@Vector3 @point2, float @radius, global::@UnityEngine.@Vector3 @direction, out global::@UnityEngine.@RaycastHit @hitInfo, float @maxDistance, int @layerMask)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CapsuleCast", ref __apiStubSite653);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CapsuleCast", ref __apiStubSite638);
             @hitInfo = default;
             return default;
         }
-        private static int __apiStubSite654;
+        private static int __apiStubSite639;
         [global::UnityEngine.ApiStub]
         public static bool @CheckCapsule(global::@UnityEngine.@Vector3 @start, global::@UnityEngine.@Vector3 @end, float @radius)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CheckCapsule", ref __apiStubSite654);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CheckCapsule", ref __apiStubSite639);
             return default;
         }
-        private static int __apiStubSite655;
+        private static int __apiStubSite640;
         [global::UnityEngine.ApiStub]
         public static bool @CheckCapsule(global::@UnityEngine.@Vector3 @start, global::@UnityEngine.@Vector3 @end, float @radius, int @layermask)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CheckCapsule", ref __apiStubSite655);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.CheckCapsule", ref __apiStubSite640);
             return default;
         }
-        private static int __apiStubSite656;
+        private static int __apiStubSite641;
         [global::UnityEngine.ApiStub]
         public static bool @SphereCast(global::@UnityEngine.@Ray @ray, float @radius, float @maxDistance)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCast", ref __apiStubSite656);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCast", ref __apiStubSite641);
             return default;
         }
-        private static int __apiStubSite657;
+        private static int __apiStubSite642;
         [global::UnityEngine.ApiStub]
         public static bool @SphereCast(global::@UnityEngine.@Ray @ray, float @radius, float @maxDistance, int @layerMask)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCast", ref __apiStubSite657);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCast", ref __apiStubSite642);
             return default;
         }
-        private static int __apiStubSite658;
+        private static int __apiStubSite643;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@RaycastHit[] @SphereCastAll(global::@UnityEngine.@Ray @ray, float @radius, float @maxDistance)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCastAll", ref __apiStubSite658);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCastAll", ref __apiStubSite643);
             return default;
         }
-        private static int __apiStubSite659;
+        private static int __apiStubSite644;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@RaycastHit[] @SphereCastAll(global::@UnityEngine.@Ray @ray, float @radius, float @maxDistance, int @layerMask)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCastAll", ref __apiStubSite659);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCastAll", ref __apiStubSite644);
             return default;
         }
-        private static int __apiStubSite660;
+        private static int __apiStubSite645;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@RaycastHit[] @SphereCastAll(global::@UnityEngine.@Vector3 @origin, float @radius, global::@UnityEngine.@Vector3 @direction)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCastAll", ref __apiStubSite660);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCastAll", ref __apiStubSite645);
             return default;
         }
-        private static int __apiStubSite661;
+        private static int __apiStubSite646;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@RaycastHit[] @SphereCastAll(global::@UnityEngine.@Vector3 @origin, float @radius, global::@UnityEngine.@Vector3 @direction, float @maxDistance)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCastAll", ref __apiStubSite661);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCastAll", ref __apiStubSite646);
             return default;
         }
-        private static int __apiStubSite662;
+        private static int __apiStubSite647;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@RaycastHit[] @SphereCastAll(global::@UnityEngine.@Vector3 @origin, float @radius, global::@UnityEngine.@Vector3 @direction, float @maxDistance, int @layerMask)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCastAll", ref __apiStubSite662);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics.SphereCastAll", ref __apiStubSite647);
             return default;
         }
     }
@@ -5803,165 +5682,165 @@ namespace @UnityEngine
         public const int @AllLayers = (int)(-1);
         public const int @DefaultRaycastLayers = (int)(-5);
         public const int @IgnoreRaycastLayer = (int)(4);
-        private static int __apiStubSite663;
-        private static int __apiStubSite664;
+        private static int __apiStubSite648;
+        private static int __apiStubSite649;
         public static bool @raycastsHitTriggers
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.raycastsHitTriggers", ref __apiStubSite663);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.raycastsHitTriggers", ref __apiStubSite648);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.raycastsHitTriggers", ref __apiStubSite664);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.raycastsHitTriggers", ref __apiStubSite649);
             }
         }
-        private static int __apiStubSite665;
-        private static int __apiStubSite666;
+        private static int __apiStubSite650;
+        private static int __apiStubSite651;
         public static int @positionIterations
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.positionIterations", ref __apiStubSite665);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.positionIterations", ref __apiStubSite650);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.positionIterations", ref __apiStubSite666);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.positionIterations", ref __apiStubSite651);
             }
         }
-        private static int __apiStubSite667;
-        private static int __apiStubSite668;
+        private static int __apiStubSite652;
+        private static int __apiStubSite653;
         public static int @velocityIterations
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.velocityIterations", ref __apiStubSite667);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.velocityIterations", ref __apiStubSite652);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.velocityIterations", ref __apiStubSite668);
+                global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.velocityIterations", ref __apiStubSite653);
             }
         }
-        private static int __apiStubSite669;
+        private static int __apiStubSite654;
         [global::UnityEngine.ApiStub]
         public static bool @GetIgnoreLayerCollision(int @layer1, int @layer2)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.GetIgnoreLayerCollision", ref __apiStubSite669);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.GetIgnoreLayerCollision", ref __apiStubSite654);
             return default;
         }
-        private static int __apiStubSite670;
+        private static int __apiStubSite655;
         [global::UnityEngine.ApiStub]
         public static void @IgnoreCollision(global::@UnityEngine.@Collider2D @collider1, global::@UnityEngine.@Collider2D @collider2)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.IgnoreCollision", ref __apiStubSite670);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.IgnoreCollision", ref __apiStubSite655);
         }
-        private static int __apiStubSite671;
+        private static int __apiStubSite656;
         [global::UnityEngine.ApiStub]
         public static void @IgnoreCollision(global::@UnityEngine.@Collider2D @collider1, global::@UnityEngine.@Collider2D @collider2, bool @ignore)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.IgnoreCollision", ref __apiStubSite671);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.IgnoreCollision", ref __apiStubSite656);
         }
-        private static int __apiStubSite672;
+        private static int __apiStubSite657;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Collider2D @OverlapArea(global::@UnityEngine.@Vector2 @pointA, global::@UnityEngine.@Vector2 @pointB, int @layerMask, float @minDepth, float @maxDepth)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapArea", ref __apiStubSite672);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapArea", ref __apiStubSite657);
             return default;
         }
-        private static int __apiStubSite673;
+        private static int __apiStubSite658;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Collider2D @OverlapCircle(global::@UnityEngine.@Vector2 @point, float @radius)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapCircle", ref __apiStubSite673);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapCircle", ref __apiStubSite658);
             return default;
         }
-        private static int __apiStubSite674;
+        private static int __apiStubSite659;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Collider2D @OverlapCircle(global::@UnityEngine.@Vector2 @point, float @radius, int @layerMask)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapCircle", ref __apiStubSite674);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapCircle", ref __apiStubSite659);
             return default;
         }
-        private static int __apiStubSite675;
+        private static int __apiStubSite660;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Collider2D @OverlapCircle(global::@UnityEngine.@Vector2 @point, float @radius, int @layerMask, float @minDepth, float @maxDepth)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapCircle", ref __apiStubSite675);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapCircle", ref __apiStubSite660);
             return default;
         }
-        private static int __apiStubSite676;
+        private static int __apiStubSite661;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Collider2D @OverlapPoint(global::@UnityEngine.@Vector2 @point)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapPoint", ref __apiStubSite676);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapPoint", ref __apiStubSite661);
             return default;
         }
-        private static int __apiStubSite677;
+        private static int __apiStubSite662;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Collider2D[] @OverlapAreaAll(global::@UnityEngine.@Vector2 @pointA, global::@UnityEngine.@Vector2 @pointB, int @layerMask)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapAreaAll", ref __apiStubSite677);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.OverlapAreaAll", ref __apiStubSite662);
             return default;
         }
-        private static int __apiStubSite678;
+        private static int __apiStubSite663;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@RaycastHit2D @Linecast(global::@UnityEngine.@Vector2 @start, global::@UnityEngine.@Vector2 @end, int @layerMask)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.Linecast", ref __apiStubSite678);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.Linecast", ref __apiStubSite663);
             return default;
         }
-        private static int __apiStubSite679;
+        private static int __apiStubSite664;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@RaycastHit2D @Raycast(global::@UnityEngine.@Vector2 @origin, global::@UnityEngine.@Vector2 @direction)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.Raycast", ref __apiStubSite679);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.Raycast", ref __apiStubSite664);
             return default;
         }
-        private static int __apiStubSite680;
+        private static int __apiStubSite665;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@RaycastHit2D @Raycast(global::@UnityEngine.@Vector2 @origin, global::@UnityEngine.@Vector2 @direction, float @distance, int @layerMask)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.Raycast", ref __apiStubSite680);
+            global::UnityEngine.StubHits.Record("UnityEngine.Physics2D.Raycast", ref __apiStubSite665);
             return default;
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @Ping
     {
-        private static int __apiStubSite681;
+        private static int __apiStubSite666;
         public bool @isDone
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Ping.isDone", ref __apiStubSite681);
+                global::UnityEngine.StubHits.Record("UnityEngine.Ping.isDone", ref __apiStubSite666);
                 return default;
             }
         }
-        private static int __apiStubSite682;
+        private static int __apiStubSite667;
         public int @time
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Ping.time", ref __apiStubSite682);
+                global::UnityEngine.StubHits.Record("UnityEngine.Ping.time", ref __apiStubSite667);
                 return default;
             }
         }
-        private static int __apiStubSite683;
+        private static int __apiStubSite668;
         [global::UnityEngine.ApiStub]
         public @Ping(string @address)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Ping.ctor", ref __apiStubSite683);
+            global::UnityEngine.StubHits.Record("UnityEngine.Ping.ctor", ref __apiStubSite668);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -5971,147 +5850,147 @@ namespace @UnityEngine
     }
     public partial class @PolygonCollider2D
     {
-        private static int __apiStubSite684;
+        private static int __apiStubSite669;
         public int @pathCount
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.PolygonCollider2D.pathCount", ref __apiStubSite684);
+                global::UnityEngine.StubHits.Record("UnityEngine.PolygonCollider2D.pathCount", ref __apiStubSite669);
             }
         }
-        private static int __apiStubSite685;
+        private static int __apiStubSite670;
         [global::UnityEngine.ApiStub]
         public int @GetTotalPointCount()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.PolygonCollider2D.GetTotalPointCount", ref __apiStubSite685);
+            global::UnityEngine.StubHits.Record("UnityEngine.PolygonCollider2D.GetTotalPointCount", ref __apiStubSite670);
             return default;
         }
-        private static int __apiStubSite686;
+        private static int __apiStubSite671;
         [global::UnityEngine.ApiStub]
         public void @SetPath(int @index, global::@UnityEngine.@Vector2[] @points)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.PolygonCollider2D.SetPath", ref __apiStubSite686);
+            global::UnityEngine.StubHits.Record("UnityEngine.PolygonCollider2D.SetPath", ref __apiStubSite671);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @ProceduralMaterial : global::@UnityEngine.@Material
     {
         internal @ProceduralMaterial() : base(default(string)) { }
-        private static int __apiStubSite687;
+        private static int __apiStubSite672;
         public bool @isReadable
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.isReadable", ref __apiStubSite687);
+                global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.isReadable", ref __apiStubSite672);
             }
         }
-        private static int __apiStubSite688;
+        private static int __apiStubSite673;
         [global::UnityEngine.ApiStub]
         public float @GetProceduralFloat(string @inputName)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.GetProceduralFloat", ref __apiStubSite688);
+            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.GetProceduralFloat", ref __apiStubSite673);
             return default;
         }
-        private static int __apiStubSite689;
+        private static int __apiStubSite674;
         [global::UnityEngine.ApiStub]
         public void @RebuildTexturesImmediately()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.RebuildTexturesImmediately", ref __apiStubSite689);
+            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.RebuildTexturesImmediately", ref __apiStubSite674);
         }
-        private static int __apiStubSite690;
+        private static int __apiStubSite675;
         [global::UnityEngine.ApiStub]
         public void @RebuildTextures()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.RebuildTextures", ref __apiStubSite690);
+            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.RebuildTextures", ref __apiStubSite675);
         }
-        private static int __apiStubSite691;
+        private static int __apiStubSite676;
         [global::UnityEngine.ApiStub]
         public void @SetProceduralBoolean(string @inputName, bool @value)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.SetProceduralBoolean", ref __apiStubSite691);
+            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.SetProceduralBoolean", ref __apiStubSite676);
         }
-        private static int __apiStubSite692;
+        private static int __apiStubSite677;
         [global::UnityEngine.ApiStub]
         public void @SetProceduralColor(string @inputName, global::@UnityEngine.@Color @value)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.SetProceduralColor", ref __apiStubSite692);
+            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.SetProceduralColor", ref __apiStubSite677);
         }
-        private static int __apiStubSite693;
+        private static int __apiStubSite678;
         [global::UnityEngine.ApiStub]
         public void @SetProceduralFloat(string @inputName, float @value)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.SetProceduralFloat", ref __apiStubSite693);
+            global::UnityEngine.StubHits.Record("UnityEngine.ProceduralMaterial.SetProceduralFloat", ref __apiStubSite678);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @Profiler
     {
         internal @Profiler() { }
-        private static int __apiStubSite694;
+        private static int __apiStubSite679;
         public static bool @supported
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Profiler.supported", ref __apiStubSite694);
+                global::UnityEngine.StubHits.Record("UnityEngine.Profiler.supported", ref __apiStubSite679);
                 return default;
             }
         }
-        private static int __apiStubSite695;
+        private static int __apiStubSite680;
         public static bool @enableBinaryLog
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Profiler.enableBinaryLog", ref __apiStubSite695);
+                global::UnityEngine.StubHits.Record("UnityEngine.Profiler.enableBinaryLog", ref __apiStubSite680);
             }
         }
-        private static int __apiStubSite696;
+        private static int __apiStubSite681;
         public static bool @enabled
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Profiler.enabled", ref __apiStubSite696);
+                global::UnityEngine.StubHits.Record("UnityEngine.Profiler.enabled", ref __apiStubSite681);
             }
         }
-        private static int __apiStubSite697;
+        private static int __apiStubSite682;
         public static string @logFile
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Profiler.logFile", ref __apiStubSite697);
+                global::UnityEngine.StubHits.Record("UnityEngine.Profiler.logFile", ref __apiStubSite682);
             }
         }
-        private static int __apiStubSite698;
+        private static int __apiStubSite683;
         [global::UnityEngine.ApiStub]
         public static int @GetRuntimeMemorySize(global::@UnityEngine.@Object @o)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Profiler.GetRuntimeMemorySize", ref __apiStubSite698);
+            global::UnityEngine.StubHits.Record("UnityEngine.Profiler.GetRuntimeMemorySize", ref __apiStubSite683);
             return default;
         }
-        private static int __apiStubSite699;
+        private static int __apiStubSite684;
         [global::UnityEngine.ApiStub]
         public static uint @GetMonoHeapSize()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Profiler.GetMonoHeapSize", ref __apiStubSite699);
+            global::UnityEngine.StubHits.Record("UnityEngine.Profiler.GetMonoHeapSize", ref __apiStubSite684);
             return default;
         }
-        private static int __apiStubSite700;
+        private static int __apiStubSite685;
         [global::UnityEngine.ApiStub]
         public static uint @GetMonoUsedSize()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Profiler.GetMonoUsedSize", ref __apiStubSite700);
+            global::UnityEngine.StubHits.Record("UnityEngine.Profiler.GetMonoUsedSize", ref __apiStubSite685);
             return default;
         }
-        private static int __apiStubSite701;
+        private static int __apiStubSite686;
         [global::UnityEngine.ApiStub]
         public static uint @GetTotalAllocatedMemory()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Profiler.GetTotalAllocatedMemory", ref __apiStubSite701);
+            global::UnityEngine.StubHits.Record("UnityEngine.Profiler.GetTotalAllocatedMemory", ref __apiStubSite686);
             return default;
         }
     }
@@ -6119,189 +5998,189 @@ namespace @UnityEngine
     public sealed partial class @Projector : global::@UnityEngine.@Behaviour
     {
         internal @Projector() { }
-        private static int __apiStubSite702;
-        private static int __apiStubSite703;
+        private static int __apiStubSite687;
+        private static int __apiStubSite688;
         public float @fieldOfView
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.fieldOfView", ref __apiStubSite702);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.fieldOfView", ref __apiStubSite687);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.fieldOfView", ref __apiStubSite703);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.fieldOfView", ref __apiStubSite688);
             }
         }
-        private static int __apiStubSite704;
-        private static int __apiStubSite705;
+        private static int __apiStubSite689;
+        private static int __apiStubSite690;
         public float @orthoGraphicSize
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.orthoGraphicSize", ref __apiStubSite704);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.orthoGraphicSize", ref __apiStubSite689);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.orthoGraphicSize", ref __apiStubSite705);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.orthoGraphicSize", ref __apiStubSite690);
             }
         }
-        private static int __apiStubSite706;
-        private static int __apiStubSite707;
+        private static int __apiStubSite691;
+        private static int __apiStubSite692;
         public float @orthographicSize
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.orthographicSize", ref __apiStubSite706);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.orthographicSize", ref __apiStubSite691);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.orthographicSize", ref __apiStubSite707);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.orthographicSize", ref __apiStubSite692);
             }
         }
-        private static int __apiStubSite708;
+        private static int __apiStubSite693;
         public float @aspectRatio
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.aspectRatio", ref __apiStubSite708);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.aspectRatio", ref __apiStubSite693);
             }
         }
-        private static int __apiStubSite709;
+        private static int __apiStubSite694;
         public float @farClipPlane
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.farClipPlane", ref __apiStubSite709);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.farClipPlane", ref __apiStubSite694);
             }
         }
-        private static int __apiStubSite710;
+        private static int __apiStubSite695;
         public int @ignoreLayers
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.ignoreLayers", ref __apiStubSite710);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.ignoreLayers", ref __apiStubSite695);
             }
         }
-        private static int __apiStubSite711;
+        private static int __apiStubSite696;
         public bool @isOrthoGraphic
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.isOrthoGraphic", ref __apiStubSite711);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.isOrthoGraphic", ref __apiStubSite696);
             }
         }
-        private static int __apiStubSite712;
-        private static int __apiStubSite713;
+        private static int __apiStubSite697;
+        private static int __apiStubSite698;
         public global::@UnityEngine.@Material @material
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.material", ref __apiStubSite712);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.material", ref __apiStubSite697);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.material", ref __apiStubSite713);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.material", ref __apiStubSite698);
             }
         }
-        private static int __apiStubSite714;
+        private static int __apiStubSite699;
         public float @nearClipPlane
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Projector.nearClipPlane", ref __apiStubSite714);
+                global::UnityEngine.StubHits.Record("UnityEngine.Projector.nearClipPlane", ref __apiStubSite699);
             }
         }
     }
     public static partial class @QualitySettings
     {
-        private static int __apiStubSite715;
-        private static int __apiStubSite716;
+        private static int __apiStubSite700;
+        private static int __apiStubSite701;
         public static int @maximumLODLevel
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.maximumLODLevel", ref __apiStubSite715);
+                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.maximumLODLevel", ref __apiStubSite700);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.maximumLODLevel", ref __apiStubSite716);
+                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.maximumLODLevel", ref __apiStubSite701);
             }
         }
-        private static int __apiStubSite717;
-        private static int __apiStubSite718;
+        private static int __apiStubSite702;
+        private static int __apiStubSite703;
         public static float @lodBias
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.lodBias", ref __apiStubSite717);
+                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.lodBias", ref __apiStubSite702);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.lodBias", ref __apiStubSite718);
+                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.lodBias", ref __apiStubSite703);
             }
         }
-        private static int __apiStubSite719;
-        private static int __apiStubSite720;
+        private static int __apiStubSite704;
+        private static int __apiStubSite705;
         public static global::@UnityEngine.@BlendWeights @blendWeights
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.blendWeights", ref __apiStubSite719);
+                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.blendWeights", ref __apiStubSite704);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.blendWeights", ref __apiStubSite720);
+                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.blendWeights", ref __apiStubSite705);
             }
         }
-        private static int __apiStubSite721;
-        private static int __apiStubSite722;
+        private static int __apiStubSite706;
+        private static int __apiStubSite707;
         public static global::@UnityEngine.@ShadowProjection @shadowProjection
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.shadowProjection", ref __apiStubSite721);
+                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.shadowProjection", ref __apiStubSite706);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.shadowProjection", ref __apiStubSite722);
+                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.shadowProjection", ref __apiStubSite707);
             }
         }
-        private static int __apiStubSite723;
+        private static int __apiStubSite708;
         public static global::@UnityEngine.@ColorSpace @activeColorSpace
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.activeColorSpace", ref __apiStubSite723);
+                global::UnityEngine.StubHits.Record("UnityEngine.QualitySettings.activeColorSpace", ref __apiStubSite708);
                 return default;
             }
         }
@@ -6309,31 +6188,31 @@ namespace @UnityEngine
     public partial struct @Quaternion
     {
         public const float @kEpsilon = (float)(1E-06F);
-        private static int __apiStubSite724;
+        private static int __apiStubSite709;
         [global::UnityEngine.ApiStub]
         public void @SetEulerAngles(global::@UnityEngine.@Vector3 @euler)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Quaternion.SetEulerAngles", ref __apiStubSite724);
+            global::UnityEngine.StubHits.Record("UnityEngine.Quaternion.SetEulerAngles", ref __apiStubSite709);
         }
-        private static int __apiStubSite725;
+        private static int __apiStubSite710;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Vector3 @ToEulerAngles()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Quaternion.ToEulerAngles", ref __apiStubSite725);
+            global::UnityEngine.StubHits.Record("UnityEngine.Quaternion.ToEulerAngles", ref __apiStubSite710);
             return default;
         }
-        private static int __apiStubSite726;
+        private static int __apiStubSite711;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Quaternion @EulerAngles(float @x, float @y, float @z)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Quaternion.EulerAngles", ref __apiStubSite726);
+            global::UnityEngine.StubHits.Record("UnityEngine.Quaternion.EulerAngles", ref __apiStubSite711);
             return default;
         }
-        private static int __apiStubSite727;
+        private static int __apiStubSite712;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Quaternion @EulerAngles(global::@UnityEngine.@Vector3 @euler)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Quaternion.EulerAngles", ref __apiStubSite727);
+            global::UnityEngine.StubHits.Record("UnityEngine.Quaternion.EulerAngles", ref __apiStubSite712);
             return default;
         }
     }
@@ -6341,37 +6220,37 @@ namespace @UnityEngine
     [global::System.AttributeUsage((global::System.AttributeTargets)64, AllowMultiple = true)]
     public sealed partial class @RPC : global::@System.@Attribute
     {
-        private static int __apiStubSite728;
+        private static int __apiStubSite713;
         [global::UnityEngine.ApiStub]
         public @RPC()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.RPC.ctor", ref __apiStubSite728);
+            global::UnityEngine.StubHits.Record("UnityEngine.RPC.ctor", ref __apiStubSite713);
         }
     }
     public static partial class @Random
     {
-        private static int __apiStubSite729;
+        private static int __apiStubSite714;
         public static global::@UnityEngine.@Quaternion @rotationUniform
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Random.rotationUniform", ref __apiStubSite729);
+                global::UnityEngine.StubHits.Record("UnityEngine.Random.rotationUniform", ref __apiStubSite714);
                 return default;
             }
         }
-        private static int __apiStubSite730;
+        private static int __apiStubSite715;
         [global::UnityEngine.ApiStub]
         public static int @RandomRange(int @min, int @max)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Random.RandomRange", ref __apiStubSite730);
+            global::UnityEngine.StubHits.Record("UnityEngine.Random.RandomRange", ref __apiStubSite715);
             return default;
         }
-        private static int __apiStubSite731;
+        private static int __apiStubSite716;
         [global::UnityEngine.ApiStub]
         public static float @RandomRange(float @min, float @max)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Random.RandomRange", ref __apiStubSite731);
+            global::UnityEngine.StubHits.Record("UnityEngine.Random.RandomRange", ref __apiStubSite716);
             return default;
         }
     }
@@ -6382,23 +6261,23 @@ namespace @UnityEngine
     }
     public partial struct @RaycastHit
     {
-        private static int __apiStubSite732;
+        private static int __apiStubSite717;
         public global::@UnityEngine.@Vector2 @lightmapCoord
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit.lightmapCoord", ref __apiStubSite732);
+                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit.lightmapCoord", ref __apiStubSite717);
                 return default;
             }
         }
-        private static int __apiStubSite733;
+        private static int __apiStubSite718;
         public global::@UnityEngine.@Vector3 @barycentricCoordinate
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit.barycentricCoordinate", ref __apiStubSite733);
+                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit.barycentricCoordinate", ref __apiStubSite718);
                 return default;
             }
         }
@@ -6406,61 +6285,61 @@ namespace @UnityEngine
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public partial struct @RaycastHit2D
     {
-        private static int __apiStubSite734;
+        private static int __apiStubSite719;
         public float @fraction
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit2D.fraction", ref __apiStubSite734);
+                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit2D.fraction", ref __apiStubSite719);
                 return default;
             }
         }
-        private static int __apiStubSite735;
+        private static int __apiStubSite720;
         public global::@UnityEngine.@Collider2D @collider
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit2D.collider", ref __apiStubSite735);
+                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit2D.collider", ref __apiStubSite720);
                 return default;
             }
         }
-        private static int __apiStubSite736;
+        private static int __apiStubSite721;
         public global::@UnityEngine.@Transform @transform
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit2D.transform", ref __apiStubSite736);
+                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit2D.transform", ref __apiStubSite721);
                 return default;
             }
         }
-        private static int __apiStubSite737;
+        private static int __apiStubSite722;
         public global::@UnityEngine.@Vector2 @point
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit2D.point", ref __apiStubSite737);
+                global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit2D.point", ref __apiStubSite722);
                 return default;
             }
         }
-        private static int __apiStubSite738;
+        private static int __apiStubSite723;
         [global::UnityEngine.ApiStub]
         public static implicit operator bool(global::@UnityEngine.@RaycastHit2D @hit)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit2D.op_Implicit", ref __apiStubSite738);
+            global::UnityEngine.StubHits.Record("UnityEngine.RaycastHit2D.op_Implicit", ref __apiStubSite723);
             return default;
         }
     }
     public partial struct @Rect
     {
-        private static int __apiStubSite739;
+        private static int __apiStubSite724;
         [global::UnityEngine.ApiStub]
         public string @ToString(string @format)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rect.ToString", ref __apiStubSite739);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rect.ToString", ref __apiStubSite724);
             return default;
         }
     }
@@ -6468,34 +6347,34 @@ namespace @UnityEngine
     public sealed partial class @RectTransformUtility
     {
         internal @RectTransformUtility() { }
-        private static int __apiStubSite740;
+        private static int __apiStubSite725;
         [global::UnityEngine.ApiStub]
         public static bool @RectangleContainsScreenPoint(global::@UnityEngine.@RectTransform @rect, global::@UnityEngine.@Vector2 @screenPoint, global::@UnityEngine.@Camera @cam)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.RectTransformUtility.RectangleContainsScreenPoint", ref __apiStubSite740);
+            global::UnityEngine.StubHits.Record("UnityEngine.RectTransformUtility.RectangleContainsScreenPoint", ref __apiStubSite725);
             return default;
         }
-        private static int __apiStubSite741;
+        private static int __apiStubSite726;
         [global::UnityEngine.ApiStub]
         public static bool @ScreenPointToLocalPointInRectangle(global::@UnityEngine.@RectTransform @rect, global::@UnityEngine.@Vector2 @screenPoint, global::@UnityEngine.@Camera @cam, out global::@UnityEngine.@Vector2 @localPoint)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.RectTransformUtility.ScreenPointToLocalPointInRectangle", ref __apiStubSite741);
+            global::UnityEngine.StubHits.Record("UnityEngine.RectTransformUtility.ScreenPointToLocalPointInRectangle", ref __apiStubSite726);
             @localPoint = default;
             return default;
         }
-        private static int __apiStubSite742;
+        private static int __apiStubSite727;
         [global::UnityEngine.ApiStub]
         public static bool @ScreenPointToWorldPointInRectangle(global::@UnityEngine.@RectTransform @rect, global::@UnityEngine.@Vector2 @screenPoint, global::@UnityEngine.@Camera @cam, out global::@UnityEngine.@Vector3 @worldPoint)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.RectTransformUtility.ScreenPointToWorldPointInRectangle", ref __apiStubSite742);
+            global::UnityEngine.StubHits.Record("UnityEngine.RectTransformUtility.ScreenPointToWorldPointInRectangle", ref __apiStubSite727);
             @worldPoint = default;
             return default;
         }
-        private static int __apiStubSite743;
+        private static int __apiStubSite728;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Vector2 @WorldToScreenPoint(global::@UnityEngine.@Camera @cam, global::@UnityEngine.@Vector3 @worldPoint)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.RectTransformUtility.WorldToScreenPoint", ref __apiStubSite743);
+            global::UnityEngine.StubHits.Record("UnityEngine.RectTransformUtility.WorldToScreenPoint", ref __apiStubSite728);
             return default;
         }
     }
@@ -6503,18 +6382,18 @@ namespace @UnityEngine
     public partial class @RefCounted
     {
         internal @RefCounted() { }
-        private static int __apiStubSite744;
+        private static int __apiStubSite729;
         [global::UnityEngine.ApiStub]
         public static bool operator ==(global::@UnityEngine.@RefCounted @x, global::@UnityEngine.@RefCounted @y)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.RefCounted.op_Equality", ref __apiStubSite744);
+            global::UnityEngine.StubHits.Record("UnityEngine.RefCounted.op_Equality", ref __apiStubSite729);
             return default;
         }
-        private static int __apiStubSite745;
+        private static int __apiStubSite730;
         [global::UnityEngine.ApiStub]
         public static bool operator !=(global::@UnityEngine.@RefCounted @x, global::@UnityEngine.@RefCounted @y)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.RefCounted.op_Inequality", ref __apiStubSite745);
+            global::UnityEngine.StubHits.Record("UnityEngine.RefCounted.op_Inequality", ref __apiStubSite730);
             return default;
         }
     }
@@ -6524,116 +6403,116 @@ namespace @UnityEngine
     }
     public static partial class @RenderSettings
     {
-        private static int __apiStubSite746;
+        private static int __apiStubSite731;
         public static float @ambientIntensity
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RenderSettings.ambientIntensity", ref __apiStubSite746);
+                global::UnityEngine.StubHits.Record("UnityEngine.RenderSettings.ambientIntensity", ref __apiStubSite731);
             }
         }
-        private static int __apiStubSite747;
+        private static int __apiStubSite732;
         public static global::@UnityEngine.@Color @ambientSkyColor
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RenderSettings.ambientSkyColor", ref __apiStubSite747);
+                global::UnityEngine.StubHits.Record("UnityEngine.RenderSettings.ambientSkyColor", ref __apiStubSite732);
             }
         }
     }
     public partial class @RenderTexture
     {
-        private static int __apiStubSite748;
-        private static int __apiStubSite749;
+        private static int __apiStubSite733;
+        private static int __apiStubSite734;
         public bool @useMipMap
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.useMipMap", ref __apiStubSite748);
+                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.useMipMap", ref __apiStubSite733);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.useMipMap", ref __apiStubSite749);
+                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.useMipMap", ref __apiStubSite734);
             }
         }
-        private static int __apiStubSite750;
+        private static int __apiStubSite735;
         public int @antiAliasing
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.antiAliasing", ref __apiStubSite750);
+                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.antiAliasing", ref __apiStubSite735);
             }
         }
-        private static int __apiStubSite751;
+        private static int __apiStubSite736;
         public bool @enableRandomWrite
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.enableRandomWrite", ref __apiStubSite751);
+                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.enableRandomWrite", ref __apiStubSite736);
             }
         }
-        private static int __apiStubSite752;
+        private static int __apiStubSite737;
         public bool @generateMips
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.generateMips", ref __apiStubSite752);
+                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.generateMips", ref __apiStubSite737);
             }
         }
-        private static int __apiStubSite753;
+        private static int __apiStubSite738;
         public bool @isCubemap
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.isCubemap", ref __apiStubSite753);
+                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.isCubemap", ref __apiStubSite738);
             }
         }
-        private static int __apiStubSite754;
+        private static int __apiStubSite739;
         public global::@UnityEngine.@RenderBuffer @colorBuffer
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.colorBuffer", ref __apiStubSite754);
+                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.colorBuffer", ref __apiStubSite739);
                 return default;
             }
         }
-        private static int __apiStubSite755;
+        private static int __apiStubSite740;
         public global::@UnityEngine.@RenderBuffer @depthBuffer
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.depthBuffer", ref __apiStubSite755);
+                global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.depthBuffer", ref __apiStubSite740);
                 return default;
             }
         }
-        private static int __apiStubSite756;
+        private static int __apiStubSite741;
         [global::UnityEngine.ApiStub]
         public @RenderTexture(int @width, int @height, int @depth, global::@UnityEngine.@RenderTextureFormat @format, global::@UnityEngine.@RenderTextureReadWrite @readWrite)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.ctor", ref __apiStubSite756);
+            global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.ctor", ref __apiStubSite741);
         }
-        private static int __apiStubSite757;
+        private static int __apiStubSite742;
         [global::UnityEngine.ApiStub]
         public void @MarkRestoreExpected()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.MarkRestoreExpected", ref __apiStubSite757);
+            global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.MarkRestoreExpected", ref __apiStubSite742);
         }
-        private static int __apiStubSite758;
+        private static int __apiStubSite743;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Vector2 @GetTexelOffset()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.GetTexelOffset", ref __apiStubSite758);
+            global::UnityEngine.StubHits.Record("UnityEngine.RenderTexture.GetTexelOffset", ref __apiStubSite743);
             return default;
         }
     }
@@ -6646,55 +6525,55 @@ namespace @UnityEngine
     }
     public partial class @Renderer
     {
-        private static int __apiStubSite759;
-        private static int __apiStubSite760;
+        private static int __apiStubSite744;
+        private static int __apiStubSite745;
         public bool @useLightProbes
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.useLightProbes", ref __apiStubSite759);
+                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.useLightProbes", ref __apiStubSite744);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.useLightProbes", ref __apiStubSite760);
+                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.useLightProbes", ref __apiStubSite745);
             }
         }
-        private static int __apiStubSite761;
-        private static int __apiStubSite762;
+        private static int __apiStubSite746;
+        private static int __apiStubSite747;
         public global::@UnityEngine.@Transform @lightProbeAnchor
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.lightProbeAnchor", ref __apiStubSite761);
+                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.lightProbeAnchor", ref __apiStubSite746);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.lightProbeAnchor", ref __apiStubSite762);
+                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.lightProbeAnchor", ref __apiStubSite747);
             }
         }
-        private static int __apiStubSite763;
+        private static int __apiStubSite748;
         public global::@UnityEngine.@Matrix4x4 @localToWorldMatrix
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.localToWorldMatrix", ref __apiStubSite763);
+                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.localToWorldMatrix", ref __apiStubSite748);
                 return default;
             }
         }
-        private static int __apiStubSite764;
+        private static int __apiStubSite749;
         public global::@UnityEngine.@Vector4 @lightmapTilingOffset
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.lightmapTilingOffset", ref __apiStubSite764);
+                global::UnityEngine.StubHits.Record("UnityEngine.Renderer.lightmapTilingOffset", ref __apiStubSite749);
                 return default;
             }
         }
@@ -6712,352 +6591,352 @@ namespace @UnityEngine
     public sealed partial class @ResourceRequest : global::@UnityEngine.@AsyncOperation
     {
         internal @ResourceRequest() { }
-        private static int __apiStubSite765;
+        private static int __apiStubSite750;
         public global::@UnityEngine.@Object @asset
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.ResourceRequest.asset", ref __apiStubSite765);
+                global::UnityEngine.StubHits.Record("UnityEngine.ResourceRequest.asset", ref __apiStubSite750);
                 return default;
             }
         }
     }
     public static partial class @Resources
     {
-        private static int __apiStubSite766;
+        private static int __apiStubSite751;
         [global::UnityEngine.ApiStub]
         public static M0[] @FindObjectsOfTypeAll<M0>() where M0 : global::@UnityEngine.@Object
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Resources.FindObjectsOfTypeAll", ref __apiStubSite766);
+            global::UnityEngine.StubHits.Record("UnityEngine.Resources.FindObjectsOfTypeAll", ref __apiStubSite751);
             return default;
         }
-        private static int __apiStubSite767;
+        private static int __apiStubSite752;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@AsynchronousOperation @GarbageCollectAssets(int @priority)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Resources.GarbageCollectAssets", ref __apiStubSite767);
+            global::UnityEngine.StubHits.Record("UnityEngine.Resources.GarbageCollectAssets", ref __apiStubSite752);
             return default;
         }
-        private static int __apiStubSite768;
+        private static int __apiStubSite753;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Object @LoadAssetAtPath(string @assetPath, global::@System.@Type @type)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Resources.LoadAssetAtPath", ref __apiStubSite768);
+            global::UnityEngine.StubHits.Record("UnityEngine.Resources.LoadAssetAtPath", ref __apiStubSite753);
             return default;
         }
-        private static int __apiStubSite769;
+        private static int __apiStubSite754;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@ResourceRequest @LoadAsync(string @path, global::@System.@Type @type)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Resources.LoadAsync", ref __apiStubSite769);
+            global::UnityEngine.StubHits.Record("UnityEngine.Resources.LoadAsync", ref __apiStubSite754);
             return default;
         }
-        private static int __apiStubSite770;
+        private static int __apiStubSite755;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@ResourceRequest @LoadAsync<M0>(string @path) where M0 : global::@UnityEngine.@Object
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Resources.LoadAsync", ref __apiStubSite770);
+            global::UnityEngine.StubHits.Record("UnityEngine.Resources.LoadAsync", ref __apiStubSite755);
             return default;
         }
     }
     public partial class @Rigidbody
     {
-        private static int __apiStubSite771;
-        private static int __apiStubSite772;
+        private static int __apiStubSite756;
+        private static int __apiStubSite757;
         public bool @detectCollisions
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.detectCollisions", ref __apiStubSite771);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.detectCollisions", ref __apiStubSite756);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.detectCollisions", ref __apiStubSite772);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.detectCollisions", ref __apiStubSite757);
             }
         }
-        private static int __apiStubSite773;
-        private static int __apiStubSite774;
+        private static int __apiStubSite758;
+        private static int __apiStubSite759;
         public bool @useConeFriction
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.useConeFriction", ref __apiStubSite773);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.useConeFriction", ref __apiStubSite758);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.useConeFriction", ref __apiStubSite774);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.useConeFriction", ref __apiStubSite759);
             }
         }
-        private static int __apiStubSite775;
-        private static int __apiStubSite776;
+        private static int __apiStubSite760;
+        private static int __apiStubSite761;
         public int @solverIterationCount
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.solverIterationCount", ref __apiStubSite775);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.solverIterationCount", ref __apiStubSite760);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.solverIterationCount", ref __apiStubSite776);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.solverIterationCount", ref __apiStubSite761);
             }
         }
-        private static int __apiStubSite777;
-        private static int __apiStubSite778;
+        private static int __apiStubSite762;
+        private static int __apiStubSite763;
         public float @maxAngularVelocity
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.maxAngularVelocity", ref __apiStubSite777);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.maxAngularVelocity", ref __apiStubSite762);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.maxAngularVelocity", ref __apiStubSite778);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.maxAngularVelocity", ref __apiStubSite763);
             }
         }
-        private static int __apiStubSite779;
-        private static int __apiStubSite780;
+        private static int __apiStubSite764;
+        private static int __apiStubSite765;
         public float @sleepAngularVelocity
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.sleepAngularVelocity", ref __apiStubSite779);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.sleepAngularVelocity", ref __apiStubSite764);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.sleepAngularVelocity", ref __apiStubSite780);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.sleepAngularVelocity", ref __apiStubSite765);
             }
         }
-        private static int __apiStubSite781;
-        private static int __apiStubSite782;
+        private static int __apiStubSite766;
+        private static int __apiStubSite767;
         public float @sleepVelocity
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.sleepVelocity", ref __apiStubSite781);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.sleepVelocity", ref __apiStubSite766);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.sleepVelocity", ref __apiStubSite782);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.sleepVelocity", ref __apiStubSite767);
             }
         }
-        private static int __apiStubSite783;
-        private static int __apiStubSite784;
+        private static int __apiStubSite768;
+        private static int __apiStubSite769;
         public global::@UnityEngine.@CollisionDetectionMode @collisionDetectionMode
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.collisionDetectionMode", ref __apiStubSite783);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.collisionDetectionMode", ref __apiStubSite768);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.collisionDetectionMode", ref __apiStubSite784);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.collisionDetectionMode", ref __apiStubSite769);
             }
         }
-        private static int __apiStubSite785;
-        private static int __apiStubSite786;
+        private static int __apiStubSite770;
+        private static int __apiStubSite771;
         public global::@UnityEngine.@Quaternion @inertiaTensorRotation
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.inertiaTensorRotation", ref __apiStubSite785);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.inertiaTensorRotation", ref __apiStubSite770);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.inertiaTensorRotation", ref __apiStubSite786);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.inertiaTensorRotation", ref __apiStubSite771);
             }
         }
-        private static int __apiStubSite787;
-        private static int __apiStubSite788;
+        private static int __apiStubSite772;
+        private static int __apiStubSite773;
         public global::@UnityEngine.@Vector3 @inertiaTensor
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.inertiaTensor", ref __apiStubSite787);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.inertiaTensor", ref __apiStubSite772);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.inertiaTensor", ref __apiStubSite788);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.inertiaTensor", ref __apiStubSite773);
             }
         }
-        private static int __apiStubSite789;
-        private static int __apiStubSite790;
+        private static int __apiStubSite774;
+        private static int __apiStubSite775;
         public global::@UnityEngine.@RigidbodyInterpolation @interpolation
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.interpolation", ref __apiStubSite789);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.interpolation", ref __apiStubSite774);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.interpolation", ref __apiStubSite790);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.interpolation", ref __apiStubSite775);
             }
         }
-        private static int __apiStubSite791;
+        private static int __apiStubSite776;
         public global::@UnityEngine.@Vector3 @worldCenterOfMass
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.worldCenterOfMass", ref __apiStubSite791);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.worldCenterOfMass", ref __apiStubSite776);
                 return default;
             }
         }
-        private static int __apiStubSite792;
+        private static int __apiStubSite777;
         [global::UnityEngine.ApiStub]
         public void @AddExplosionForce(float @explosionForce, global::@UnityEngine.@Vector3 @explosionPosition, float @explosionRadius)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddExplosionForce", ref __apiStubSite792);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddExplosionForce", ref __apiStubSite777);
         }
-        private static int __apiStubSite793;
+        private static int __apiStubSite778;
         [global::UnityEngine.ApiStub]
         public void @AddRelativeForce(float @x, float @y, float @z)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeForce", ref __apiStubSite793);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeForce", ref __apiStubSite778);
         }
-        private static int __apiStubSite794;
+        private static int __apiStubSite779;
         [global::UnityEngine.ApiStub]
         public void @AddRelativeForce(float @x, float @y, float @z, global::@UnityEngine.@ForceMode @mode)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeForce", ref __apiStubSite794);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeForce", ref __apiStubSite779);
         }
-        private static int __apiStubSite795;
+        private static int __apiStubSite780;
         [global::UnityEngine.ApiStub]
         public void @AddRelativeForce(global::@UnityEngine.@Vector3 @force)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeForce", ref __apiStubSite795);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeForce", ref __apiStubSite780);
         }
-        private static int __apiStubSite796;
+        private static int __apiStubSite781;
         [global::UnityEngine.ApiStub]
         public void @AddRelativeForce(global::@UnityEngine.@Vector3 @force, global::@UnityEngine.@ForceMode @mode)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeForce", ref __apiStubSite796);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeForce", ref __apiStubSite781);
         }
-        private static int __apiStubSite797;
+        private static int __apiStubSite782;
         [global::UnityEngine.ApiStub]
         public void @AddRelativeTorque(float @x, float @y, float @z)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeTorque", ref __apiStubSite797);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeTorque", ref __apiStubSite782);
         }
-        private static int __apiStubSite798;
+        private static int __apiStubSite783;
         [global::UnityEngine.ApiStub]
         public void @AddRelativeTorque(float @x, float @y, float @z, global::@UnityEngine.@ForceMode @mode)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeTorque", ref __apiStubSite798);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeTorque", ref __apiStubSite783);
         }
-        private static int __apiStubSite799;
+        private static int __apiStubSite784;
         [global::UnityEngine.ApiStub]
         public void @AddRelativeTorque(global::@UnityEngine.@Vector3 @torque)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeTorque", ref __apiStubSite799);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeTorque", ref __apiStubSite784);
         }
-        private static int __apiStubSite800;
+        private static int __apiStubSite785;
         [global::UnityEngine.ApiStub]
         public void @AddRelativeTorque(global::@UnityEngine.@Vector3 @torque, global::@UnityEngine.@ForceMode @mode)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeTorque", ref __apiStubSite800);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddRelativeTorque", ref __apiStubSite785);
         }
-        private static int __apiStubSite801;
+        private static int __apiStubSite786;
         [global::UnityEngine.ApiStub]
         public void @AddTorque(float @x, float @y, float @z)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddTorque", ref __apiStubSite801);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddTorque", ref __apiStubSite786);
         }
-        private static int __apiStubSite802;
+        private static int __apiStubSite787;
         [global::UnityEngine.ApiStub]
         public void @AddTorque(float @x, float @y, float @z, global::@UnityEngine.@ForceMode @mode)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddTorque", ref __apiStubSite802);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.AddTorque", ref __apiStubSite787);
         }
-        private static int __apiStubSite803;
+        private static int __apiStubSite788;
         [global::UnityEngine.ApiStub]
         public void @SetDensity(float @density)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.SetDensity", ref __apiStubSite803);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.SetDensity", ref __apiStubSite788);
         }
-        private static int __apiStubSite804;
+        private static int __apiStubSite789;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Vector3 @ClosestPointOnBounds(global::@UnityEngine.@Vector3 @position)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.ClosestPointOnBounds", ref __apiStubSite804);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.ClosestPointOnBounds", ref __apiStubSite789);
             return default;
         }
-        private static int __apiStubSite805;
+        private static int __apiStubSite790;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Vector3 @GetRelativePointVelocity(global::@UnityEngine.@Vector3 @relativePoint)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.GetRelativePointVelocity", ref __apiStubSite805);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody.GetRelativePointVelocity", ref __apiStubSite790);
             return default;
         }
     }
     public partial class @Rigidbody2D
     {
-        private static int __apiStubSite806;
+        private static int __apiStubSite791;
         public float @inertia
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody2D.inertia", ref __apiStubSite806);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody2D.inertia", ref __apiStubSite791);
             }
         }
-        private static int __apiStubSite807;
-        private static int __apiStubSite808;
+        private static int __apiStubSite792;
+        private static int __apiStubSite793;
         public global::@UnityEngine.@Vector2 @position
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody2D.position", ref __apiStubSite807);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody2D.position", ref __apiStubSite792);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody2D.position", ref __apiStubSite808);
+                global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody2D.position", ref __apiStubSite793);
             }
         }
-        private static int __apiStubSite809;
+        private static int __apiStubSite794;
         [global::UnityEngine.ApiStub]
         public void @AddForce(global::@UnityEngine.@Vector2 @force, global::@UnityEngine.@ForceMode2D @mode)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody2D.AddForce", ref __apiStubSite809);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody2D.AddForce", ref __apiStubSite794);
         }
-        private static int __apiStubSite810;
+        private static int __apiStubSite795;
         [global::UnityEngine.ApiStub]
         public void @WakeUp()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody2D.WakeUp", ref __apiStubSite810);
+            global::UnityEngine.StubHits.Record("UnityEngine.Rigidbody2D.WakeUp", ref __apiStubSite795);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -7069,63 +6948,56 @@ namespace @UnityEngine
     }
     public static partial class @Screen
     {
-        private static int __apiStubSite811;
+        private static int __apiStubSite796;
         [global::UnityEngine.ApiStub]
         public static void @SetResolution(int @width, int @height, bool @fullscreen, int @preferredRefreshRate)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Screen.SetResolution", ref __apiStubSite811);
+            global::UnityEngine.StubHits.Record("UnityEngine.Screen.SetResolution", ref __apiStubSite796);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @Security
     {
         internal @Security() { }
-        private static int __apiStubSite812;
+        private static int __apiStubSite797;
         [global::UnityEngine.ApiStub]
         public static bool @PrefetchSocketPolicy(string @ip, int @atPort, int @timeout)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Security.PrefetchSocketPolicy", ref __apiStubSite812);
+            global::UnityEngine.StubHits.Record("UnityEngine.Security.PrefetchSocketPolicy", ref __apiStubSite797);
             return default;
         }
-        private static int __apiStubSite813;
+        private static int __apiStubSite798;
         [global::UnityEngine.ApiStub]
         public static global::@System.@Reflection.@Assembly @LoadAndVerifyAssembly(byte[] @assemblyData)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Security.LoadAndVerifyAssembly", ref __apiStubSite813);
+            global::UnityEngine.StubHits.Record("UnityEngine.Security.LoadAndVerifyAssembly", ref __apiStubSite798);
             return default;
         }
-        private static int __apiStubSite814;
+        private static int __apiStubSite799;
         [global::UnityEngine.ApiStub]
         public static global::@System.@Reflection.@Assembly @LoadAndVerifyAssembly(byte[] @assemblyData, string @authorizationKey)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Security.LoadAndVerifyAssembly", ref __apiStubSite814);
+            global::UnityEngine.StubHits.Record("UnityEngine.Security.LoadAndVerifyAssembly", ref __apiStubSite799);
             return default;
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @SerializePrivateVariables : global::@System.@Attribute
     {
-        private static int __apiStubSite815;
+        private static int __apiStubSite800;
         [global::UnityEngine.ApiStub]
         public @SerializePrivateVariables()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.SerializePrivateVariables.ctor", ref __apiStubSite815);
+            global::UnityEngine.StubHits.Record("UnityEngine.SerializePrivateVariables.ctor", ref __apiStubSite800);
         }
     }
     public partial class @Shader
     {
-        private static int __apiStubSite816;
-        [global::UnityEngine.ApiStub]
-        public static int @PropertyToID(string @name)
-        {
-            global::UnityEngine.StubHits.Record("UnityEngine.Shader.PropertyToID", ref __apiStubSite816);
-            return default;
-        }
-        private static int __apiStubSite817;
+        private static int __apiStubSite801;
         [global::UnityEngine.ApiStub]
         public static void @WarmupAllShaders()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Shader.WarmupAllShaders", ref __apiStubSite817);
+            global::UnityEngine.StubHits.Record("UnityEngine.Shader.WarmupAllShaders", ref __apiStubSite801);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -7141,148 +7013,148 @@ namespace @UnityEngine
     }
     public partial class @SkinnedMeshRenderer
     {
-        private static int __apiStubSite818;
-        private static int __apiStubSite819;
+        private static int __apiStubSite802;
+        private static int __apiStubSite803;
         public global::@UnityEngine.@Bounds @localBounds
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.SkinnedMeshRenderer.localBounds", ref __apiStubSite818);
+                global::UnityEngine.StubHits.Record("UnityEngine.SkinnedMeshRenderer.localBounds", ref __apiStubSite802);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.SkinnedMeshRenderer.localBounds", ref __apiStubSite819);
+                global::UnityEngine.StubHits.Record("UnityEngine.SkinnedMeshRenderer.localBounds", ref __apiStubSite803);
             }
         }
-        private static int __apiStubSite820;
+        private static int __apiStubSite804;
         [global::UnityEngine.ApiStub]
         public void @SetBlendShapeWeight(int @index, float @value)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.SkinnedMeshRenderer.SetBlendShapeWeight", ref __apiStubSite820);
+            global::UnityEngine.StubHits.Record("UnityEngine.SkinnedMeshRenderer.SetBlendShapeWeight", ref __apiStubSite804);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public static partial class @Social
     {
-        private static int __apiStubSite821;
-        private static int __apiStubSite822;
+        private static int __apiStubSite805;
+        private static int __apiStubSite806;
         public static global::@UnityEngine.@SocialPlatforms.@ISocialPlatform @Active
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Social.Active", ref __apiStubSite821);
+                global::UnityEngine.StubHits.Record("UnityEngine.Social.Active", ref __apiStubSite805);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Social.Active", ref __apiStubSite822);
+                global::UnityEngine.StubHits.Record("UnityEngine.Social.Active", ref __apiStubSite806);
             }
         }
-        private static int __apiStubSite823;
+        private static int __apiStubSite807;
         public static global::@UnityEngine.@SocialPlatforms.@ILocalUser @localUser
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Social.localUser", ref __apiStubSite823);
+                global::UnityEngine.StubHits.Record("UnityEngine.Social.localUser", ref __apiStubSite807);
                 return default;
             }
         }
-        private static int __apiStubSite824;
+        private static int __apiStubSite808;
         [global::UnityEngine.ApiStub]
         public static void @LoadAchievements(global::@System.@Action<global::@UnityEngine.@SocialPlatforms.@IAchievement[]> @callback)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Social.LoadAchievements", ref __apiStubSite824);
+            global::UnityEngine.StubHits.Record("UnityEngine.Social.LoadAchievements", ref __apiStubSite808);
         }
-        private static int __apiStubSite825;
+        private static int __apiStubSite809;
         [global::UnityEngine.ApiStub]
         public static void @ReportProgress(string @achievementID, double @progress, global::@System.@Action<bool> @callback)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Social.ReportProgress", ref __apiStubSite825);
+            global::UnityEngine.StubHits.Record("UnityEngine.Social.ReportProgress", ref __apiStubSite809);
         }
-        private static int __apiStubSite826;
+        private static int __apiStubSite810;
         [global::UnityEngine.ApiStub]
         public static void @ReportScore(long @score, string @board, global::@System.@Action<bool> @callback)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Social.ReportScore", ref __apiStubSite826);
+            global::UnityEngine.StubHits.Record("UnityEngine.Social.ReportScore", ref __apiStubSite810);
         }
-        private static int __apiStubSite827;
+        private static int __apiStubSite811;
         [global::UnityEngine.ApiStub]
         public static void @ShowAchievementsUI()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Social.ShowAchievementsUI", ref __apiStubSite827);
+            global::UnityEngine.StubHits.Record("UnityEngine.Social.ShowAchievementsUI", ref __apiStubSite811);
         }
-        private static int __apiStubSite828;
+        private static int __apiStubSite812;
         [global::UnityEngine.ApiStub]
         public static void @ShowLeaderboardUI()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Social.ShowLeaderboardUI", ref __apiStubSite828);
+            global::UnityEngine.StubHits.Record("UnityEngine.Social.ShowLeaderboardUI", ref __apiStubSite812);
         }
-        private static int __apiStubSite829;
+        private static int __apiStubSite813;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@SocialPlatforms.@ILeaderboard @CreateLeaderboard()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Social.CreateLeaderboard", ref __apiStubSite829);
+            global::UnityEngine.StubHits.Record("UnityEngine.Social.CreateLeaderboard", ref __apiStubSite813);
             return default;
         }
     }
     public partial struct @SoftJointLimit
     {
-        private static int __apiStubSite830;
+        private static int __apiStubSite814;
         public float @damper
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.SoftJointLimit.damper", ref __apiStubSite830);
+                global::UnityEngine.StubHits.Record("UnityEngine.SoftJointLimit.damper", ref __apiStubSite814);
             }
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @SplatPrototype
     {
-        private static int __apiStubSite831;
-        private static int __apiStubSite832;
+        private static int __apiStubSite815;
+        private static int __apiStubSite816;
         public global::@UnityEngine.@Texture2D @texture
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.SplatPrototype.texture", ref __apiStubSite831);
+                global::UnityEngine.StubHits.Record("UnityEngine.SplatPrototype.texture", ref __apiStubSite815);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.SplatPrototype.texture", ref __apiStubSite832);
+                global::UnityEngine.StubHits.Record("UnityEngine.SplatPrototype.texture", ref __apiStubSite816);
             }
         }
-        private static int __apiStubSite833;
-        private static int __apiStubSite834;
+        private static int __apiStubSite817;
+        private static int __apiStubSite818;
         public global::@UnityEngine.@Vector2 @tileSize
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.SplatPrototype.tileSize", ref __apiStubSite833);
+                global::UnityEngine.StubHits.Record("UnityEngine.SplatPrototype.tileSize", ref __apiStubSite817);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.SplatPrototype.tileSize", ref __apiStubSite834);
+                global::UnityEngine.StubHits.Record("UnityEngine.SplatPrototype.tileSize", ref __apiStubSite818);
             }
         }
-        private static int __apiStubSite835;
+        private static int __apiStubSite819;
         [global::UnityEngine.ApiStub]
         public @SplatPrototype()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.SplatPrototype.ctor", ref __apiStubSite835);
+            global::UnityEngine.StubHits.Record("UnityEngine.SplatPrototype.ctor", ref __apiStubSite819);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -7294,70 +7166,60 @@ namespace @UnityEngine
     public partial class @StackTraceUtility
     {
         internal @StackTraceUtility() { }
-        private static int __apiStubSite836;
+        private static int __apiStubSite820;
         [global::UnityEngine.ApiStub]
         public static string @ExtractStackTrace()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.StackTraceUtility.ExtractStackTrace", ref __apiStubSite836);
+            global::UnityEngine.StubHits.Record("UnityEngine.StackTraceUtility.ExtractStackTrace", ref __apiStubSite820);
             return default;
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public abstract partial class @StateMachineBehaviour : global::@UnityEngine.@ScriptableObject
     {
-        private static int __apiStubSite837;
+        private static int __apiStubSite821;
         [global::UnityEngine.ApiStub]
         protected @StateMachineBehaviour()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.StateMachineBehaviour.ctor", ref __apiStubSite837);
+            global::UnityEngine.StubHits.Record("UnityEngine.StateMachineBehaviour.ctor", ref __apiStubSite821);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @StaticBatchingUtility
     {
         internal @StaticBatchingUtility() { }
-        private static int __apiStubSite838;
+        private static int __apiStubSite822;
         [global::UnityEngine.ApiStub]
         public static void @Combine(global::@UnityEngine.@GameObject @staticBatchRoot)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.StaticBatchingUtility.Combine", ref __apiStubSite838);
+            global::UnityEngine.StubHits.Record("UnityEngine.StaticBatchingUtility.Combine", ref __apiStubSite822);
         }
-        private static int __apiStubSite839;
+        private static int __apiStubSite823;
         [global::UnityEngine.ApiStub]
         public static void @Combine(global::@UnityEngine.@GameObject[] @gos, global::@UnityEngine.@GameObject @staticBatchRoot)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.StaticBatchingUtility.Combine", ref __apiStubSite839);
+            global::UnityEngine.StubHits.Record("UnityEngine.StaticBatchingUtility.Combine", ref __apiStubSite823);
         }
     }
     public static partial class @SystemInfo
     {
-        private static int __apiStubSite840;
+        private static int __apiStubSite824;
         public static bool @supportsVertexPrograms
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.SystemInfo.supportsVertexPrograms", ref __apiStubSite840);
+                global::UnityEngine.StubHits.Record("UnityEngine.SystemInfo.supportsVertexPrograms", ref __apiStubSite824);
                 return default;
             }
         }
-        private static int __apiStubSite841;
-        public static global::@UnityEngine.@DeviceType @deviceType
-        {
-            [global::UnityEngine.ApiStub]
-            get
-            {
-                global::UnityEngine.StubHits.Record("UnityEngine.SystemInfo.deviceType", ref __apiStubSite841);
-                return default;
-            }
-        }
-        private static int __apiStubSite842;
+        private static int __apiStubSite825;
         public static global::@UnityEngine.@NPOTSupport @npotSupport
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.SystemInfo.npotSupport", ref __apiStubSite842);
+                global::UnityEngine.StubHits.Record("UnityEngine.SystemInfo.npotSupport", ref __apiStubSite825);
                 return default;
             }
         }
@@ -7366,196 +7228,196 @@ namespace @UnityEngine
     public sealed partial class @Terrain : global::@UnityEngine.@Behaviour
     {
         internal @Terrain() { }
-        private static int __apiStubSite843;
-        private static int __apiStubSite844;
+        private static int __apiStubSite826;
+        private static int __apiStubSite827;
         public int @heightmapMaximumLOD
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.heightmapMaximumLOD", ref __apiStubSite843);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.heightmapMaximumLOD", ref __apiStubSite826);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.heightmapMaximumLOD", ref __apiStubSite844);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.heightmapMaximumLOD", ref __apiStubSite827);
             }
         }
-        private static int __apiStubSite845;
-        private static int __apiStubSite846;
+        private static int __apiStubSite828;
+        private static int __apiStubSite829;
         public float @basemapDistance
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.basemapDistance", ref __apiStubSite845);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.basemapDistance", ref __apiStubSite828);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.basemapDistance", ref __apiStubSite846);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.basemapDistance", ref __apiStubSite829);
             }
         }
-        private static int __apiStubSite847;
-        private static int __apiStubSite848;
+        private static int __apiStubSite830;
+        private static int __apiStubSite831;
         public float @detailObjectDistance
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.detailObjectDistance", ref __apiStubSite847);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.detailObjectDistance", ref __apiStubSite830);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.detailObjectDistance", ref __apiStubSite848);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.detailObjectDistance", ref __apiStubSite831);
             }
         }
-        private static int __apiStubSite849;
-        private static int __apiStubSite850;
+        private static int __apiStubSite832;
+        private static int __apiStubSite833;
         public float @heightmapPixelError
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.heightmapPixelError", ref __apiStubSite849);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.heightmapPixelError", ref __apiStubSite832);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.heightmapPixelError", ref __apiStubSite850);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.heightmapPixelError", ref __apiStubSite833);
             }
         }
-        private static int __apiStubSite851;
-        private static int __apiStubSite852;
+        private static int __apiStubSite834;
+        private static int __apiStubSite835;
         public float @treeBillboardDistance
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeBillboardDistance", ref __apiStubSite851);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeBillboardDistance", ref __apiStubSite834);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeBillboardDistance", ref __apiStubSite852);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeBillboardDistance", ref __apiStubSite835);
             }
         }
-        private static int __apiStubSite853;
-        private static int __apiStubSite854;
+        private static int __apiStubSite836;
+        private static int __apiStubSite837;
         public float @treeCrossFadeLength
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeCrossFadeLength", ref __apiStubSite853);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeCrossFadeLength", ref __apiStubSite836);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeCrossFadeLength", ref __apiStubSite854);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeCrossFadeLength", ref __apiStubSite837);
             }
         }
-        private static int __apiStubSite855;
-        private static int __apiStubSite856;
+        private static int __apiStubSite838;
+        private static int __apiStubSite839;
         public float @treeDistance
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeDistance", ref __apiStubSite855);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeDistance", ref __apiStubSite838);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeDistance", ref __apiStubSite856);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeDistance", ref __apiStubSite839);
             }
         }
-        private static int __apiStubSite857;
+        private static int __apiStubSite840;
         public bool @castShadows
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.castShadows", ref __apiStubSite857);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.castShadows", ref __apiStubSite840);
             }
         }
-        private static int __apiStubSite858;
+        private static int __apiStubSite841;
         public float @detailObjectDensity
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.detailObjectDensity", ref __apiStubSite858);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.detailObjectDensity", ref __apiStubSite841);
             }
         }
-        private static int __apiStubSite859;
-        private static int __apiStubSite860;
+        private static int __apiStubSite842;
+        private static int __apiStubSite843;
         public global::@UnityEngine.@TerrainData @terrainData
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.terrainData", ref __apiStubSite859);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.terrainData", ref __apiStubSite842);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.terrainData", ref __apiStubSite860);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.terrainData", ref __apiStubSite843);
             }
         }
-        private static int __apiStubSite861;
+        private static int __apiStubSite844;
         public int @treeMaximumFullLODCount
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeMaximumFullLODCount", ref __apiStubSite861);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.treeMaximumFullLODCount", ref __apiStubSite844);
             }
         }
-        private static int __apiStubSite862;
+        private static int __apiStubSite845;
         public static global::@UnityEngine.@Terrain @activeTerrain
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.activeTerrain", ref __apiStubSite862);
+                global::UnityEngine.StubHits.Record("UnityEngine.Terrain.activeTerrain", ref __apiStubSite845);
                 return default;
             }
         }
-        private static int __apiStubSite863;
+        private static int __apiStubSite846;
         [global::UnityEngine.ApiStub]
         public float @SampleHeight(global::@UnityEngine.@Vector3 @worldPosition)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Terrain.SampleHeight", ref __apiStubSite863);
+            global::UnityEngine.StubHits.Record("UnityEngine.Terrain.SampleHeight", ref __apiStubSite846);
             return default;
         }
-        private static int __apiStubSite864;
+        private static int __apiStubSite847;
         [global::UnityEngine.ApiStub]
         public void @SetNeighbors(global::@UnityEngine.@Terrain @left, global::@UnityEngine.@Terrain @top, global::@UnityEngine.@Terrain @right, global::@UnityEngine.@Terrain @bottom)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Terrain.SetNeighbors", ref __apiStubSite864);
+            global::UnityEngine.StubHits.Record("UnityEngine.Terrain.SetNeighbors", ref __apiStubSite847);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @TerrainCollider : global::@UnityEngine.@Collider
     {
         internal @TerrainCollider() { }
-        private static int __apiStubSite865;
+        private static int __apiStubSite848;
         public global::@UnityEngine.@TerrainData @terrainData
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainCollider.terrainData", ref __apiStubSite865);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainCollider.terrainData", ref __apiStubSite848);
                 return default;
             }
         }
@@ -7564,238 +7426,238 @@ namespace @UnityEngine
     public sealed partial class @TerrainData : global::@UnityEngine.@Object
     {
         internal @TerrainData() { }
-        private static int __apiStubSite866;
+        private static int __apiStubSite849;
         public int @alphamapHeight
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.alphamapHeight", ref __apiStubSite866);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.alphamapHeight", ref __apiStubSite849);
                 return default;
             }
         }
-        private static int __apiStubSite867;
+        private static int __apiStubSite850;
         public int @alphamapLayers
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.alphamapLayers", ref __apiStubSite867);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.alphamapLayers", ref __apiStubSite850);
                 return default;
             }
         }
-        private static int __apiStubSite868;
-        private static int __apiStubSite869;
+        private static int __apiStubSite851;
+        private static int __apiStubSite852;
         public int @alphamapResolution
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.alphamapResolution", ref __apiStubSite868);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.alphamapResolution", ref __apiStubSite851);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.alphamapResolution", ref __apiStubSite869);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.alphamapResolution", ref __apiStubSite852);
             }
         }
-        private static int __apiStubSite870;
+        private static int __apiStubSite853;
         public int @alphamapWidth
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.alphamapWidth", ref __apiStubSite870);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.alphamapWidth", ref __apiStubSite853);
                 return default;
             }
         }
-        private static int __apiStubSite871;
+        private static int __apiStubSite854;
         public int @detailResolution
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.detailResolution", ref __apiStubSite871);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.detailResolution", ref __apiStubSite854);
                 return default;
             }
         }
-        private static int __apiStubSite872;
+        private static int __apiStubSite855;
         public int @heightmapHeight
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.heightmapHeight", ref __apiStubSite872);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.heightmapHeight", ref __apiStubSite855);
                 return default;
             }
         }
-        private static int __apiStubSite873;
+        private static int __apiStubSite856;
         public int @heightmapResolution
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.heightmapResolution", ref __apiStubSite873);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.heightmapResolution", ref __apiStubSite856);
                 return default;
             }
         }
-        private static int __apiStubSite874;
+        private static int __apiStubSite857;
         public int @heightmapWidth
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.heightmapWidth", ref __apiStubSite874);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.heightmapWidth", ref __apiStubSite857);
                 return default;
             }
         }
-        private static int __apiStubSite875;
-        private static int __apiStubSite876;
+        private static int __apiStubSite858;
+        private static int __apiStubSite859;
         public global::@UnityEngine.@SplatPrototype[] @splatPrototypes
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.splatPrototypes", ref __apiStubSite875);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.splatPrototypes", ref __apiStubSite858);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.splatPrototypes", ref __apiStubSite876);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.splatPrototypes", ref __apiStubSite859);
             }
         }
-        private static int __apiStubSite877;
-        private static int __apiStubSite878;
+        private static int __apiStubSite860;
+        private static int __apiStubSite861;
         public global::@UnityEngine.@TreeInstance[] @treeInstances
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.treeInstances", ref __apiStubSite877);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.treeInstances", ref __apiStubSite860);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.treeInstances", ref __apiStubSite878);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.treeInstances", ref __apiStubSite861);
             }
         }
-        private static int __apiStubSite879;
+        private static int __apiStubSite862;
         public global::@UnityEngine.@DetailPrototype[] @detailPrototypes
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.detailPrototypes", ref __apiStubSite879);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.detailPrototypes", ref __apiStubSite862);
                 return default;
             }
         }
-        private static int __apiStubSite880;
+        private static int __apiStubSite863;
         public global::@UnityEngine.@Texture2D @lightmap
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.lightmap", ref __apiStubSite880);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.lightmap", ref __apiStubSite863);
                 return default;
             }
         }
-        private static int __apiStubSite881;
+        private static int __apiStubSite864;
         public global::@UnityEngine.@TreePrototype[] @treePrototypes
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.treePrototypes", ref __apiStubSite881);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.treePrototypes", ref __apiStubSite864);
                 return default;
             }
         }
-        private static int __apiStubSite882;
+        private static int __apiStubSite865;
         public global::@UnityEngine.@Vector3 @heightmapScale
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.heightmapScale", ref __apiStubSite882);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.heightmapScale", ref __apiStubSite865);
                 return default;
             }
         }
-        private static int __apiStubSite883;
+        private static int __apiStubSite866;
         public global::@UnityEngine.@Vector3 @size
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.size", ref __apiStubSite883);
+                global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.size", ref __apiStubSite866);
                 return default;
             }
         }
-        private static int __apiStubSite884;
+        private static int __apiStubSite867;
         [global::UnityEngine.ApiStub]
         public int[,] @GetDetailLayer(int @xBase, int @yBase, int @width, int @height, int @layer)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetDetailLayer", ref __apiStubSite884);
+            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetDetailLayer", ref __apiStubSite867);
             return default;
         }
-        private static int __apiStubSite885;
+        private static int __apiStubSite868;
         [global::UnityEngine.ApiStub]
         public float @GetHeight(int @x, int @y)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetHeight", ref __apiStubSite885);
+            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetHeight", ref __apiStubSite868);
             return default;
         }
-        private static int __apiStubSite886;
+        private static int __apiStubSite869;
         [global::UnityEngine.ApiStub]
         public float @GetInterpolatedHeight(float @x, float @y)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetInterpolatedHeight", ref __apiStubSite886);
+            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetInterpolatedHeight", ref __apiStubSite869);
             return default;
         }
-        private static int __apiStubSite887;
+        private static int __apiStubSite870;
         [global::UnityEngine.ApiStub]
         public float[,,] @GetAlphamaps(int @x, int @y, int @width, int @height)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetAlphamaps", ref __apiStubSite887);
+            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetAlphamaps", ref __apiStubSite870);
             return default;
         }
-        private static int __apiStubSite888;
+        private static int __apiStubSite871;
         [global::UnityEngine.ApiStub]
         public float[,] @GetHeights(int @xBase, int @yBase, int @width, int @height)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetHeights", ref __apiStubSite888);
+            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetHeights", ref __apiStubSite871);
             return default;
         }
-        private static int __apiStubSite889;
+        private static int __apiStubSite872;
         [global::UnityEngine.ApiStub]
         public void @GetSubMesh(int @xBase, int @yBase, int @width, int @height, global::@UnityEngine.@Mesh @mesh)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetSubMesh", ref __apiStubSite889);
+            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetSubMesh", ref __apiStubSite872);
         }
-        private static int __apiStubSite890;
+        private static int __apiStubSite873;
         [global::UnityEngine.ApiStub]
         public void @SetAlphamaps(int @x, int @y, float[,,] @map)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.SetAlphamaps", ref __apiStubSite890);
+            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.SetAlphamaps", ref __apiStubSite873);
         }
-        private static int __apiStubSite891;
+        private static int __apiStubSite874;
         [global::UnityEngine.ApiStub]
         public void @SetDetailLayer(int @xBase, int @yBase, int @layer, int[,] @details)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.SetDetailLayer", ref __apiStubSite891);
+            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.SetDetailLayer", ref __apiStubSite874);
         }
-        private static int __apiStubSite892;
+        private static int __apiStubSite875;
         [global::UnityEngine.ApiStub]
         public void @SetHeights(int @xBase, int @yBase, float[,] @heights)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.SetHeights", ref __apiStubSite892);
+            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.SetHeights", ref __apiStubSite875);
         }
-        private static int __apiStubSite893;
+        private static int __apiStubSite876;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Vector3 @GetInterpolatedNormal(float @x, float @y)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetInterpolatedNormal", ref __apiStubSite893);
+            global::UnityEngine.StubHits.Record("UnityEngine.TerrainData.GetInterpolatedNormal", ref __apiStubSite876);
             return default;
         }
     }
@@ -7808,260 +7670,260 @@ namespace @UnityEngine
         public int @pos;
         [global::UnityEngine.ApiStub]
         public int @selectPos;
-        private static int __apiStubSite894;
+        private static int __apiStubSite877;
         [global::UnityEngine.ApiStub]
         public bool @Backspace()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.Backspace", ref __apiStubSite894);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.Backspace", ref __apiStubSite877);
             return default;
         }
-        private static int __apiStubSite895;
+        private static int __apiStubSite878;
         [global::UnityEngine.ApiStub]
         public bool @Delete()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.Delete", ref __apiStubSite895);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.Delete", ref __apiStubSite878);
             return default;
         }
-        private static int __apiStubSite896;
+        private static int __apiStubSite879;
         [global::UnityEngine.ApiStub]
         public bool @Paste()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.Paste", ref __apiStubSite896);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.Paste", ref __apiStubSite879);
             return default;
         }
-        private static int __apiStubSite897;
+        private static int __apiStubSite880;
         [global::UnityEngine.ApiStub]
         public @TextEditor()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.ctor", ref __apiStubSite897);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.ctor", ref __apiStubSite880);
         }
-        private static int __apiStubSite898;
+        private static int __apiStubSite881;
         [global::UnityEngine.ApiStub]
         public void @Copy()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.Copy", ref __apiStubSite898);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.Copy", ref __apiStubSite881);
         }
-        private static int __apiStubSite899;
+        private static int __apiStubSite882;
         [global::UnityEngine.ApiStub]
         public void @Insert(char @c)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.Insert", ref __apiStubSite899);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.Insert", ref __apiStubSite882);
         }
-        private static int __apiStubSite900;
+        private static int __apiStubSite883;
         [global::UnityEngine.ApiStub]
         public void @MoveLeft()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.MoveLeft", ref __apiStubSite900);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.MoveLeft", ref __apiStubSite883);
         }
-        private static int __apiStubSite901;
+        private static int __apiStubSite884;
         [global::UnityEngine.ApiStub]
         public void @MoveRight()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.MoveRight", ref __apiStubSite901);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.MoveRight", ref __apiStubSite884);
         }
-        private static int __apiStubSite902;
+        private static int __apiStubSite885;
         [global::UnityEngine.ApiStub]
         public void @MoveTextEnd()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.MoveTextEnd", ref __apiStubSite902);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.MoveTextEnd", ref __apiStubSite885);
         }
-        private static int __apiStubSite903;
+        private static int __apiStubSite886;
         [global::UnityEngine.ApiStub]
         public void @MoveTextStart()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.MoveTextStart", ref __apiStubSite903);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.MoveTextStart", ref __apiStubSite886);
         }
-        private static int __apiStubSite904;
+        private static int __apiStubSite887;
         [global::UnityEngine.ApiStub]
         public void @OnFocus()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.OnFocus", ref __apiStubSite904);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.OnFocus", ref __apiStubSite887);
         }
-        private static int __apiStubSite905;
+        private static int __apiStubSite888;
         [global::UnityEngine.ApiStub]
         public void @OnLostFocus()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.OnLostFocus", ref __apiStubSite905);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.OnLostFocus", ref __apiStubSite888);
         }
-        private static int __apiStubSite906;
+        private static int __apiStubSite889;
         [global::UnityEngine.ApiStub]
         public void @SelectAll()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.SelectAll", ref __apiStubSite906);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.SelectAll", ref __apiStubSite889);
         }
-        private static int __apiStubSite907;
+        private static int __apiStubSite890;
         [global::UnityEngine.ApiStub]
         public void @SelectNone()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.SelectNone", ref __apiStubSite907);
+            global::UnityEngine.StubHits.Record("UnityEngine.TextEditor.SelectNone", ref __apiStubSite890);
         }
     }
     public partial class @TextGenerator
     {
-        private static int __apiStubSite908;
+        private static int __apiStubSite891;
         public int @fontSizeUsedForBestFit
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TextGenerator.fontSizeUsedForBestFit", ref __apiStubSite908);
+                global::UnityEngine.StubHits.Record("UnityEngine.TextGenerator.fontSizeUsedForBestFit", ref __apiStubSite891);
                 return default;
             }
         }
     }
     public partial class @Texture
     {
-        private static int __apiStubSite909;
+        private static int __apiStubSite892;
         [global::UnityEngine.ApiStub]
         public int @GetNativeTextureID()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture.GetNativeTextureID", ref __apiStubSite909);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture.GetNativeTextureID", ref __apiStubSite892);
             return default;
         }
-        private static int __apiStubSite910;
+        private static int __apiStubSite893;
         [global::UnityEngine.ApiStub]
         public global::@System.@IntPtr @GetNativeTexturePtr()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture.GetNativeTexturePtr", ref __apiStubSite910);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture.GetNativeTexturePtr", ref __apiStubSite893);
             return default;
         }
     }
     public partial class @Texture2D
     {
-        private static int __apiStubSite911;
+        private static int __apiStubSite894;
         public int @mipmapCount
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.mipmapCount", ref __apiStubSite911);
+                global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.mipmapCount", ref __apiStubSite894);
                 return default;
             }
         }
-        private static int __apiStubSite912;
+        private static int __apiStubSite895;
         [global::UnityEngine.ApiStub]
         public byte[] @EncodeToPNG()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.EncodeToPNG", ref __apiStubSite912);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.EncodeToPNG", ref __apiStubSite895);
             return default;
         }
-        private static int __apiStubSite913;
+        private static int __apiStubSite896;
         [global::UnityEngine.ApiStub]
         public @Texture2D(int @width, int @height, global::@UnityEngine.@TextureFormat @format, bool @mipmap, bool @linear)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.ctor", ref __apiStubSite913);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.ctor", ref __apiStubSite896);
         }
-        private static int __apiStubSite914;
+        private static int __apiStubSite897;
         [global::UnityEngine.ApiStub]
         public void @Compress(bool @highQuality)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.Compress", ref __apiStubSite914);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.Compress", ref __apiStubSite897);
         }
-        private static int __apiStubSite915;
+        private static int __apiStubSite898;
         [global::UnityEngine.ApiStub]
         public void @ReadPixels(global::@UnityEngine.@Rect @source, int @destX, int @destY, bool @recalculateMipMaps)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.ReadPixels", ref __apiStubSite915);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.ReadPixels", ref __apiStubSite898);
         }
-        private static int __apiStubSite916;
+        private static int __apiStubSite899;
         [global::UnityEngine.ApiStub]
         public void @SetPixels32(global::@UnityEngine.@Color32[] @colors)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.SetPixels32", ref __apiStubSite916);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.SetPixels32", ref __apiStubSite899);
         }
-        private static int __apiStubSite917;
+        private static int __apiStubSite900;
         [global::UnityEngine.ApiStub]
         public void @SetPixels(int @x, int @y, int @blockWidth, int @blockHeight, global::@UnityEngine.@Color[] @colors, int @miplevel)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.SetPixels", ref __apiStubSite917);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.SetPixels", ref __apiStubSite900);
         }
-        private static int __apiStubSite918;
+        private static int __apiStubSite901;
         [global::UnityEngine.ApiStub]
         public void @SetPixels(global::@UnityEngine.@Color[] @colors, int @miplevel)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.SetPixels", ref __apiStubSite918);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.SetPixels", ref __apiStubSite901);
         }
-        private static int __apiStubSite919;
+        private static int __apiStubSite902;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Color32[] @GetPixels32()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.GetPixels32", ref __apiStubSite919);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.GetPixels32", ref __apiStubSite902);
             return default;
         }
-        private static int __apiStubSite920;
+        private static int __apiStubSite903;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Color[] @GetPixels(int @miplevel)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.GetPixels", ref __apiStubSite920);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.GetPixels", ref __apiStubSite903);
             return default;
         }
-        private static int __apiStubSite921;
+        private static int __apiStubSite904;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Rect[] @PackTextures(global::@UnityEngine.@Texture2D[] @textures, int @padding)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.PackTextures", ref __apiStubSite921);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.PackTextures", ref __apiStubSite904);
             return default;
         }
-        private static int __apiStubSite922;
+        private static int __apiStubSite905;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Rect[] @PackTextures(global::@UnityEngine.@Texture2D[] @textures, int @padding, int @maximumAtlasSize)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.PackTextures", ref __apiStubSite922);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.PackTextures", ref __apiStubSite905);
             return default;
         }
-        private static int __apiStubSite923;
+        private static int __apiStubSite906;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Rect[] @PackTextures(global::@UnityEngine.@Texture2D[] @textures, int @padding, int @maximumAtlasSize, bool @makeNoLongerReadable)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.PackTextures", ref __apiStubSite923);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.PackTextures", ref __apiStubSite906);
             return default;
         }
-        private static int __apiStubSite924;
+        private static int __apiStubSite907;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@Texture2D @CreateExternalTexture(int @width, int @height, global::@UnityEngine.@TextureFormat @format, bool @mipmap, bool @linear, global::@System.@IntPtr @nativeTex)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.CreateExternalTexture", ref __apiStubSite924);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture2D.CreateExternalTexture", ref __apiStubSite907);
             return default;
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @Texture3D : global::@UnityEngine.@Texture
     {
-        private static int __apiStubSite925;
+        private static int __apiStubSite908;
         [global::UnityEngine.ApiStub]
         public @Texture3D(int @width, int @height, int @depth, global::@UnityEngine.@TextureFormat @format, bool @mipmap)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture3D.ctor", ref __apiStubSite925);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture3D.ctor", ref __apiStubSite908);
         }
-        private static int __apiStubSite926;
+        private static int __apiStubSite909;
         [global::UnityEngine.ApiStub]
         public void @Apply()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture3D.Apply", ref __apiStubSite926);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture3D.Apply", ref __apiStubSite909);
         }
-        private static int __apiStubSite927;
+        private static int __apiStubSite910;
         [global::UnityEngine.ApiStub]
         public void @SetPixels(global::@UnityEngine.@Color[] @colors)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Texture3D.SetPixels", ref __apiStubSite927);
+            global::UnityEngine.StubHits.Record("UnityEngine.Texture3D.SetPixels", ref __apiStubSite910);
         }
     }
     public static partial class @Time
     {
-        private static int __apiStubSite928;
-        private static int __apiStubSite929;
+        private static int __apiStubSite911;
+        private static int __apiStubSite912;
         public static int @captureFramerate
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Time.captureFramerate", ref __apiStubSite928);
+                global::UnityEngine.StubHits.Record("UnityEngine.Time.captureFramerate", ref __apiStubSite911);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Time.captureFramerate", ref __apiStubSite929);
+                global::UnityEngine.StubHits.Record("UnityEngine.Time.captureFramerate", ref __apiStubSite912);
             }
         }
     }
@@ -8069,31 +7931,31 @@ namespace @UnityEngine
     public sealed partial class @TouchScreenKeyboard
     {
         internal @TouchScreenKeyboard() { }
-        private static int __apiStubSite930;
+        private static int __apiStubSite913;
         public bool @done
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TouchScreenKeyboard.done", ref __apiStubSite930);
+                global::UnityEngine.StubHits.Record("UnityEngine.TouchScreenKeyboard.done", ref __apiStubSite913);
                 return default;
             }
         }
-        private static int __apiStubSite931;
+        private static int __apiStubSite914;
         public string @text
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TouchScreenKeyboard.text", ref __apiStubSite931);
+                global::UnityEngine.StubHits.Record("UnityEngine.TouchScreenKeyboard.text", ref __apiStubSite914);
                 return default;
             }
         }
-        private static int __apiStubSite932;
+        private static int __apiStubSite915;
         [global::UnityEngine.ApiStub]
         public static global::@UnityEngine.@TouchScreenKeyboard @Open(string @text, global::@UnityEngine.@TouchScreenKeyboardType @keyboardType)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TouchScreenKeyboard.Open", ref __apiStubSite932);
+            global::UnityEngine.StubHits.Record("UnityEngine.TouchScreenKeyboard.Open", ref __apiStubSite915);
             return default;
         }
     }
@@ -8112,117 +7974,117 @@ namespace @UnityEngine
     }
     public partial class @TrackedReference
     {
-        private static int __apiStubSite933;
+        private static int __apiStubSite916;
         [global::UnityEngine.ApiStub]
         public static implicit operator bool(global::@UnityEngine.@TrackedReference @exists)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TrackedReference.op_Implicit", ref __apiStubSite933);
+            global::UnityEngine.StubHits.Record("UnityEngine.TrackedReference.op_Implicit", ref __apiStubSite916);
             return default;
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @TrailRenderer : global::@UnityEngine.@Renderer
     {
-        private static int __apiStubSite934;
-        private static int __apiStubSite935;
+        private static int __apiStubSite917;
+        private static int __apiStubSite918;
         public float @endWidth
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.endWidth", ref __apiStubSite934);
+                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.endWidth", ref __apiStubSite917);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.endWidth", ref __apiStubSite935);
+                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.endWidth", ref __apiStubSite918);
             }
         }
-        private static int __apiStubSite936;
-        private static int __apiStubSite937;
+        private static int __apiStubSite919;
+        private static int __apiStubSite920;
         public float @startWidth
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.startWidth", ref __apiStubSite936);
+                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.startWidth", ref __apiStubSite919);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.startWidth", ref __apiStubSite937);
+                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.startWidth", ref __apiStubSite920);
             }
         }
-        private static int __apiStubSite938;
-        private static int __apiStubSite939;
+        private static int __apiStubSite921;
+        private static int __apiStubSite922;
         public float @time
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.time", ref __apiStubSite938);
+                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.time", ref __apiStubSite921);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.time", ref __apiStubSite939);
+                global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.time", ref __apiStubSite922);
             }
         }
-        private static int __apiStubSite940;
+        private static int __apiStubSite923;
         [global::UnityEngine.ApiStub]
         public @TrailRenderer()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.ctor", ref __apiStubSite940);
+            global::UnityEngine.StubHits.Record("UnityEngine.TrailRenderer.ctor", ref __apiStubSite923);
         }
     }
     public partial class @Transform
     {
-        private static int __apiStubSite941;
+        private static int __apiStubSite924;
         [global::UnityEngine.ApiStub]
         public void @RotateAroundLocal(global::@UnityEngine.@Vector3 @axis, float @angle)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Transform.RotateAroundLocal", ref __apiStubSite941);
+            global::UnityEngine.StubHits.Record("UnityEngine.Transform.RotateAroundLocal", ref __apiStubSite924);
         }
-        private static int __apiStubSite942;
+        private static int __apiStubSite925;
         [global::UnityEngine.ApiStub]
         public void @RotateAround(global::@UnityEngine.@Vector3 @axis, float @angle)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Transform.RotateAround", ref __apiStubSite942);
+            global::UnityEngine.StubHits.Record("UnityEngine.Transform.RotateAround", ref __apiStubSite925);
         }
-        private static int __apiStubSite943;
+        private static int __apiStubSite926;
         [global::UnityEngine.ApiStub]
         public void @Translate(float @x, float @y, float @z, global::@UnityEngine.@Transform @relativeTo)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Transform.Translate", ref __apiStubSite943);
+            global::UnityEngine.StubHits.Record("UnityEngine.Transform.Translate", ref __apiStubSite926);
         }
-        private static int __apiStubSite944;
+        private static int __apiStubSite927;
         [global::UnityEngine.ApiStub]
         public void @Translate(global::@UnityEngine.@Vector3 @translation, global::@UnityEngine.@Transform @relativeTo)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Transform.Translate", ref __apiStubSite944);
+            global::UnityEngine.StubHits.Record("UnityEngine.Transform.Translate", ref __apiStubSite927);
         }
-        private static int __apiStubSite945;
+        private static int __apiStubSite928;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Vector3 @InverseTransformDirection(float @x, float @y, float @z)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Transform.InverseTransformDirection", ref __apiStubSite945);
+            global::UnityEngine.StubHits.Record("UnityEngine.Transform.InverseTransformDirection", ref __apiStubSite928);
             return default;
         }
-        private static int __apiStubSite946;
+        private static int __apiStubSite929;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Vector3 @InverseTransformPoint(float @x, float @y, float @z)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Transform.InverseTransformPoint", ref __apiStubSite946);
+            global::UnityEngine.StubHits.Record("UnityEngine.Transform.InverseTransformPoint", ref __apiStubSite929);
             return default;
         }
-        private static int __apiStubSite947;
+        private static int __apiStubSite930;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@Vector3 @TransformDirection(float @x, float @y, float @z)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Transform.TransformDirection", ref __apiStubSite947);
+            global::UnityEngine.StubHits.Record("UnityEngine.Transform.TransformDirection", ref __apiStubSite930);
             return default;
         }
     }
@@ -8248,13 +8110,13 @@ namespace @UnityEngine
     public sealed partial class @TreePrototype
     {
         internal @TreePrototype() { }
-        private static int __apiStubSite948;
+        private static int __apiStubSite931;
         public global::@UnityEngine.@GameObject @prefab
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.TreePrototype.prefab", ref __apiStubSite948);
+                global::UnityEngine.StubHits.Record("UnityEngine.TreePrototype.prefab", ref __apiStubSite931);
                 return default;
             }
         }
@@ -8267,375 +8129,375 @@ namespace @UnityEngine
     }
     public partial struct @Vector2
     {
-        private static int __apiStubSite949;
+        private static int __apiStubSite932;
         [global::UnityEngine.ApiStub]
         public float @SqrMagnitude()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Vector2.SqrMagnitude", ref __apiStubSite949);
+            global::UnityEngine.StubHits.Record("UnityEngine.Vector2.SqrMagnitude", ref __apiStubSite932);
             return default;
         }
     }
     public partial struct @Vector3
     {
-        private static int __apiStubSite950;
+        private static int __apiStubSite933;
         [global::UnityEngine.ApiStub]
         public static void @OrthoNormalize(ref global::@UnityEngine.@Vector3 @normal, ref global::@UnityEngine.@Vector3 @tangent)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Vector3.OrthoNormalize", ref __apiStubSite950);
+            global::UnityEngine.StubHits.Record("UnityEngine.Vector3.OrthoNormalize", ref __apiStubSite933);
         }
     }
     public partial class @WWW
     {
-        private static int __apiStubSite951;
+        private static int __apiStubSite934;
         public int @bytesDownloaded
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WWW.bytesDownloaded", ref __apiStubSite951);
+                global::UnityEngine.StubHits.Record("UnityEngine.WWW.bytesDownloaded", ref __apiStubSite934);
                 return default;
             }
         }
-        private static int __apiStubSite952;
+        private static int __apiStubSite935;
         public string @data
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WWW.data", ref __apiStubSite952);
+                global::UnityEngine.StubHits.Record("UnityEngine.WWW.data", ref __apiStubSite935);
                 return default;
             }
         }
-        private static int __apiStubSite953;
+        private static int __apiStubSite936;
         public global::@UnityEngine.@AssetBundle @assetBundle
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WWW.assetBundle", ref __apiStubSite953);
+                global::UnityEngine.StubHits.Record("UnityEngine.WWW.assetBundle", ref __apiStubSite936);
                 return default;
             }
         }
-        private static int __apiStubSite954;
+        private static int __apiStubSite937;
         public global::@UnityEngine.@AudioClip @oggVorbis
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WWW.oggVorbis", ref __apiStubSite954);
+                global::UnityEngine.StubHits.Record("UnityEngine.WWW.oggVorbis", ref __apiStubSite937);
                 return default;
             }
         }
-        private static int __apiStubSite955;
+        private static int __apiStubSite938;
         [global::UnityEngine.ApiStub]
         public @WWW(string @url, byte[] @postData, global::@System.@Collections.@Hashtable @headers)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.WWW.ctor", ref __apiStubSite955);
+            global::UnityEngine.StubHits.Record("UnityEngine.WWW.ctor", ref __apiStubSite938);
         }
-        private static int __apiStubSite956;
+        private static int __apiStubSite939;
         [global::UnityEngine.ApiStub]
         public void @LoadImageIntoTexture(global::@UnityEngine.@Texture2D @tex)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.WWW.LoadImageIntoTexture", ref __apiStubSite956);
+            global::UnityEngine.StubHits.Record("UnityEngine.WWW.LoadImageIntoTexture", ref __apiStubSite939);
         }
-        private static int __apiStubSite957;
+        private static int __apiStubSite940;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@AudioClip @GetAudioClip(bool @threeD)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.WWW.GetAudioClip", ref __apiStubSite957);
+            global::UnityEngine.StubHits.Record("UnityEngine.WWW.GetAudioClip", ref __apiStubSite940);
             return default;
         }
-        private static int __apiStubSite958;
+        private static int __apiStubSite941;
         [global::UnityEngine.ApiStub]
         public global::@UnityEngine.@AudioClip @GetAudioClip(bool @threeD, bool @stream)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.WWW.GetAudioClip", ref __apiStubSite958);
+            global::UnityEngine.StubHits.Record("UnityEngine.WWW.GetAudioClip", ref __apiStubSite941);
             return default;
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public partial class @WWWCached
     {
-        private static int __apiStubSite959;
+        private static int __apiStubSite942;
         public bool @isDone
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.isDone", ref __apiStubSite959);
+                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.isDone", ref __apiStubSite942);
                 return default;
             }
         }
-        private static int __apiStubSite960;
+        private static int __apiStubSite943;
         public bool @isDownloading
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.isDownloading", ref __apiStubSite960);
+                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.isDownloading", ref __apiStubSite943);
                 return default;
             }
         }
-        private static int __apiStubSite961;
+        private static int __apiStubSite944;
         public float @progress
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.progress", ref __apiStubSite961);
+                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.progress", ref __apiStubSite944);
                 return default;
             }
         }
-        private static int __apiStubSite962;
+        private static int __apiStubSite945;
         public string @error
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.error", ref __apiStubSite962);
+                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.error", ref __apiStubSite945);
                 return default;
             }
         }
-        private static int __apiStubSite963;
+        private static int __apiStubSite946;
         public bool @useLowPriorityDecompression
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.useLowPriorityDecompression", ref __apiStubSite963);
+                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.useLowPriorityDecompression", ref __apiStubSite946);
             }
         }
-        private static int __apiStubSite964;
+        private static int __apiStubSite947;
         public global::@UnityEngine.@AssetBundle @assetBundle
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.assetBundle", ref __apiStubSite964);
+                global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.assetBundle", ref __apiStubSite947);
                 return default;
             }
         }
-        private static int __apiStubSite965;
+        private static int __apiStubSite948;
         [global::UnityEngine.ApiStub]
         public @WWWCached(string @url, int @version)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.ctor", ref __apiStubSite965);
+            global::UnityEngine.StubHits.Record("UnityEngine.WWWCached.ctor", ref __apiStubSite948);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @WebCamTexture : global::@UnityEngine.@Texture
     {
-        private static int __apiStubSite966;
+        private static int __apiStubSite949;
         public static global::@UnityEngine.@WebCamDevice[] @devices
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WebCamTexture.devices", ref __apiStubSite966);
+                global::UnityEngine.StubHits.Record("UnityEngine.WebCamTexture.devices", ref __apiStubSite949);
                 return default;
             }
         }
-        private static int __apiStubSite967;
+        private static int __apiStubSite950;
         [global::UnityEngine.ApiStub]
         public @WebCamTexture(string @deviceName, int @requestedWidth, int @requestedHeight, int @requestedFPS)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.WebCamTexture.ctor", ref __apiStubSite967);
+            global::UnityEngine.StubHits.Record("UnityEngine.WebCamTexture.ctor", ref __apiStubSite950);
         }
-        private static int __apiStubSite968;
+        private static int __apiStubSite951;
         [global::UnityEngine.ApiStub]
         public void @Play()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.WebCamTexture.Play", ref __apiStubSite968);
+            global::UnityEngine.StubHits.Record("UnityEngine.WebCamTexture.Play", ref __apiStubSite951);
         }
-        private static int __apiStubSite969;
+        private static int __apiStubSite952;
         [global::UnityEngine.ApiStub]
         public void @Stop()
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.WebCamTexture.Stop", ref __apiStubSite969);
+            global::UnityEngine.StubHits.Record("UnityEngine.WebCamTexture.Stop", ref __apiStubSite952);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
     public sealed partial class @WheelCollider : global::@UnityEngine.@Collider
     {
         internal @WheelCollider() { }
-        private static int __apiStubSite970;
+        private static int __apiStubSite953;
         public bool @isGrounded
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.isGrounded", ref __apiStubSite970);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.isGrounded", ref __apiStubSite953);
                 return default;
             }
         }
-        private static int __apiStubSite971;
-        private static int __apiStubSite972;
+        private static int __apiStubSite954;
+        private static int __apiStubSite955;
         public float @mass
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.mass", ref __apiStubSite971);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.mass", ref __apiStubSite954);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.mass", ref __apiStubSite972);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.mass", ref __apiStubSite955);
             }
         }
-        private static int __apiStubSite973;
-        private static int __apiStubSite974;
+        private static int __apiStubSite956;
+        private static int __apiStubSite957;
         public float @motorTorque
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.motorTorque", ref __apiStubSite973);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.motorTorque", ref __apiStubSite956);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.motorTorque", ref __apiStubSite974);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.motorTorque", ref __apiStubSite957);
             }
         }
-        private static int __apiStubSite975;
-        private static int __apiStubSite976;
+        private static int __apiStubSite958;
+        private static int __apiStubSite959;
         public float @radius
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.radius", ref __apiStubSite975);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.radius", ref __apiStubSite958);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.radius", ref __apiStubSite976);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.radius", ref __apiStubSite959);
             }
         }
-        private static int __apiStubSite977;
+        private static int __apiStubSite960;
         public float @rpm
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.rpm", ref __apiStubSite977);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.rpm", ref __apiStubSite960);
                 return default;
             }
         }
-        private static int __apiStubSite978;
-        private static int __apiStubSite979;
+        private static int __apiStubSite961;
+        private static int __apiStubSite962;
         public float @steerAngle
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.steerAngle", ref __apiStubSite978);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.steerAngle", ref __apiStubSite961);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.steerAngle", ref __apiStubSite979);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.steerAngle", ref __apiStubSite962);
             }
         }
-        private static int __apiStubSite980;
-        private static int __apiStubSite981;
+        private static int __apiStubSite963;
+        private static int __apiStubSite964;
         public float @suspensionDistance
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.suspensionDistance", ref __apiStubSite980);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.suspensionDistance", ref __apiStubSite963);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.suspensionDistance", ref __apiStubSite981);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.suspensionDistance", ref __apiStubSite964);
             }
         }
-        private static int __apiStubSite982;
+        private static int __apiStubSite965;
         public float @brakeTorque
         {
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.brakeTorque", ref __apiStubSite982);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.brakeTorque", ref __apiStubSite965);
             }
         }
-        private static int __apiStubSite983;
-        private static int __apiStubSite984;
+        private static int __apiStubSite966;
+        private static int __apiStubSite967;
         public global::@UnityEngine.@Vector3 @center
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.center", ref __apiStubSite983);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.center", ref __apiStubSite966);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.center", ref __apiStubSite984);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.center", ref __apiStubSite967);
             }
         }
-        private static int __apiStubSite985;
-        private static int __apiStubSite986;
+        private static int __apiStubSite968;
+        private static int __apiStubSite969;
         public global::@UnityEngine.@WheelFrictionCurve @forwardFriction
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.forwardFriction", ref __apiStubSite985);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.forwardFriction", ref __apiStubSite968);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.forwardFriction", ref __apiStubSite986);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.forwardFriction", ref __apiStubSite969);
             }
         }
-        private static int __apiStubSite987;
-        private static int __apiStubSite988;
+        private static int __apiStubSite970;
+        private static int __apiStubSite971;
         public global::@UnityEngine.@WheelFrictionCurve @sidewaysFriction
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.sidewaysFriction", ref __apiStubSite987);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.sidewaysFriction", ref __apiStubSite970);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.sidewaysFriction", ref __apiStubSite988);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.sidewaysFriction", ref __apiStubSite971);
             }
         }
-        private static int __apiStubSite989;
-        private static int __apiStubSite990;
+        private static int __apiStubSite972;
+        private static int __apiStubSite973;
         public global::@UnityEngine.@JointSpring @suspensionSpring
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.suspensionSpring", ref __apiStubSite989);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.suspensionSpring", ref __apiStubSite972);
                 return default;
             }
             [global::UnityEngine.ApiStub]
             set
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.suspensionSpring", ref __apiStubSite990);
+                global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.suspensionSpring", ref __apiStubSite973);
             }
         }
-        private static int __apiStubSite991;
+        private static int __apiStubSite974;
         [global::UnityEngine.ApiStub]
         public bool @GetGroundHit(out global::@UnityEngine.@WheelHit @hit)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.GetGroundHit", ref __apiStubSite991);
+            global::UnityEngine.StubHits.Record("UnityEngine.WheelCollider.GetGroundHit", ref __apiStubSite974);
             @hit = default;
             return default;
         }
@@ -8647,11 +8509,11 @@ namespace @UnityEngine.@Audio
     public partial class @AudioMixer : global::@UnityEngine.@Object
     {
         internal @AudioMixer() { }
-        private static int __apiStubSite992;
+        private static int __apiStubSite975;
         [global::UnityEngine.ApiStub]
         public void @TransitionToSnapshots(global::@UnityEngine.@Audio.@AudioMixerSnapshot[] @snapshots, float[] @weights, float @timeToReach)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Audio.AudioMixer.TransitionToSnapshots", ref __apiStubSite992);
+            global::UnityEngine.StubHits.Record("UnityEngine.Audio.AudioMixer.TransitionToSnapshots", ref __apiStubSite975);
         }
     }
     [global::System.CodeDom.Compiler.GeneratedCode("Uwp.ApiGen", "1")]
@@ -8663,13 +8525,13 @@ namespace @UnityEngine.@Audio
     public partial class @AudioMixerSnapshot : global::@UnityEngine.@Object
     {
         internal @AudioMixerSnapshot() { }
-        private static int __apiStubSite993;
+        private static int __apiStubSite976;
         public global::@UnityEngine.@Audio.@AudioMixer @audioMixer
         {
             [global::UnityEngine.ApiStub]
             get
             {
-                global::UnityEngine.StubHits.Record("UnityEngine.Audio.AudioMixerSnapshot.audioMixer", ref __apiStubSite993);
+                global::UnityEngine.StubHits.Record("UnityEngine.Audio.AudioMixerSnapshot.audioMixer", ref __apiStubSite976);
                 return default;
             }
         }
@@ -8681,11 +8543,11 @@ namespace @UnityEngine.@Serialization
     [global::System.AttributeUsage((global::System.AttributeTargets)256, AllowMultiple = true, Inherited = false)]
     public partial class @FormerlySerializedAsAttribute : global::@System.@Attribute
     {
-        private static int __apiStubSite994;
+        private static int __apiStubSite977;
         [global::UnityEngine.ApiStub]
         public @FormerlySerializedAsAttribute(string @oldName)
         {
-            global::UnityEngine.StubHits.Record("UnityEngine.Serialization.FormerlySerializedAsAttribute.ctor", ref __apiStubSite994);
+            global::UnityEngine.StubHits.Record("UnityEngine.Serialization.FormerlySerializedAsAttribute.ctor", ref __apiStubSite977);
         }
     }
 }

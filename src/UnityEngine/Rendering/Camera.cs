@@ -78,6 +78,12 @@ namespace UnityEngine
             }
         }
 
+        /// <summary>Unity 2.x-4.x spelling of <see cref="main"/>.</summary>
+        public static Camera mainCamera
+        {
+            get { return main; }
+        }
+
         public static Camera current
         {
             get { return _current; }
