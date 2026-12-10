@@ -42,7 +42,7 @@ namespace Uwp.Backend.SilkGL.Gui
 
     public sealed class GuiFramePass : IDisposable
     {
-        private readonly Action? _drawAllOnGui;
+        private readonly Action? _runImgui;
         private readonly bool _clearCameras;
         private readonly FontAtlasCache? _fonts;
         private GlGuiBackend? _backend;
@@ -54,7 +54,7 @@ namespace Uwp.Backend.SilkGL.Gui
         /// </param>
         public GuiFramePass(Action? drawAllOnGui, bool clearCameras = true)
         {
-            _drawAllOnGui = drawAllOnGui;
+            _runImgui = drawAllOnGui == null ? null : () => GuiPass.Run(drawAllOnGui);
             _clearCameras = clearCameras;
         }
 
@@ -63,15 +63,17 @@ namespace Uwp.Backend.SilkGL.Gui
         /// (<see cref="PlayerLoop.DeferImguiToRenderer"/>), so <c>OnGUI</c> runs once per frame inside the GL pass.
         /// </summary>
         public GuiFramePass(PlayerLoop loop, bool clearCameras = true)
-            : this(loop, clearCameras, null)
         {
+            if (loop == null) throw new ArgumentNullException(nameof(loop));
+            _runImgui = loop.DrawOnGui;
+            _clearCameras = clearCameras;
         }
 
         /// <param name="fonts">
         /// Glyph atlas cache to share with other GL text users (the TextMesh pass). Null creates a private cache.
         /// </param>
         internal GuiFramePass(PlayerLoop loop, bool clearCameras, FontAtlasCache? fonts)
-            : this((loop ?? throw new ArgumentNullException(nameof(loop))).DrawOnGui, clearCameras)
+            : this(loop, clearCameras)
         {
             _fonts = fonts;
         }
@@ -102,9 +104,9 @@ namespace Uwp.Backend.SilkGL.Gui
             try
             {
                 DrawGuiElements(backend, logicalH);
-                if (_drawAllOnGui != null)
+                if (_runImgui != null)
                 {
-                    GuiPass.Run(_drawAllOnGui);
+                    _runImgui();
                 }
                 completed = true;
             }
@@ -220,9 +222,9 @@ namespace Uwp.Backend.SilkGL.Gui
             try
             {
                 DrawGuiElements(backend, screenHeight);
-                if (_drawAllOnGui != null)
+                if (_runImgui != null)
                 {
-                    GuiPass.Run(_drawAllOnGui);
+                    _runImgui();
                 }
             }
             finally

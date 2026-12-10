@@ -286,7 +286,7 @@ public sealed class PlayerLoop
 
         if (RunImguiInStep)
         {
-            Guard("OnGUI", () => GuiPass.Run(DrawAll));
+            RunImguiFrame();
         }
 
         Guard("LevelLoad", ProcessPendingLevels);
@@ -499,15 +499,19 @@ public sealed class PlayerLoop
     }
 
     /// <summary>
-    /// Invokes every live MonoBehaviour's OnGUI inside the loop's exception guard.
-    /// Called once per frame by the render pass (GuiFramePass) when OnGUI is deferred to the renderer.
+    /// Runs one guarded IMGUI frame. The headless step and windowed renderer both use this entry point so ExitGUI
+    /// is handled inside GuiPass before the loop guard can record it as a fault.
     /// </summary>
     public void DrawOnGui()
     {
         if (!_booted || Application.quitRequested) return;
-        Guard("OnGUI", DrawAll);
-        // Step records instances before the render pass runs OnGUI, so objects created in OnGUI are recorded
-        // here; otherwise the next Boot would not destroy them.
+        RunImguiFrame();
+    }
+
+    private void RunImguiFrame()
+    {
+        Guard("OnGUI", () => GuiPass.Run(DrawAll));
+        // OnGUI may create objects; record them here so the next Boot tears them down.
         RecordRunInstances();
     }
 

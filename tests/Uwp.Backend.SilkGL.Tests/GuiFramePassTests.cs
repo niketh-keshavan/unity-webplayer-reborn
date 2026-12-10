@@ -165,6 +165,86 @@ namespace Uwp.Backend.SilkGL.Tests
             Assert.True(ended);
         }
 
+        private sealed class ExitGuiOnLayoutBehaviour : MonoBehaviour
+        {
+            public int LayoutCalls;
+            public int RepaintCalls;
+
+            private void OnGUI()
+            {
+                if (Event.current.type == EventType.Layout)
+                {
+                    LayoutCalls++;
+                    GUIUtility.ExitGUI();
+                }
+                if (Event.current.type == EventType.Repaint) RepaintCalls++;
+            }
+        }
+
+        private sealed class ThrowOnGuiBehaviour : MonoBehaviour
+        {
+            private void OnGUI() => throw new InvalidOperationException("ordinary OnGUI failure");
+        }
+
+        [Fact]
+        public void WindowedPlayerLoop_ExitGUIStopsRemainingPassesWithoutRecordingFault()
+        {
+            var go = new GameObject("exitGuiHost");
+            try
+            {
+                var probe = go.AddComponent<ExitGuiOnLayoutBehaviour>();
+                var loader = new SingleSceneLoader(() => new LoadedScene(
+                    FileName: "test",
+                    RootObjects: new[] { go },
+                    Behaviours: new MonoBehaviour[] { probe },
+                    Warnings: Array.Empty<string>()));
+                var loop = new PlayerLoop();
+                loop.DeferImguiToRenderer();
+                loop.Boot(loader, 0);
+                loop.Step();
+
+                using var pass = new GuiFramePass(loop, clearCameras: false);
+                pass.DrawWithBackend(new RecordingBackend(), 100f);
+
+                Assert.Equal(1, probe.LayoutCalls);
+                Assert.Equal(0, probe.RepaintCalls);
+                Assert.Equal(0, loop.Report().ExceptionTotal);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
+        [Fact]
+        public void WindowedPlayerLoop_OrdinaryOnGUIExceptionIsStillRecorded()
+        {
+            var go = new GameObject("throwGuiHost");
+            try
+            {
+                var probe = go.AddComponent<ThrowOnGuiBehaviour>();
+                var loader = new SingleSceneLoader(() => new LoadedScene(
+                    FileName: "test",
+                    RootObjects: new[] { go },
+                    Behaviours: new MonoBehaviour[] { probe },
+                    Warnings: Array.Empty<string>()));
+                var loop = new PlayerLoop();
+                loop.DeferImguiToRenderer();
+                loop.Boot(loader, 0);
+                loop.Step();
+
+                using var pass = new GuiFramePass(loop, clearCameras: false);
+                pass.DrawWithBackend(new RecordingBackend(), 100f);
+
+                Assert.True(loop.Report().ExceptionTotal > 0);
+                Assert.Contains(loop.Report().Exceptions, ex => ex.Message == "ordinary OnGUI failure");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+
         [Fact]
         public void DeferredImguiPreventsDoubleInvocationWithPlayerLoop()
         {
