@@ -7,6 +7,9 @@ namespace UnityEngine
     internal static class ParticleRuntime
     {
         private static readonly List<ParticleEmitter> s_Emitters = new List<ParticleEmitter>();
+        private static readonly List<TrailRenderer> s_Trails = new List<TrailRenderer>();
+
+        internal static void Register(TrailRenderer trail) => s_Trails.Add(trail);
 
         internal static void Register(ParticleEmitter emitter)
         {
@@ -17,6 +20,7 @@ namespace UnityEngine
         internal static void Reset()
         {
             s_Emitters.Clear();
+            s_Trails.Clear();
         }
 
         /// <summary>Number of registered emitters, live or not (diagnostics/tests).</summary>
@@ -51,6 +55,13 @@ namespace UnityEngine
                 ParticleAnimator animator = e.GetComponent<ParticleAnimator>();
                 e.Step(dt, animator);
                 AutoDestruct(e, animator);
+            }
+            for (int i = s_Trails.Count - 1; i >= 0; i--)
+            {
+                TrailRenderer trail = s_Trails[i];
+                if (trail.m_IsDestroyed) s_Trails.RemoveAt(i);
+                else if (!trail.m_IsAsset && trail.m_GameObject != null && trail.m_GameObject.activeInHierarchy)
+                    trail.Step(dt);
             }
         }
 
