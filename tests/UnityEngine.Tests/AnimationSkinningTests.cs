@@ -82,6 +82,74 @@ namespace UnityEngine.Tests
         }
 
         [Fact]
+        public void SkinnedMeshRenderer_DeformForDraw_FollowsBoneTransformAndReusesBuffers()
+        {
+            var root = new GameObject("SkinnedDraw");
+            var bone = new GameObject("Bone");
+            bone.transform.SetParent(root.transform, false);
+
+            var mesh = new Mesh();
+            mesh.vertices = new[] { new Vector3(1f, 0f, 0f), new Vector3(0f, 1f, 0f) };
+            mesh.normals = new[] { new Vector3(0f, 0f, 1f), new Vector3(0f, 0f, 1f) };
+            mesh.boneWeights = new[]
+            {
+                new BoneWeight { boneIndex0 = 0, weight0 = 1f },
+                new BoneWeight { boneIndex0 = 0, weight0 = 1f },
+            };
+            mesh.bindposes = new[] { Matrix4x4.identity };
+
+            var smr = root.AddComponent<SkinnedMeshRenderer>();
+            smr.sharedMesh = mesh;
+            smr.bones = new[] { bone.transform };
+
+            var scratch = new SkinnedMeshRenderer.SkinScratch();
+            Mesh rest = smr.DeformForDraw(scratch);
+            Assert.NotNull(rest);
+            Assert.Equal(1f, rest.vertices[0].x, 4);
+
+            var moved = new Vector3(3f, 2f, 0f);
+            bone.transform.localPosition = moved;
+            Mesh first = smr.DeformForDraw(scratch);
+            Assert.Same(rest, first);
+            // The skin matrix is worldToLocal(renderer) * boneToWorld * bindpose, so every vertex follows the bone.
+            Assert.Equal(4f, first.vertices[0].x, 4);
+            Assert.Equal(3f, first.vertices[1].y, 4);
+            // A pure translation leaves a unit normal pointing the same way.
+            Assert.Equal(1f, first.normals[0].z, 4);
+
+            // Second call reuses the same vertex arrays: no per-frame allocation proportional to vertices.
+            Mesh second = smr.DeformForDraw(scratch);
+            Assert.Same(first, second);
+            Assert.Same(scratch.Vertices, second.vertices);
+
+            // Buffer identity is stable across frames; only the values change.
+            bone.transform.localPosition = new Vector3(0f, 0f, 5f);
+            Mesh third = smr.DeformForDraw(scratch);
+            Assert.Same(scratch.Vertices, third.vertices);
+            Assert.Equal(5f, third.vertices[0].z, 4);
+        }
+
+        [Fact]
+        public void SkinnedMeshRenderer_DeformForDraw_WithoutBonesOrWeights_DrawsRestPose()
+        {
+            var root = new GameObject("SkinnedRest");
+            var mesh = new Mesh();
+            mesh.vertices = new[] { new Vector3(1f, 2f, 3f) };
+            mesh.normals = new[] { new Vector3(0f, 1f, 0f) };
+
+            var smr = root.AddComponent<SkinnedMeshRenderer>();
+            smr.sharedMesh = mesh;
+
+            var scratch = new SkinnedMeshRenderer.SkinScratch();
+            Assert.Null(smr.DeformForDraw(scratch));
+
+            // Bones but no bind poses or weights is also rest pose: the caller then draws sharedMesh.
+            var bone = new GameObject("Bone").transform;
+            smr.bones = new[] { bone };
+            Assert.Null(smr.DeformForDraw(scratch));
+        }
+
+        [Fact]
         public void SkinnedMeshRenderer_BakeMesh_TransformsVerticesAndNormals()
         {
             var root = new GameObject("Skinned");

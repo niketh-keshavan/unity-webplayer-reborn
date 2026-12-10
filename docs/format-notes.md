@@ -754,6 +754,53 @@ HorizontalBillboard, VerticalBillboard and Mesh are drawn as Billboard. BOXGAME'
 material as an external PPtr (`m_FileID` 2, `m_PathID` 10301, an engine built-in the bundle does not carry), so the
 loader resolves it to null and the renderer draws with the default particle material (alpha blended, white).
 
+### 9.3d Skinning and legacy AnimationClip data (class 137 / 43 / 74)
+
+Evidence: `sharedassets1.assets` in `www.kongregate.com__boxgame.unity3d` (Unity 3.2.0f4).
+
+`SkinnedMeshRenderer` (class 137, PathId 12043, GameObject `Cube.001`) serializes, after the usual Renderer fields:
+
+| Serialized name | Type | Shim member |
+|---|---|---|
+| `m_Mesh` | PPtr&lt;Mesh&gt; | `sharedMesh` |
+| `m_RootBone` | PPtr&lt;Transform&gt; | `rootBone` |
+| `m_Bones` | PPtr&lt;Transform&gt; array (22 entries here) | `bones` |
+| `m_Quality` | int | not in the shim |
+| `m_UpdateWhenOffscreen` | bool | `updateWhenOffscreen` |
+
+The bone array order is the index space of every `BoneWeight`: entries that do not resolve stay as null slots,
+never dropped.
+
+A legacy `Mesh` (no `m_VertexData`) stores skinning as two flat arrays next to `m_Vertices`:
+
+- `m_BindPose`: `Matrix4x4f` array, one per bone, one float per cell named `e<row><col>` (`e03`/`e13`/`e23` are the
+  translation). 22 entries for the BOXGAME player.
+- `m_Skin`: `BoneInfluence` array, one per vertex (487 here), each with `weight[0..3]` (float) and
+  `boneIndex[0..3]` (int). This is the legacy form of `BoneWeight`.
+
+Skin matrix per bone: `renderer.worldToLocalMatrix * bone.localToWorldMatrix * bindposes[i]`; a vertex is the
+weight-normalized sum of its four influences. When the serialized hierarchy equals the bind pose the matrix is
+identity (verified on BOXGAME's player), so a mesh is drawn unchanged in its rest pose only when no bones are usable.
+
+A legacy `AnimationClip` (class 74) stores its curves at top level, not in `m_ClipBindingConstant`:
+
+| Serialized name | Contents |
+|---|---|
+| `m_RotationCurves` | `QuaternionCurve { curve: AnimationCurve, path }`; keyframes `time` + `value` (Quaternionf) + `inSlope`/`outSlope` (Quaternionf) |
+| `m_PositionCurves` | `Vector3Curve`, same shape with Vector3f values |
+| `m_ScaleCurves` | `Vector3Curve`, same shape |
+| `m_FloatCurves` | non-transform properties (`path`, `attribute`, `classID`); not decoded yet |
+| `m_SampleRate`, `m_WrapMode`, `m_Events` | frame rate, wrap mode, clip events |
+
+`path` is relative to the Transform carrying the `Animation` component (`Armature/HoldAll_bone/...` in BOXGAME).
+Each quaternion or vector curve is split into one float curve per component (`m_LocalRotation.x` ... ), the property
+naming the shim's evaluator samples.
+
+Modern meshes keep weights in `m_VertexData`/`m_CompressedMesh` (`m_Weights`, `m_BoneIndices`); those channels are
+not decoded, so such a mesh loads with no bone weights and is drawn in rest pose. `m_BindPose` is top level in both
+layouts and is decoded.
+
+
 ---
 
 ### 9.4 Per-version runtime routing

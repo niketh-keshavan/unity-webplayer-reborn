@@ -624,9 +624,16 @@ namespace UnityEngine
         /// </summary>
         internal Matrix4x4[] ComputeBoneMatrices()
         {
+            Matrix4x4[] matrices = new Matrix4x4[Math.Max(_bones.Length, _sharedMesh != null ? _sharedMesh.bindposes.Length : 0)];
+            FillBoneMatrices(matrices);
+            return matrices;
+        }
+
+        /// <summary>Fills <paramref name="matrices"/> with the skin matrices; the array must hold one slot per bone.</summary>
+        private int FillBoneMatrices(Matrix4x4[] matrices)
+        {
             Matrix4x4[] bindposes = _sharedMesh != null ? _sharedMesh.bindposes : new Matrix4x4[0];
-            int count = Math.Max(_bones.Length, bindposes.Length);
-            Matrix4x4[] matrices = new Matrix4x4[count];
+            int count = Math.Min(matrices.Length, Math.Max(_bones.Length, bindposes.Length));
             Matrix4x4 worldToLocal = transform != null ? transform.worldToLocalMatrix : Matrix4x4.identity;
             for (int i = 0; i < count; i++)
             {
@@ -637,7 +644,146 @@ namespace UnityEngine
                 }
                 matrices[i] = worldToLocal * _bones[i].localToWorldMatrix * bindposes[i];
             }
-            return matrices;
+            return count;
+        }
+
+        /// <summary>
+        /// Reusable per-renderer buffers for CPU skinning (issue #191). One instance per SkinnedMeshRenderer,
+        /// owned by the renderer that draws it, so a skinned draw allocates nothing per frame.
+        /// </summary>
+        internal sealed class SkinScratch
+        {
+            /// <summary>Mesh the target and arrays were built from; recreated when the renderer's shared mesh changes.</summary>
+            public Mesh Source;
+
+            /// <summary>Mesh handed to the draw path, holding the deformed vertex stream.</summary>
+            public Mesh Target;
+
+            public Vector3[] Vertices = Array.Empty<Vector3>();
+            public Vector3[] Normals = Array.Empty<Vector3>();
+            public Vector4[] Tangents = Array.Empty<Vector4>();
+            public Matrix4x4[] BoneMatrices = Array.Empty<Matrix4x4>();
+            public Matrix4x4[] NormalMatrices = Array.Empty<Matrix4x4>();
+
+            /// <summary>True when the source mesh had normals / tangents, so callers know whether to read the arrays.</summary>
+            public bool HasNormals;
+            public bool HasTangents;
+        }
+
+        /// <summary>
+        /// CPU-skins the shared mesh into <paramref name="scratch"/> for drawing. Returns the deformed mesh, or null
+        /// when the renderer cannot skin (no bones, no bind poses, or weights that do not cover the vertices); the
+        /// caller then draws <see cref="sharedMesh"/> in its rest pose. Buffers are reused between calls.
+        /// </summary>
+        internal Mesh DeformForDraw(SkinScratch scratch)
+        {
+            if (scratch == null) throw new ArgumentNullException(nameof(scratch));
+            Mesh source = _sharedMesh;
+            if (source == null) return null;
+            Vector3[] sourceVertices = source.vertices;
+            BoneWeight[] weights = source.boneWeights;
+            if (_bones.Length == 0 || sourceVertices.Length == 0 || weights.Length != sourceVertices.Length) return null;
+            if (source.bindposes.Length == 0) return null;
+
+            EnsureSkinTarget(source, scratch);
+            DeformInto(source, sourceVertices, weights, scratch);
+            return scratch.Target;
+        }
+
+        /// <summary>Builds the draw mesh and its vertex arrays once per shared mesh (triangles and UVs are shared).</summary>
+        private static void EnsureSkinTarget(Mesh source, SkinScratch scratch)
+        {
+            int vertices = source.vertices.Length;
+            if (scratch.Target != null && ReferenceEquals(scratch.Source, source) && scratch.Vertices.Length == vertices)
+            {
+                return;
+            }
+
+            var target = new Mesh();
+            target.subMeshCount = source.subMeshCount;
+            for (int s = 0; s < source.subMeshCount; s++)
+            {
+                target.SetTriangles(source.GetTriangles(s), s);
+            }
+
+            target.uv = source.uv;
+            target.uv1 = source.uv1;
+            target.colors = source.colors;
+            scratch.Source = source;
+            scratch.Target = target;
+            scratch.Vertices = new Vector3[vertices];
+            scratch.Normals = new Vector3[vertices];
+            scratch.Tangents = new Vector4[vertices];
+        }
+
+        /// <summary>
+        /// Writes the skin result for every vertex into the scratch arrays and assigns them to the scratch mesh.
+        /// Normals use the inverse transpose of each skin matrix; tangents transform like positions.
+        /// </summary>
+        private void DeformInto(Mesh source, Vector3[] sourceVertices, BoneWeight[] weights, SkinScratch scratch)
+        {
+            int count = Math.Max(_bones.Length, source.bindposes.Length);
+            if (scratch.BoneMatrices.Length < count)
+            {
+                scratch.BoneMatrices = new Matrix4x4[count];
+                scratch.NormalMatrices = new Matrix4x4[count];
+            }
+
+            int boneCount = FillBoneMatrices(scratch.BoneMatrices);
+            for (int i = 0; i < boneCount; i++)
+            {
+                scratch.NormalMatrices[i] = scratch.BoneMatrices[i].inverse.transpose;
+            }
+
+            Vector3[] sourceNormals = source.normals;
+            bool hasNormals = sourceNormals.Length == sourceVertices.Length;
+            Vector4[] sourceTangents = source.tangents;
+            bool hasTangents = sourceTangents.Length == sourceVertices.Length;
+            scratch.HasNormals = hasNormals;
+            scratch.HasTangents = hasTangents;
+            Vector3[] outVertices = scratch.Vertices;
+            Vector3[] outNormals = scratch.Normals;
+            Vector4[] outTangents = scratch.Tangents;
+
+            for (int v = 0; v < sourceVertices.Length; v++)
+            {
+                BoneWeight bw = weights[v];
+                Vector3 srcNorm = hasNormals ? sourceNormals[v] : Vector3.zero;
+                Vector3 srcTan = hasTangents ? new Vector3(sourceTangents[v].x, sourceTangents[v].y, sourceTangents[v].z) : Vector3.zero;
+                Vector3 pos = Vector3.zero;
+                Vector3 norm = Vector3.zero;
+                Vector3 tan = Vector3.zero;
+                float totalW = 0f;
+
+                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, sourceVertices[v], srcNorm, srcTan, hasNormals, hasTangents, scratch.BoneMatrices, scratch.NormalMatrices, boneCount, bw.boneIndex0, bw.weight0);
+                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, sourceVertices[v], srcNorm, srcTan, hasNormals, hasTangents, scratch.BoneMatrices, scratch.NormalMatrices, boneCount, bw.boneIndex1, bw.weight1);
+                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, sourceVertices[v], srcNorm, srcTan, hasNormals, hasTangents, scratch.BoneMatrices, scratch.NormalMatrices, boneCount, bw.boneIndex2, bw.weight2);
+                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, sourceVertices[v], srcNorm, srcTan, hasNormals, hasTangents, scratch.BoneMatrices, scratch.NormalMatrices, boneCount, bw.boneIndex3, bw.weight3);
+
+                if (totalW > 0f)
+                {
+                    if (Math.Abs(totalW - 1f) > 1e-5f) pos /= totalW;
+                    outVertices[v] = pos;
+                    if (hasNormals) outNormals[v] = norm.sqrMagnitude > 1e-12f ? norm.normalized : srcNorm;
+                    if (hasTangents)
+                    {
+                        Vector3 t = tan.sqrMagnitude > 1e-12f ? tan.normalized : srcTan;
+                        outTangents[v] = new Vector4(t.x, t.y, t.z, sourceTangents[v].w);
+                    }
+                }
+                else
+                {
+                    outVertices[v] = sourceVertices[v];
+                    if (hasNormals) outNormals[v] = srcNorm;
+                    if (hasTangents) outTangents[v] = sourceTangents[v];
+                }
+            }
+
+            Mesh target = scratch.Target;
+            target.vertices = outVertices;
+            if (hasNormals) target.normals = outNormals;
+            if (hasTangents) target.tangents = outTangents;
+            target.RecalculateBounds();
         }
 
         public void BakeMesh(Mesh target)
@@ -650,74 +796,22 @@ namespace UnityEngine
             BoneWeight[] weights = _sharedMesh.boneWeights;
             if (srcVerts.Length == 0 || weights.Length != srcVerts.Length || _bones.Length == 0) return;
 
-            Matrix4x4[] boneMatrices = ComputeBoneMatrices();
-            if (boneMatrices.Length == 0) return;
-
-            // Normals use the inverse transpose of each skin matrix, which keeps them perpendicular
-            // to the surface under non-uniform scale. Tangents transform like positions.
-            Matrix4x4[] normalMatrices = new Matrix4x4[boneMatrices.Length];
-            for (int i = 0; i < boneMatrices.Length; i++)
-            {
-                normalMatrices[i] = boneMatrices[i].inverse.transpose;
-            }
-
-            Vector3[] srcNormals = _sharedMesh.normals;
-            bool hasNormals = srcNormals.Length == srcVerts.Length;
-            Vector4[] srcTangents = _sharedMesh.tangents;
-            bool hasTangents = srcTangents.Length == srcVerts.Length;
-
-            Vector3[] outVerts = new Vector3[srcVerts.Length];
-            Vector3[] outNormals = hasNormals ? new Vector3[srcVerts.Length] : null;
-            Vector4[] outTangents = hasTangents ? new Vector4[srcVerts.Length] : null;
-
-            for (int v = 0; v < srcVerts.Length; v++)
-            {
-                BoneWeight bw = weights[v];
-                Vector3 srcNorm = hasNormals ? srcNormals[v] : Vector3.zero;
-                Vector3 srcTan = hasTangents ? new Vector3(srcTangents[v].x, srcTangents[v].y, srcTangents[v].z) : Vector3.zero;
-                Vector3 pos = Vector3.zero;
-                Vector3 norm = Vector3.zero;
-                Vector3 tan = Vector3.zero;
-                float totalW = 0f;
-
-                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, srcVerts[v], srcNorm, srcTan, hasNormals, hasTangents, boneMatrices, normalMatrices, bw.boneIndex0, bw.weight0);
-                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, srcVerts[v], srcNorm, srcTan, hasNormals, hasTangents, boneMatrices, normalMatrices, bw.boneIndex1, bw.weight1);
-                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, srcVerts[v], srcNorm, srcTan, hasNormals, hasTangents, boneMatrices, normalMatrices, bw.boneIndex2, bw.weight2);
-                AccumulateBone(ref pos, ref norm, ref tan, ref totalW, srcVerts[v], srcNorm, srcTan, hasNormals, hasTangents, boneMatrices, normalMatrices, bw.boneIndex3, bw.weight3);
-
-                if (totalW > 0f)
-                {
-                    if (Math.Abs(totalW - 1f) > 1e-5f) pos /= totalW;
-                    outVerts[v] = pos;
-                    if (hasNormals) outNormals![v] = norm.sqrMagnitude > 1e-12f ? norm.normalized : srcNorm;
-                    if (hasTangents)
-                    {
-                        Vector3 t = tan.sqrMagnitude > 1e-12f ? tan.normalized : srcTan;
-                        outTangents![v] = new Vector4(t.x, t.y, t.z, srcTangents[v].w);
-                    }
-                }
-                else
-                {
-                    outVerts[v] = srcVerts[v];
-                    if (hasNormals) outNormals![v] = srcNorm;
-                    if (hasTangents) outTangents![v] = srcTangents[v];
-                }
-            }
-
-            target.vertices = outVerts;
-            if (hasNormals) target.normals = outNormals!;
-            if (hasTangents) target.tangents = outTangents!;
+            var scratch = new SkinScratch();
+            if (DeformForDraw(scratch) == null) return;
+            target.vertices = scratch.Vertices;
+            if (scratch.HasNormals) target.normals = scratch.Normals;
+            if (scratch.HasTangents) target.tangents = scratch.Tangents;
             target.RecalculateBounds();
         }
 
         private static void AccumulateBone(
             ref Vector3 pos, ref Vector3 norm, ref Vector3 tan, ref float totalW,
             Vector3 srcPos, Vector3 srcNorm, Vector3 srcTan, bool hasNormals, bool hasTangents,
-            Matrix4x4[] boneMatrices, Matrix4x4[] normalMatrices, int boneIndex, float weight)
+            Matrix4x4[] boneMatrices, Matrix4x4[] normalMatrices, int boneCount, int boneIndex, float weight)
         {
             if (weight <= 0f) return;
             // A bone index outside the bone list skins as identity (the vertex keeps its rest position).
-            bool valid = boneIndex >= 0 && boneIndex < boneMatrices.Length;
+            bool valid = boneIndex >= 0 && boneIndex < boneCount;
             Matrix4x4 m = valid ? boneMatrices[boneIndex] : Matrix4x4.identity;
             pos += m.MultiplyPoint3x4(srcPos) * weight;
             if (hasNormals)

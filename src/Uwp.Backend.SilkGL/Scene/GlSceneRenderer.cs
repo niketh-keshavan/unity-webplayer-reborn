@@ -37,6 +37,9 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
     private readonly ParticleDrawList _particleDraws = new ParticleDrawList();
     private GlParticleRenderer? _particleGl;
     private readonly Dictionary<Camera, Vector3> _lastCameraPositions = new Dictionary<Camera, Vector3>(ReferenceEqualityComparer.Instance);
+    // Per-renderer skinning buffers, keyed weakly so destroyed renderers are collectable (#191).
+    private readonly System.Runtime.CompilerServices.ConditionalWeakTable<SkinnedMeshRenderer, SkinnedMeshRenderer.SkinScratch> _skinScratch =
+        new System.Runtime.CompilerServices.ConditionalWeakTable<SkinnedMeshRenderer, SkinnedMeshRenderer.SkinScratch>();
     private static readonly float[] IdentityMatrix = SceneMath.Identity();
     private static readonly float[] IdentityNormal = { 1, 0, 0, 0, 1, 0, 0, 0, 1 };
 
@@ -355,19 +358,60 @@ public sealed class GlSceneRenderer : IRenderBackend, IDisposable
 
         foreach (SkinnedMeshRenderer renderer in ObjectRegistry.OfType<SkinnedMeshRenderer>())
         {
+            // updateWhenOffscreen is hydrated for script reads; this GL path has no frustum/offscreen culling yet.
             if (!renderer.enabled || !renderer.gameObject.activeInHierarchy) continue;
             if (!LayerIncluded(camera, renderer.gameObject)) continue;
             if (renderer.sharedMesh == null) continue;
-            // Rest-pose draw: no skinning in M3.
-            AddRenderer(ctx, renderer, renderer.sharedMesh, shimView, replacementShader, replacementTag, opaque, transparent);
+            // Bones present: draw the CPU-skinned mesh for this frame. Otherwise the shared mesh's rest pose.
+            Mesh? mesh = SkinnedDrawMesh(renderer, out GpuMesh? gpu);
+            if (mesh == null) continue;
+            AddRenderer(ctx, renderer, mesh, shimView, replacementShader, replacementTag, opaque, transparent, gpu);
         }
+    }
+
+    /// <summary>
+    /// The mesh a SkinnedMeshRenderer draws: the CPU-skinned scratch mesh (re-uploaded into its VBO) when the
+    /// renderer has bones, bone weights and bind poses, else the shared mesh in rest pose. Exposed to tests so the
+    /// draw-path decision can be asserted without a GL context (the GpuMesh is null then).
+    /// </summary>
+    internal Mesh? SkinnedDrawMesh(SkinnedMeshRenderer renderer, out GpuMesh? uploaded) =>
+        SkinnedDrawMesh(renderer, out uploaded, null);
+
+    /// <summary>Optional upload seam for verifying the per-frame deformed vertex stream without a GL context.</summary>
+    internal Mesh? SkinnedDrawMesh(SkinnedMeshRenderer renderer, out GpuMesh? uploaded, Action<Mesh>? refreshVertices)
+    {
+        uploaded = null;
+        Mesh? shared = renderer.sharedMesh;
+        if (shared == null) return null;
+        if (renderer.bones.Length == 0) return shared;
+
+        SkinnedMeshRenderer.SkinScratch scratch = _skinScratch.GetValue(
+            renderer, static _ => new SkinnedMeshRenderer.SkinScratch());
+        Mesh? deformed = renderer.DeformForDraw(scratch);
+        if (deformed == null) return shared;
+
+        if (_meshes != null)
+        {
+            uploaded = _meshes.GetDynamic(deformed, out bool created);
+            if (!created)
+            {
+                if (refreshVertices != null) refreshVertices(deformed);
+                else _meshes.RefreshVertices(uploaded, deformed);
+            }
+        }
+        else
+        {
+            refreshVertices?.Invoke(deformed);
+        }
+
+        return deformed;
     }
 
     private void AddRenderer(GlContext ctx, Renderer renderer, Mesh mesh, float[] shimView,
                              Shader? replacementShader, string? replacementTag,
-                             List<DrawItem> opaque, List<DrawItem> transparent)
+                             List<DrawItem> opaque, List<DrawItem> transparent, GpuMesh? uploaded = null)
     {
-        GpuMesh gpu = _meshes!.Get(mesh);
+        GpuMesh gpu = uploaded ?? _meshes!.Get(mesh);
         float[] model = SceneMath.FromShim(renderer.transform.localToWorldMatrix);
         float[] normal = SceneMath.NormalMatrix3(model);
         bool mirrored = SceneMath.Upper3x3Determinant(model) < 0f;

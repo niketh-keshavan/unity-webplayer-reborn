@@ -215,7 +215,21 @@ internal static class BuiltinComponentFactory
                     }
                 }
 
+                // The default clip (m_Animation, path 0 when unset) is what Animation.clip reports before the game
+                // assigns one; hydrating it keeps Play()/isPlaying meaningful for content that ships a default.
+                if (TreeValues.TryPPtr(TreeValues.Get(raw, "m_Animation"), out PPtr defaultClip)
+                    && binder.Resolve(defaultClip) is UE.AnimationClip defaultAnimation)
+                {
+                    ((UE.Animation)shim).clip = defaultAnimation;
+                }
+
                 return;
+            case ClassAnimationClip:
+                PopulateAnimationClip((UE.AnimationClip)shim, raw);
+                return;
+            case ClassSkinnedMeshRenderer:
+                PopulateSkinnedMeshRenderer((UE.SkinnedMeshRenderer)shim, raw, binder);
+                break;
         }
 
         if (!s_specs.TryGetValue(classId, out Spec? spec))
@@ -586,6 +600,7 @@ internal static class BuiltinComponentFactory
             {
                 binder.Set(mesh, "triangles", TreeValues.Get(raw, "m_Triangles") ?? TreeValues.Get(raw, "m_Indices"));
             }
+            PopulateMeshSkin(mesh, raw, binder);
             return;
         }
 
@@ -630,7 +645,196 @@ internal static class BuiltinComponentFactory
         {
             mesh.SetTriangles(geo.SubMeshes[s], s);
         }
+
+        PopulateMeshSkin(mesh, raw, binder);
     }
+
+    // ---- SkinnedMeshRenderer ---------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Binds m_Bones / m_RootBone / m_UpdateWhenOffscreen. Bone order is significant: every BoneWeight.boneIndex
+    /// indexes this list, so unresolved PPtrs stay as null entries instead of being dropped.
+    /// </summary>
+    private static void PopulateSkinnedMeshRenderer(UE.SkinnedMeshRenderer renderer, TypeTreeObject raw, ValueBinder binder)
+    {
+        List<object?> refs = TreeValues.Items(TreeValues.Get(raw, "m_Bones"));
+        var bones = new UE.Transform?[refs.Count];
+        for (int i = 0; i < refs.Count; i++)
+        {
+            if (TreeValues.TryPPtr(refs[i], out PPtr pp))
+            {
+                bones[i] = binder.Resolve(pp) as UE.Transform;
+            }
+        }
+
+        // Unresolved entries stay as null slots: bone weight indices address this exact list.
+        renderer.bones = Array.ConvertAll(bones, b => b!);
+        renderer.rootBone = binder.Resolve(TreeValues.PPtrField(raw, "m_RootBone")) as UE.Transform;
+        renderer.updateWhenOffscreen = TreeValues.Bool(TreeValues.Get(raw, "m_UpdateWhenOffscreen"), false);
+    }
+
+    // ---- Skinning (mesh side) --------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Binds the mesh's skin: m_BindPose is a Matrix4x4 array in both mesh layouts; m_Skin is the legacy
+    /// BoneInfluence array (weight[0..3] / boneIndex[0..3]), one entry per vertex. A modern mesh stores its weights
+    /// in m_VertexData/m_CompressedMesh instead; those channels are not decoded yet, so such a mesh loads unskinned.
+    /// </summary>
+    private static void PopulateMeshSkin(UE.Mesh mesh, TypeTreeObject raw, ValueBinder binder)
+    {
+        List<object?> bindPoses = TreeValues.Items(TreeValues.Get(raw, "m_BindPose"));
+        if (bindPoses.Count > 0)
+        {
+            var poses = new UE.Matrix4x4[bindPoses.Count];
+            for (int i = 0; i < bindPoses.Count; i++)
+            {
+                poses[i] = ReadMatrix4x4(bindPoses[i]);
+            }
+
+            mesh.bindposes = poses;
+        }
+
+        List<object?> skin = TreeValues.Items(TreeValues.Get(raw, "m_Skin"));
+        if (skin.Count == 0)
+        {
+            return;
+        }
+
+        if (skin.Count != mesh.vertices.Length)
+        {
+            binder.Report("mesh:skin", $"Mesh '{mesh.name}' has {skin.Count} bone influences for {mesh.vertices.Length} vertices; left unskinned");
+            return;
+        }
+
+        var weights = new UE.BoneWeight[skin.Count];
+        for (int i = 0; i < skin.Count; i++)
+        {
+            weights[i] = ReadBoneWeight(skin[i]);
+        }
+
+        mesh.boneWeights = weights;
+    }
+
+    /// <summary>Serialized Matrix4x4: one float per cell named e&lt;row&gt;&lt;col&gt; (m&lt;row&gt;&lt;col&gt; also accepted).</summary>
+    private static UE.Matrix4x4 ReadMatrix4x4(object? value)
+    {
+        UE.Matrix4x4 m = UE.Matrix4x4.identity;
+        if (value is not IDictionary<string, object?> cells)
+        {
+            return m;
+        }
+
+        for (int row = 0; row < 4; row++)
+        {
+            for (int col = 0; col < 4; col++)
+            {
+                object? cell = TreeValues.Get(cells, $"e{row}{col}") ?? TreeValues.Get(cells, $"m{row}{col}");
+                if (cell is not null)
+                {
+                    m[row, col] = TreeValues.Float(cell);
+                }
+            }
+        }
+
+        return m;
+    }
+
+    /// <summary>Legacy BoneInfluence: four weights and four bone indices, serialized as weight[N] / boneIndex[N].</summary>
+    private static UE.BoneWeight ReadBoneWeight(object? value)
+    {
+        var bw = new UE.BoneWeight();
+        if (value is not IDictionary<string, object?> d)
+        {
+            return bw;
+        }
+
+        bw.weight0 = TreeValues.Float(TreeValues.Get(d, "weight[0]") ?? TreeValues.Get(d, "weight0"));
+        bw.weight1 = TreeValues.Float(TreeValues.Get(d, "weight[1]") ?? TreeValues.Get(d, "weight1"));
+        bw.weight2 = TreeValues.Float(TreeValues.Get(d, "weight[2]") ?? TreeValues.Get(d, "weight2"));
+        bw.weight3 = TreeValues.Float(TreeValues.Get(d, "weight[3]") ?? TreeValues.Get(d, "weight3"));
+        bw.boneIndex0 = TreeValues.Int(TreeValues.Get(d, "boneIndex[0]") ?? TreeValues.Get(d, "boneIndex0"));
+        bw.boneIndex1 = TreeValues.Int(TreeValues.Get(d, "boneIndex[1]") ?? TreeValues.Get(d, "boneIndex1"));
+        bw.boneIndex2 = TreeValues.Int(TreeValues.Get(d, "boneIndex[2]") ?? TreeValues.Get(d, "boneIndex2"));
+        bw.boneIndex3 = TreeValues.Int(TreeValues.Get(d, "boneIndex[3]") ?? TreeValues.Get(d, "boneIndex3"));
+        return bw;
+    }
+
+    // ---- AnimationClip ---------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Decodes the legacy clip layout: m_RotationCurves / m_PositionCurves / m_ScaleCurves hold one
+    /// { curve: AnimationCurve, path } per animated transform, and every keyframe carries time plus value,
+    /// inSlope and outSlope. Each quaternion or vector curve is split into one float curve per component so the
+    /// shim's property evaluator (m_LocalRotation.x ... , m_LocalPosition.x ...) can consume it.
+    /// m_FloatCurves (non-transform properties) are not decoded.
+    /// </summary>
+    private static void PopulateAnimationClip(UE.AnimationClip clip, TypeTreeObject raw)
+    {
+        float rate = TreeValues.Float(TreeValues.Get(raw, "m_SampleRate"), 30f);
+        if (rate > 0f)
+        {
+            clip.frameRate = rate;
+        }
+
+        if (TreeValues.Get(raw, "m_WrapMode") is { } wrap)
+        {
+            clip.wrapMode = (UE.WrapMode)TreeValues.Int(wrap);
+        }
+
+        ReadTransformCurves(clip, TreeValues.Items(TreeValues.Get(raw, "m_RotationCurves")), "m_LocalRotation", 4);
+        ReadTransformCurves(clip, TreeValues.Items(TreeValues.Get(raw, "m_PositionCurves")), "m_LocalPosition", 3);
+        ReadTransformCurves(clip, TreeValues.Items(TreeValues.Get(raw, "m_ScaleCurves")), "m_LocalScale", 3);
+    }
+
+    private static readonly string[] s_xyz = { "x", "y", "z", "w" };
+
+    /// <summary>One curve entry per animated transform; <paramref name="components"/> is 3 for vectors, 4 for quaternions.</summary>
+    private static void ReadTransformCurves(UE.AnimationClip clip, List<object?> entries, string propertyPrefix, int components)
+    {
+        foreach (object? entry in entries)
+        {
+            if (entry is not IDictionary<string, object?> curveEntry)
+            {
+                continue;
+            }
+
+            string path = TreeValues.Str(TreeValues.Get(curveEntry, "path"));
+            object? curveNode = TreeValues.Get(curveEntry, "curve");
+            if (curveNode is not IDictionary<string, object?> curve)
+            {
+                continue;
+            }
+
+            List<object?> keys = TreeValues.Items(TreeValues.Get(curve, "m_Curve"));
+            if (keys.Count == 0)
+            {
+                continue;
+            }
+
+            for (int c = 0; c < components; c++)
+            {
+                var componentAxis = new UE.AnimationCurve();
+                foreach (object? key in keys)
+                {
+                    if (key is not IDictionary<string, object?> kf)
+                    {
+                        continue;
+                    }
+
+                    float time = TreeValues.Float(TreeValues.Get(kf, "time"));
+                    float value = Component(TreeValues.Get(kf, "value"), c);
+                    float inTangent = Component(TreeValues.Get(kf, "inSlope"), c);
+                    float outTangent = Component(TreeValues.Get(kf, "outSlope"), c);
+                    componentAxis.AddKey(new UE.Keyframe(time, value, inTangent, outTangent));
+                }
+
+                clip.SetCurve(path, typeof(UE.Transform), $"{propertyPrefix}.{s_xyz[c]}", componentAxis);
+            }
+        }
+    }
+
+    private static float Component(object? v, int index) =>
+        v is IDictionary<string, object?> d ? TreeValues.Float(TreeValues.Get(d, s_xyz[index])) : 0f;
 
     private static UE.Vector3[] ToVector3(float[] f)
     {
