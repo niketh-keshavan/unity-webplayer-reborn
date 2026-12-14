@@ -698,6 +698,27 @@ namespace UnityEngine.Tests
         }
 
         [Fact]
+        public void TranslateWithoutSpaceDefaultsToSelf()
+        {
+            // Issue #219. Unity docs for Transform.Translate: "If relativeTo is left out or set to Space.Self the
+            // movement is applied relative to the transform's local axes."
+            var t = new GameObject("translate-default").transform;
+            t.rotation = Quaternion.Euler(0, 90, 0);
+            t.position = new Vector3(1, 2, 3);
+            t.Translate(new Vector3(0, 0, -10));
+            AssertNear(new Vector3(-9, 2, 3), t.position, 1e-4f);
+
+            t.position = new Vector3(1, 2, 3);
+            t.Translate(0, 0, -10);
+            AssertNear(new Vector3(-9, 2, 3), t.position, 1e-4f);
+
+            // Space.World stays world-relative.
+            t.position = new Vector3(1, 2, 3);
+            t.Translate(0, 0, -10, Space.World);
+            AssertNear(new Vector3(1, 2, -7), t.position, 1e-4f);
+        }
+
+        [Fact]
         public void TransformPointRoundTripsThroughInverse()
         {
             var t = new GameObject("rt").transform;
