@@ -344,6 +344,72 @@ public class BoxgameSmokeTests
     }
 
     /// <summary>
+    /// Issue #219: CamScript.FixedUpdate (default branch) places the camera on the player, aims it with
+    /// <c>LookAt(target, player.up)</c>, then backs it off with <c>Translate(0, 0, -10)</c>. That Translate has no
+    /// Space argument, so it is relative to the camera's own axes and the player stays on the camera's view axis:
+    /// centred on screen once the camera's smoothing settles, and close to centre while running either way. With the
+    /// offset applied in world space instead, the player sat high on screen and slid sideways as the camera yawed.
+    /// </summary>
+    [SkippableFact]
+    public void Boxgame_CameraKeepsPlayerNearScreenCentreAcrossLeftRightReversal()
+    {
+        string path = TestBundles.Require(Bundle);
+        var loop = new PlayerLoop(new PlayerOptions());
+        var keys = new ScriptedKeys();
+        var driver = new Driver(loop, keys);
+        try
+        {
+            loop.Boot(TestBundles.NewLoader(path, new MonoBehaviourHydrator(), log: null), 0);
+            Input.SetSource(keys);
+            bool onTitle = driver.StepUntil(() => loop.CurrentLevel == 1, MaxSplashFrames);
+            Assert.True(onTitle, $"splash never loaded scene_Main within {MaxSplashFrames} frames: {State(loop)}");
+            driver.Idle(2);
+            driver.Press(KeyCode.Return, PressFrames);
+            driver.Press(KeyCode.Return, PressFrames);
+            Assert.True(Flag(Master(), "playing"), $"Enter at level select did not start the level: {State(loop)}");
+            driver.Idle(GameplayFrames / 3);
+
+            UE.GameObject? player = UE.GameObject.Find("Player");
+            Assert.True(player is not null, $"no GameObject named 'Player' in the level: {State(loop)}");
+            UE.Camera? cam = UE.GameObject.Find("Main Camera")?.GetComponent<UE.Camera>();
+            Assert.True(cam is not null, $"no Camera on 'Main Camera': {State(loop)}");
+
+            UE.Vector3 Viewport() => cam!.WorldToViewportPoint(player!.transform.position);
+            string Describe(UE.Vector3 vp) =>
+                $"viewport={vp} player={player!.transform.position} camera={cam!.transform.position} " +
+                $"cameraEuler={cam.transform.eulerAngles}: {State(loop)}";
+
+            // At rest the camera has converged: the player is on the view axis.
+            UE.Vector3 rest = Viewport();
+            Assert.True(Math.Abs(rest.x - 0.5f) < 0.01f && Math.Abs(rest.y - 0.5f) < 0.01f,
+                $"player not centred on screen at rest: {Describe(rest)}");
+            Assert.True(Math.Abs(rest.z - 10f) < 0.1f, $"camera not 10 units in front of the player at rest: {Describe(rest)}");
+
+            // Run right, reverse to run left, reverse again. The smoothing lags, but the player stays near centre.
+            float worst = 0f;
+            UE.Vector3 worstVp = rest;
+            foreach (KeyCode key in new[] { KeyCode.RightArrow, KeyCode.LeftArrow, KeyCode.RightArrow })
+            {
+                driver.HoldUntil(key, () =>
+                {
+                    UE.Vector3 vp = Viewport();
+                    float off = Math.Max(Math.Abs(vp.x - 0.5f), Math.Abs(vp.y - 0.5f));
+                    if (off > worst) { worst = off; worstVp = vp; }
+                    return false;
+                }, MoveFrames);
+            }
+
+            Assert.True(worst < 0.1f, $"player drifted off screen centre while running (max offset {worst}): {Describe(worstVp)}");
+            Assert.Equal(0, loop.Report().ExceptionTotal);
+        }
+        finally
+        {
+            Input.SetSource(null);
+            Input.ClearState();
+        }
+    }
+
+    /// <summary>
     /// Issue #191: the player's SkinnedMeshRenderer hydrates its bones, bind poses and bone weights, and the draw mesh
     /// is deformed by the current bone transforms. Idle and running frames must therefore produce different vertices,
     /// and both must differ from the rest pose stored in the shared mesh.

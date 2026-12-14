@@ -408,9 +408,10 @@ namespace UnityEngine
 
         // ----- movement and rotation -----
 
+        // Unity: omitting relativeTo means Space.Self (the transform's local axes).
         public void Translate(Vector3 translation)
         {
-            Translate(translation, Space.World);
+            Translate(translation, Space.Self);
         }
 
         public void Translate(Vector3 translation, Space relativeTo)
@@ -421,7 +422,7 @@ namespace UnityEngine
 
         public void Translate(float x, float y, float z)
         {
-            Translate(new Vector3(x, y, z), Space.World);
+            Translate(new Vector3(x, y, z), Space.Self);
         }
 
         public void Translate(float x, float y, float z, Space relativeTo)
