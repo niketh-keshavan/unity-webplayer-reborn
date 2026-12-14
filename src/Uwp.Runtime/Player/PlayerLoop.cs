@@ -138,6 +138,7 @@ public sealed class PlayerLoop
     private long _fixedSteps;
     private double _physicsMilliseconds;
     private int _frame;
+    private int _lastGuiMouseFrame;
     private int _currentLevel = -1;
     private string _currentLevelName = string.Empty;
     private bool _booted;
@@ -194,6 +195,7 @@ public sealed class PlayerLoop
         _accumulator = 0;
         _fixedSteps = 0;
         _frame = 0;
+        _lastGuiMouseFrame = 0;
         _currentLevel = -1;
         _currentLevelName = string.Empty;
         _lastScene = null;
@@ -544,6 +546,18 @@ public sealed class PlayerLoop
 
     private void RunImguiFrame()
     {
+        // A renderer can repaint the same simulation frame more than once. Deliver each edge once.
+        if (_lastGuiMouseFrame != _frame)
+        {
+            _lastGuiMouseFrame = _frame;
+            Vector3 mouse = Input.mousePosition;
+            var position = new Vector2(mouse.x, Screen.height - mouse.y); // IMGUI uses a top-left origin.
+            for (int button = 0; button <= 6; button++)
+            {
+                if (Input.GetMouseButtonDown(button)) GuiPass.InjectMouse(EventType.MouseDown, position, button);
+                if (Input.GetMouseButtonUp(button)) GuiPass.InjectMouse(EventType.MouseUp, position, button);
+            }
+        }
         Guard("OnGUI", () => GuiPass.Run(DrawAll));
         // OnGUI may create objects; record them here so the next Boot tears them down.
         RecordRunInstances();

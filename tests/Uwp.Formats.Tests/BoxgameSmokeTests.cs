@@ -43,8 +43,8 @@ public class BoxgameSmokeTests
         public readonly HashSet<KeyCode> Held = new();
 
         public bool IsKeyHeld(KeyCode key) => Held.Contains(key);
-        public float MouseX => 0f;
-        public float MouseY => 0f;
+        public float MouseX { get; set; }
+        public float MouseY { get; set; }
         public float MouseDeltaX => 0f;
         public float MouseDeltaY => 0f;
         public float ScrollDelta => 0f;
@@ -153,6 +153,51 @@ public class BoxgameSmokeTests
         UE.MonoBehaviour? m = Master();
         string master = m is null ? "no MasterScript" : $"topMenu={Flag(m, "topMenu")} playing={Flag(m, "playing")}";
         return $"frame={loop.FrameCount} level={loop.CurrentLevel} {master}";
+    }
+
+    [SkippableFact]
+    public void Boxgame_ClickPlayLeavesTitleOnRelease()
+    {
+        string path = TestBundles.Require(Bundle);
+        var loop = new PlayerLoop(new PlayerOptions { ScreenWidth = 960, ScreenHeight = 600 });
+        var keys = new ScriptedKeys();
+        try
+        {
+            loop.Boot(TestBundles.NewLoader(path, new MonoBehaviourHydrator(), log: null), 0);
+            Input.SetSource(keys);
+            loop.Run(500);
+            Assert.True(Flag(Master(), "topMenu"));
+            loop.DeferImguiToRenderer();
+            // Centre of Play in the 960x600 title screen, in window coordinates.
+            keys.MouseX = 240;
+            keys.MouseY = 555;
+            keys.Held.Add(KeyCode.Mouse0);
+            loop.Run(1);
+            loop.DrawOnGui();
+            keys.MouseY = 400;
+            keys.Held.Clear();
+            loop.Run(1);
+            loop.DrawOnGui();
+            Assert.True(Flag(Master(), "topMenu"), "Release outside Play activated it");
+
+            keys.MouseY = 555;
+            keys.Held.Add(KeyCode.Mouse0);
+            loop.Run(1);
+            loop.DrawOnGui();
+            Assert.True(Input.GetMouseButtonDown(0));
+            Assert.True(Flag(Master(), "topMenu"));
+            keys.Held.Clear();
+            loop.Run(1);
+            loop.DrawOnGui();
+            Assert.True(Input.GetMouseButtonUp(0));
+            Assert.False(Flag(Master(), "topMenu"), "Play click did not leave the title");
+            Assert.Equal(0, loop.Report().ExceptionTotal);
+        }
+        finally
+        {
+            Input.SetSource(null);
+            Input.ClearState();
+        }
     }
 
     [SkippableFact]

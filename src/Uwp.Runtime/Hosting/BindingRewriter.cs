@@ -15,24 +15,27 @@ namespace Uwp.Runtime.Hosting;
 /// <param name="NativeImportsStubbed"><c>__Internal</c> P/Invokes replaced by managed stubs (<c>library!entry</c>).</param>
 /// <param name="UnsupportedSites">Delegate call sites left unchanged because a signature could not be lowered.</param>
 /// <param name="TypeRedirects">Type references retargeted to a <see cref="BclCompat"/> type (for example CrossAppDomainDelegate).</param>
+/// <param name="DynamicModuleCallSitesRewritten">Removed <c>AssemblyBuilder.DefineDynamicModule</c> overload call sites retargeted to <see cref="BclCompat"/>.</param>
 public sealed record BindingRewriteReport(
     int DelegateMembersRemoved,
     int DelegateCallSitesRewritten,
     int AppDomainCallSitesRewritten,
     IReadOnlyList<string> NativeImportsStubbed,
     int UnsupportedSites,
-    int TypeRedirects = 0)
+    int TypeRedirects = 0,
+    int DynamicModuleCallSitesRewritten = 0)
 {
     /// <summary>True when the assembly was changed.</summary>
     public bool Changed =>
         DelegateMembersRemoved + DelegateCallSitesRewritten + AppDomainCallSitesRewritten + TypeRedirects +
-        NativeImportsStubbed.Count > 0;
+        DynamicModuleCallSitesRewritten + NativeImportsStubbed.Count > 0;
 
     /// <summary>One-line description for the resolution log.</summary>
     public string Summary =>
         $"removed {DelegateMembersRemoved} delegate BeginInvoke/EndInvoke definitions; " +
-        $"retargeted {DelegateCallSitesRewritten} delegate call sites, {AppDomainCallSitesRewritten} AppDomain call sites " +
-        $"and {TypeRedirects} type references; stubbed {NativeImportsStubbed.Count} __Internal P/Invokes; " +
+        $"retargeted {DelegateCallSitesRewritten} delegate call sites, {AppDomainCallSitesRewritten} AppDomain call sites, " +
+        $"{DynamicModuleCallSitesRewritten} dynamic-module call sites and {TypeRedirects} type references; " +
+        $"stubbed {NativeImportsStubbed.Count} __Internal P/Invokes; " +
         $"{UnsupportedSites} unsupported sites left unchanged";
 }
 
@@ -246,6 +249,9 @@ public sealed class BindingTypeIndex
 /// delegates) are retargeted to <see cref="BclCompat.BeginInvoke"/> / <see cref="BclCompat.EndInvoke"/>.</item>
 /// <item><c>AppDomainSetup.get/set_ApplicationBase</c> and <c>AppDomain.CreateDomain</c>/<c>DoCallBack</c> call sites
 /// are retargeted to <see cref="BclCompat"/>, and <c>System.CrossAppDomainDelegate</c> references are redirected.</item>
+/// <item><c>AppDomain.DefineDynamicAssembly</c> call sites are retargeted to <see cref="BclCompat.DefineDynamicAssembly"/>,
+/// and the removed <c>AssemblyBuilder.DefineDynamicModule(string, bool|string)</c> overloads to
+/// <see cref="BclCompat.DefineDynamicModule(AssemblyBuilder, string, bool)"/>.</item>
 /// <item><c>__Internal</c> P/Invokes become managed stubs that record the call, zero <c>out</c> parameters, and return
 /// the default value.</item>
 /// </list>
@@ -275,6 +281,7 @@ public static class BindingRewriter
         int removed = 0;
         int delegateSites = 0;
         int appDomainSites = 0;
+        int dynamicModules = 0;
         int unsupported = 0;
         int redirects = 0;
         var stubbed = new List<string>();
@@ -304,6 +311,7 @@ public static class BindingRewriter
                     preservedDelegateMembers,
                     ref delegateSites,
                     ref appDomainSites,
+                    ref dynamicModules,
                     ref unsupported);
             }
         }
@@ -338,7 +346,7 @@ public static class BindingRewriter
             }
         }
 
-        report = new BindingRewriteReport(removed, delegateSites, appDomainSites, stubbed, unsupported, redirects);
+        report = new BindingRewriteReport(removed, delegateSites, appDomainSites, stubbed, unsupported, redirects, dynamicModules);
         if (!report.Changed)
         {
             return image;
@@ -539,6 +547,7 @@ public static class BindingRewriter
         HashSet<MemberKey> preservedDelegateMembers,
         ref int delegateSites,
         ref int appDomainSites,
+        ref int dynamicModules,
         ref int unsupported)
     {
         ILProcessor il = method.Body.GetILProcessor();
@@ -606,6 +615,54 @@ public static class BindingRewriter
                 ins.OpCode = OpCodes.Call;
                 ins.Operand = module.ImportReference(typeof(BclCompat).GetMethod(nameof(BclCompat.DoCallBack))!);
                 appDomainSites++;
+            }
+            else if (declaring == "System.AppDomain" && mr.Name == nameof(BclCompat.DefineDynamicAssembly))
+            {
+                // .NET Core removed AppDomain.DefineDynamicAssembly. Every overload starts with (AssemblyName,
+                // AssemblyBuilderAccess) and only the leading pair is meaningful on this runtime; retarget to the
+                // static helper and discard any trailing legacy arguments (Evidence, PermissionSet, directory, ...)
+                // that are already on the stack above the receiver.
+                if (mr.Parameters.Count >= 2 &&
+                    mr.Parameters[0].ParameterType.FullName == "System.Reflection.AssemblyName" &&
+                    mr.Parameters[1].ParameterType.FullName == "System.Reflection.Emit.AssemblyBuilderAccess")
+                {
+                    for (int i = 2; i < mr.Parameters.Count; i++)
+                    {
+                        il.InsertBefore(ins, il.Create(OpCodes.Pop));
+                    }
+
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = module.ImportReference(typeof(BclCompat).GetMethod(nameof(BclCompat.DefineDynamicAssembly))!);
+                    appDomainSites++;
+                    bodyModified = true;
+                }
+            }
+            else if (declaring == "System.Reflection.Emit.AssemblyBuilder" && mr.Name == nameof(BclCompat.DefineDynamicModule))
+            {
+                // .NET Core keeps only DefineDynamicModule(string). The (string, bool) and (string, string) overloads
+                // are retargeted to a helper that ignores the removed symbol/file-name argument.
+                System.Reflection.MethodInfo? target = null;
+                if (mr.Parameters.Count == 2 &&
+                    mr.Parameters[0].ParameterType.FullName == "System.String")
+                {
+                    string second = mr.Parameters[1].ParameterType.FullName;
+                    if (second == "System.Boolean")
+                    {
+                        target = typeof(BclCompat).GetMethod(nameof(BclCompat.DefineDynamicModule), new[] { typeof(System.Reflection.Emit.AssemblyBuilder), typeof(string), typeof(bool) });
+                    }
+                    else if (second == "System.String")
+                    {
+                        target = typeof(BclCompat).GetMethod(nameof(BclCompat.DefineDynamicModule), new[] { typeof(System.Reflection.Emit.AssemblyBuilder), typeof(string), typeof(string) });
+                    }
+                }
+
+                if (target is not null)
+                {
+                    ins.OpCode = OpCodes.Call;
+                    ins.Operand = module.ImportReference(target);
+                    dynamicModules++;
+                    bodyModified = true;
+                }
             }
         }
 
