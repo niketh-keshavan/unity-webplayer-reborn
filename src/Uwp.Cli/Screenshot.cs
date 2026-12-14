@@ -7,7 +7,7 @@ using Uwp.Backend.SilkGL.Window;
 namespace Uwp.Cli;
 
 /// <summary>
-/// Implements <c>uwp screenshot &lt;bundle.unity3d&gt; [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--trace-draws trace.json] [--verbose]</c>:
+/// Implements <c>uwp screenshot &lt;bundle.unity3d&gt; [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--trace-draws trace.json] [--host <player.unity3d>] [--verbose]</c>:
 /// runs N fixed steps in a hidden window (OpenGL 3.3 core, FBO target), reads the final frame back and writes a PNG.
 /// Scripted <c>--press</c> keys are fed to the headless input source on their steps (see <see cref="ScriptedKeyPress"/>).
 /// <c>--trace-draws</c> also writes a JSON draw trace of the captured frame (cameras, renderer decisions with skip
@@ -18,7 +18,7 @@ namespace Uwp.Cli;
 /// </summary>
 public static class ScreenshotCommand
 {
-    public const string Usage = "uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--trace-draws trace.json] [--verbose]";
+    public const string Usage = "uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--trace-draws trace.json] [--host <player.unity3d>] [--verbose]";
 
     private const int DefaultFrames = 60;
 

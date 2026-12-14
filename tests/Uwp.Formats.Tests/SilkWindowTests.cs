@@ -536,8 +536,8 @@ public class SilkWindowTests
         using var helpErr = new StringWriter();
         Assert.Equal(0, CliApp.Run(new[] { "--help" }, helpOut, helpErr));
         string help = helpOut.ToString();
-        Assert.Contains("uwp play <bundle.unity3d> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--mute] [--verbose]", help);
-        Assert.Contains("uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--trace-draws trace.json] [--verbose]", help);
+        Assert.Contains("uwp play <bundle.unity3d> [--level N] [--width W] [--height H] [--fps N] [--frames N] [--mute] [--host <player.unity3d>] [--verbose]", help);
+        Assert.Contains("uwp screenshot <bundle.unity3d> [--frames N] [-o out.png] [--press KEY@FRAME[:HOLD]]... [--level N] [--width W] [--height H] [--fps N] [--trace-draws trace.json] [--host <player.unity3d>] [--verbose]", help);
         Assert.Contains("--trace-draws PATH (screenshot)", help);
     }
 

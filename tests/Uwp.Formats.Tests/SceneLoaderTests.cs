@@ -526,6 +526,76 @@ internal static class ResourcesFixture
         return Serialize(types, objects, Array.Empty<string>());
     }
 
+    /// <summary>
+    /// One-scene bundle for script resolution (#182). mainData's root "Scripted" carries one MonoBehaviour per case:
+    /// <c>Game.PrefabProbe</c> from <c>Game.dll</c> (resolves when Game.dll is shipped), <c>Game.Absent</c> from
+    /// <c>Game.dll</c> (type missing), <c>Plugins.Gone</c> from <c>Plugins.dll</c> (assembly missing), a null m_Script,
+    /// and an engine Terrain (m_Script = unity default resources 12000, with m_TerrainData and m_TreeDistance).
+    /// </summary>
+    /// <param name="gameFlags">CLI header flags of Game.dll; <see cref="CorFlags.Requires32Bit"/> models an x86-only plugin.</param>
+    /// <param name="shipGame">False drops Game.dll, so the bundle ships no assemblies (a streamed scene bundle).</param>
+    public static IReadOnlyList<(string name, byte[] data)> BuildScriptResolutionEntries(
+        CorFlags gameFlags = CorFlags.ILOnly, bool shipGame = true)
+    {
+        var entries = new List<(string, byte[])>();
+        if (shipGame)
+        {
+            entries.Add(("Game.dll", BuildProbeAssembly(gameFlags)));
+        }
+
+        entries.Add(("mainData", BuildScriptResolutionMainData()));
+        return entries;
+    }
+
+    /// <summary>Game.dll alone (Game.PrefabProbe), as a host player bundle would ship it.</summary>
+    public static byte[] BuildGameAssembly(CorFlags flags = CorFlags.ILOnly) => BuildProbeAssembly(flags);
+
+    private static readonly IReadOnlyList<TreeNode> TerrainBehaviourTree = new List<TreeNode>(MonoBehaviourTree)
+    {
+        new("PPtr<TerrainData>", "m_TerrainData", 1),
+        new("int", "m_FileID", 2, 4),
+        new("SInt64", "m_PathID", 2, 8),
+        new("float", "m_TreeDistance", 1, 4),
+    };
+
+    private static byte[] BuildScriptResolutionMainData()
+    {
+        var types = new List<TypeDef>
+        {
+            new(ClassGameObject, GameObjectTree),
+            new(ClassTransform, TransformTree),
+            new(ClassMonoBehaviour, MonoBehaviourTree),
+            new(ClassMonoScript, MonoScriptTree),
+            new(ClassMonoBehaviour, TerrainBehaviourTree),
+        };
+        var objects = new List<ObjDef>
+        {
+            new(10, 0, GameObjectData("Scripted", (0, 11), (0, 12), (0, 13), (0, 14), (0, 15), (0, 16))),
+            new(11, 1, TransformData(10, Array.Empty<long>(), 0)),
+            new(12, 2, MonoBehaviourData(10, 30)),
+            new(13, 2, MonoBehaviourData(10, 31)),
+            new(14, 2, MonoBehaviourData(10, 32)),
+            new(15, 2, MonoBehaviourData(10, 0)),
+            new(16, 4, TerrainBehaviourData(10, scriptFileId: 1, scriptPathId: 12000)),
+            new(30, 3, MonoScriptData("PrefabProbe", "Game", "Game.dll")),
+            new(31, 3, MonoScriptData("Absent", "Game", "Game.dll")),
+            new(32, 3, MonoScriptData("Gone", "Plugins", "Plugins.dll")),
+        };
+        return Serialize(types, objects, new[] { "library/unity default resources" });
+    }
+
+    private static byte[] TerrainBehaviourData(long gameObject, int scriptFileId, long scriptPathId)
+    {
+        var s = new ByteSink(0);
+        s.I32(0); s.I64(gameObject);
+        s.U8(1);
+        s.I32(scriptFileId); s.I64(scriptPathId);
+        s.Str(string.Empty);
+        s.I32(0); s.I64(0); // m_TerrainData: not decoded yet
+        s.F32(2000f);       // m_TreeDistance
+        return s.ToArray();
+    }
+
     private static byte[] MonoBehaviourWithTextData(long gameObject, long script, string text)
     {
         var s = new ByteSink(0);
@@ -686,7 +756,7 @@ internal static class ResourcesFixture
         return Serialize(types, objects, Array.Empty<string>());
     }
 
-    private static byte[] BuildProbeAssembly()
+    private static byte[] BuildProbeAssembly(CorFlags flags = CorFlags.ILOnly)
     {
         var mb = new MetadataBuilder();
         mb.AddModule(0, mb.GetOrAddString("Game.dll"), mb.GetOrAddGuid(Guid.NewGuid()), default, default);
@@ -738,7 +808,8 @@ internal static class ResourcesFixture
         mb.AddMethodDefinition(MethodAttributes.Public | MethodAttributes.HideBySig,
             MethodImplAttributes.IL, mb.GetOrAddString("Awake"), voidSig, awakeBody, MetadataTokens.ParameterHandle(1));
 
-        var pe = new ManagedPEBuilder(new PEHeaderBuilder(imageCharacteristics: Characteristics.Dll), new MetadataRootBuilder(mb), ilStream);
+        var pe = new ManagedPEBuilder(new PEHeaderBuilder(imageCharacteristics: Characteristics.Dll), new MetadataRootBuilder(mb), ilStream,
+            flags: flags);
         var output = new BlobBuilder();
         pe.Serialize(output);
         return output.ToArray();
