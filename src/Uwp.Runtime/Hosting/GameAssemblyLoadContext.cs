@@ -181,7 +181,17 @@ public sealed class GameAssemblyLoadContext : AssemblyLoadContext
                         $"{ex.GetType().Name}: {ex.Message}; loaded unchanged");
                 }
 
-                ClearRequires32Bit(i);
+                // Same per-image guard as the rewriter: a damaged image must stay a per-assembly diagnostic,
+                // never abort the load context constructor (which would turn it into a boot failure).
+                try
+                {
+                    ClearRequires32Bit(i);
+                }
+                catch (Exception ex) when (ex is not OutOfMemoryException)
+                {
+                    Record(image.EntryPath, AssemblyResolutionDecision.BindingRewriteSkipped, null,
+                        $"{ex.GetType().Name} while clearing the 32-bit CLI flag; loaded unchanged");
+                }
             }
         }
 
@@ -558,6 +568,9 @@ public sealed class GameAssemblyLoadContext : AssemblyLoadContext
         string leaf = entryPath.Split('/', '\\')[^1];
         return Path.GetFileNameWithoutExtension(leaf);
     }
+
+    /// <summary>True when the bytes parse as a CLI assembly image; a native plugin DLL does not.</summary>
+    internal static bool IsManagedImage(byte[] data) => ReadManagedAssemblyName(data) is not null;
 
     private static string? ReadManagedAssemblyName(byte[] data)
     {

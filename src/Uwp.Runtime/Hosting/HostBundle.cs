@@ -25,15 +25,23 @@ public static class HostBundle
 
     private const string Separator = "__";
 
-    /// <summary>True when any entry of the bundle is a managed assembly (by <c>.dll</c> name).</summary>
-    public static bool ShipsAssemblies(IEnumerable<string> entryPaths) =>
-        entryPaths.Any(p => p.EndsWith(".dll", StringComparison.OrdinalIgnoreCase));
+    /// <summary>
+    /// True when any entry of the bundle is a managed CLI assembly. The check is by content, not name: a native
+    /// plugin DLL is not a CLI image and does not count, so a bundle that ships only native libraries is not a host
+    /// candidate and does not stop <see cref="WithHostAssemblies"/> from looking for a host.
+    /// </summary>
+    public static bool ShipsAssemblies(IEnumerable<(string Name, byte[] Data)> entries) =>
+        entries.Any(e => e.Name.EndsWith(".dll", StringComparison.OrdinalIgnoreCase)
+                         && GameAssemblyLoadContext.IsManagedImage(e.Data));
 
     /// <summary>
     /// Locates the host of <paramref name="bundlePath"/>: the nearest bundle one or two directory levels up that ships
     /// assemblies. Two layouts are recognised, the site's own folders (<c>wild-skies/main.unity3d</c> above
     /// <c>wild-skies/assets/village.unity3d</c>) and the corpus' flattened names, where <c>__</c> separates path segments
-    /// (<c>..__wild-skies__main.unity3d</c> beside <c>..__wild-skies__assets__village.unity3d</c>). Returns null when no
+    /// (<c>..__wild-skies__main.unity3d</c> beside <c>..__wild-skies__assets__village.unity3d</c>). The flattened layout
+    /// is matched by the shared <c>site__game</c> prefix; the folder layout is matched by location only, so an unrelated
+    /// neighbour can be adopted when it is the only candidate at a level that ships assemblies. Specify the intended host with
+    /// <c>--host</c> to rule that out. Returns null when no
     /// level has exactly one candidate that ships assemblies; <paramref name="ambiguous"/> then lists the candidates of
     /// the first level that had several.
     /// </summary>
@@ -116,7 +124,7 @@ public static class HostBundle
         ArgumentNullException.ThrowIfNull(entries);
         var result = new List<(string Name, byte[] Data)>(entries);
         host = hostPath;
-        if (host is null && !ShipsAssemblies(entries.Select(e => e.Name)))
+        if (host is null && !ShipsAssemblies(entries))
         {
             host = Locate(bundlePath, null, out IReadOnlyList<string> ambiguous);
             if (host is null && ambiguous.Count > 0)
@@ -150,7 +158,9 @@ public static class HostBundle
         try
         {
             using BundleFile bundle = BundleReader.Open(path);
-            return ShipsAssemblies(bundle.Entries.Select(e => e.Path));
+            return ShipsAssemblies(bundle.Entries
+                .Where(e => e.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                .Select(e => (Name: e.Path, Data: e.ReadAllBytes())));
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or NotSupportedException or UnauthorizedAccessException
                                        or FormatException or ArgumentException or InvalidOperationException or EndOfStreamException)

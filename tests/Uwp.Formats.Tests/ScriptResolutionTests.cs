@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection.PortableExecutable;
 using System.Runtime.Loader;
+using System.Text;
 using System.Text.Json;
 using Uwp.Cli;
 using Uwp.Runtime.Hosting;
@@ -304,6 +305,130 @@ public class ScriptResolutionTests
         Assert.Empty(scene.Behaviours);
         Assert.NotEmpty(loader.UnresolvedScripts);
         Assert.All(loader.UnresolvedScripts, u => Assert.Equal(ScriptResolutionFailure.NoGameAssemblies, u.Reason));
+    }
+
+    // ---- damaged images and native-only DLLs -----------------------------------------------------------------------
+
+    /// <summary>Plausible content of a native (x86) plugin DLL: MZ header, no CLI metadata.</summary>
+    private static byte[] NativeDllBytes() =>
+        Encoding.ASCII.GetBytes("MZ\x90\x00\x03\x00\x00\x00\x04\x00\x00\x00\xFF\xFF\x00\x00native plugin").Concat(new byte[240]).ToArray();
+
+    [Fact]
+    public void GameAssemblyLoadContext_ToleratesDamagedImages()
+    {
+        // A damaged but accepted image must stay a per-assembly diagnostic: neither the rewriter nor the 32-bit flag
+        // patch may abort the constructor and turn the whole bundle into a boot failure.
+        byte[] good = ResourcesFixture.BuildGameAssembly();
+        byte[] truncated = good.AsSpan(0, Math.Min(300, good.Length)).ToArray();
+        byte[] badDos = (byte[])good.Clone();
+        badDos[0] = 0x4d; // break the DOS magic but keep the length
+        badDos[1] = 0x00;
+
+        var entries = new List<(string, byte[])>
+        {
+            ("Managed/Game.dll", good),
+            ("Native/Plugin.dll", NativeDllBytes()),
+            ("Broken/Truncated.dll", truncated),
+            ("Broken/Dos.dll", badDos),
+        };
+        var alc = new GameAssemblyLoadContext(entries);
+
+        Assert.Contains(alc.FindMonoBehaviourTypes(), t => t.FullName == "Game.PrefabProbe");
+        Assert.Contains(alc.ResolutionLog, r => r.Requested == "Native/Plugin.dll" && r.Decision == AssemblyResolutionDecision.SkippedNotManaged);
+    }
+
+    [Fact]
+    public void PeImageFlags_ReturnsNullInsteadOfThrowingOnDamagedImages()
+    {
+        byte[] flagged = ResourcesFixture.BuildGameAssembly(CorFlags.ILOnly | CorFlags.Requires32Bit);
+        Assert.Null(PeImageFlags.ClearRequires32Bit(flagged.AsSpan(0, Math.Min(200, flagged.Length)).ToArray())); // truncated
+        byte[] badDos = (byte[])flagged.Clone();
+        badDos[0] = 0x4d;
+        badDos[1] = 0x00;
+        Assert.Null(PeImageFlags.ClearRequires32Bit(badDos));
+        Assert.Null(PeImageFlags.ClearRequires32Bit(new byte[64]));
+    }
+
+    [Fact]
+    public void ShipsAssemblies_RequiresAManagedImage()
+    {
+        // A native plugin DLL is not a CLI image, so it must not make a bundle a host candidate.
+        Assert.False(HostBundle.ShipsAssemblies(new[] { ("Native/Plugin.dll", NativeDllBytes()) }));
+        Assert.True(HostBundle.ShipsAssemblies(new[] { ("Managed/Game.dll", ResourcesFixture.BuildGameAssembly()) }));
+        Assert.False(HostBundle.ShipsAssemblies(new[] { ("mainData", new byte[32]) }));
+    }
+
+    [Fact]
+    public void HostBundle_Locate_RefusesANativeOnlyCandidate()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "uwp-host-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string game = Directory.CreateDirectory(Path.Combine(root, "game")).FullName;
+            string assets = Directory.CreateDirectory(Path.Combine(game, "assets")).FullName;
+
+            var mainData = new byte[64];
+            string village = Touch(assets, "village.unity3d");
+            File.WriteAllBytes(village, SyntheticBundleBuilder.BuildLegacyBundle(
+                "UnityRaw", 3, "3.5.7f6", "3.5.7f6", new[] { ("mainData", mainData) }));
+
+            string player = Touch(game, "main.unity3d");
+            File.WriteAllBytes(player, SyntheticBundleBuilder.BuildLegacyBundle(
+                "UnityRaw", 3, "3.5.7f6", "3.5.7f6",
+                new[] { ("Managed/Game.dll", ResourcesFixture.BuildGameAssembly()), ("mainData", mainData) }));
+
+            // A native-only plugin bundle one level up: not a host candidate, and it must not make the level ambiguous.
+            string pool = Touch(game, "pool.unity3d");
+            File.WriteAllBytes(pool, SyntheticBundleBuilder.BuildLegacyBundle(
+                "UnityRaw", 3, "3.5.7f6", "3.5.7f6",
+                new[] { ("Native/Plugin.dll", NativeDllBytes()), ("mainData", mainData) }));
+
+            Assert.Equal(player, HostBundle.Locate(village, null, out _));
+
+            // Without the managed host, the native-only bundle must not be adopted either.
+            File.Delete(player);
+            Assert.Null(HostBundle.Locate(village, null, out IReadOnlyList<string> none));
+            Assert.Empty(none);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void WithHostAssemblies_LooksForAHostWhenOnlyNativeDllsShip()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "uwp-host-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string game = Directory.CreateDirectory(Path.Combine(root, "game")).FullName;
+            string assets = Directory.CreateDirectory(Path.Combine(game, "assets")).FullName;
+
+            var mainData = new byte[64];
+            string village = Touch(assets, "village.unity3d");
+            File.WriteAllBytes(village, SyntheticBundleBuilder.BuildLegacyBundle(
+                "UnityRaw", 3, "3.5.7f6", "3.5.7f6",
+                new[] { ("Native/Plugin.dll", NativeDllBytes()), ("mainData", mainData) }));
+
+            string player = Touch(game, "main.unity3d");
+            File.WriteAllBytes(player, SyntheticBundleBuilder.BuildLegacyBundle(
+                "UnityRaw", 3, "3.5.7f6", "3.5.7f6",
+                new[] { ("Managed/Game.dll", ResourcesFixture.BuildGameAssembly()), ("mainData", mainData) }));
+
+            // The village ships only a native DLL: that is not "assemblies of its own", so the host is found.
+            var entries = new List<(string, byte[])> { ("Native/Plugin.dll", NativeDllBytes()), ("mainData", mainData) };
+            var messages = new List<string>();
+            List<(string Name, byte[] Data)> withHost = HostBundle.WithHostAssemblies(entries, village, hostPath: null, messages.Add, out string? host);
+
+            Assert.Equal(player, host);
+            Assert.Contains(withHost, e => e.Name.EndsWith("Game.dll", StringComparison.Ordinal));
+            Assert.Contains(messages, m => m.Contains("main.unity3d", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     // ---- uGUI components ---------------------------------------------------------------------------------------
